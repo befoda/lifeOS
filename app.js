@@ -187,7 +187,7 @@
   }
   function freshState() {
     return {
-      version: 10,
+      version: 11,
       today: { date: todayKey(), items: [] },
       water: { date: todayKey(), cups: 0 },
       week: { start: weekStartKey(), selected: todayWeekIndex(), days: Array.from({ length: 7 }, () => []) },
@@ -477,6 +477,23 @@
   /* ---------- navegação: 4 abas ---------- */
   const tabs = Array.from(document.querySelectorAll('.tab'));
   const panels = Array.from(document.querySelectorAll('.panel'));
+  const navPill = document.getElementById('navPill');
+  const SECTION_NAMES = { hoje: 'Hoje', semana: 'Semana', conteudo: 'Conteúdo', estudos: 'Estudos', leitura: 'Leitura', ajustes: 'Ajustes' };
+  function movePill(animate) {
+    if (!navPill) return;
+    const active = document.querySelector('.side-nav .tab.active');
+    if (!active) { navPill.style.opacity = '0'; return; }
+    if (animate === false) navPill.style.transition = 'none';
+    navPill.style.height = active.offsetHeight + 'px';
+    navPill.style.transform = 'translateY(' + active.offsetTop + 'px)';
+    navPill.style.opacity = '1';
+    if (animate === false) requestAnimationFrame(() => { navPill.style.transition = ''; });
+  }
+  function closeDrawer() {
+    document.body.classList.remove('drawer-open');
+    const btn = document.getElementById('menuBtn');
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-label', 'Abrir menu'); }
+  }
   function selectTab(target) {
     tabs.forEach(t => {
       const on = t.dataset.tab === target;
@@ -485,8 +502,26 @@
       t.tabIndex = on ? 0 : -1;
     });
     panels.forEach(p => { const on = p.id === 'panel-' + target; p.classList.toggle('active', on); p.hidden = !on; });
+    const ms = document.getElementById('mobileSection');
+    if (ms) ms.textContent = SECTION_NAMES[target] || 'Life OS';
+    movePill(true);
+    closeDrawer();
     window.scrollTo({ top: 0 });
   }
+  const menuBtn = document.getElementById('menuBtn');
+  if (menuBtn) menuBtn.addEventListener('click', () => {
+    const open = document.body.classList.toggle('drawer-open');
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuBtn.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+    if (open) requestAnimationFrame(() => movePill(false));
+  });
+  const drawerOverlay = document.getElementById('drawerOverlay');
+  if (drawerOverlay) drawerOverlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+  const mobileSettingsBtn = document.getElementById('mobileSettingsBtn');
+  if (mobileSettingsBtn) mobileSettingsBtn.addEventListener('click', () => selectTab('ajustes'));
+  window.addEventListener('resize', () => movePill(false));
+  requestAnimationFrame(() => movePill(false));
   tabs.forEach((tab, idx) => {
     tab.tabIndex = tab.classList.contains('active') ? 0 : -1;
     tab.addEventListener('click', () => selectTab(tab.dataset.tab));
@@ -1309,7 +1344,7 @@
   function setSettingsMsg(msg) { const el = document.getElementById('settingsMsg'); if (el) el.textContent = msg || ''; }
   document.getElementById('exportBtn').addEventListener('click', () => {
     try {
-      const payload = { app: 'lifeos', version: 10, exportedAt: new Date().toISOString(), settings, state };
+      const payload = { app: 'lifeos', version: 11, exportedAt: new Date().toISOString(), settings, state };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1331,7 +1366,7 @@
       const incomingState = isObj(data.state) ? data.state : (isObj(data.today) ? data : null);
       if (!incomingState) throw new Error('sem dados');
       try {
-        localStorage.setItem(BACKUP_KEY, JSON.stringify({ app: 'lifeos', version: 10, exportedAt: new Date().toISOString(), settings, state }));
+        localStorage.setItem(BACKUP_KEY, JSON.stringify({ app: 'lifeos', version: 11, exportedAt: new Date().toISOString(), settings, state }));
       } catch (err) { /* best effort */ }
       /* Estado incompleto não derruba: normaliza com guardas antes de gravar. */
       state = prepareState(incomingState);
@@ -1509,6 +1544,22 @@
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => syncNow('save'), 2500);
   };
+  function friendlyAuthError(e, create) {
+    const raw = String((e && (e.code || e.message)) || '').toLowerCase();
+    if (raw.includes('already') || raw.includes('user_already_exists') || raw.includes('registered'))
+      return 'Essa conta já existe — é a mesma do nutriOS. Toque em Entrar com a senha de lá; se não lembrar, use Esqueci minha senha.';
+    if (raw.includes('invalid login') || raw.includes('invalid_credentials'))
+      return 'Senha incorreta para esse e-mail (ou conta ainda não confirmada). É a senha do nutriOS; se não lembrar, use Esqueci minha senha.';
+    if (raw.includes('email not confirmed'))
+      return 'E-mail ainda não confirmado: abra a caixa de entrada, confirme e entre de novo.';
+    if (raw.includes('password') && (raw.includes('short') || raw.includes('weak') || raw.includes('least')))
+      return 'Senha curta demais: use pelo menos 6 caracteres.';
+    if (raw.includes('rate') || raw.includes('too many'))
+      return 'Muitas tentativas seguidas: espere alguns minutos e tente de novo.';
+    if (raw.includes('failed to fetch') || raw.includes('network'))
+      return 'Sem conexão com o servidor agora. Confira a internet e tente de novo — seus dados seguem neste aparelho.';
+    return (create ? 'Não criou: ' : 'Não entrou: ') + (e && e.message ? e.message : 'erro inesperado');
+  }
   function wireSync() {
     async function doAuth(create) {
       const email = (document.getElementById('syncEmail').value || '').trim();
@@ -1521,12 +1572,41 @@
         renderSyncUI();
         if (LifeCloud.isLoggedIn()) await syncNow('login');
         else syncStatus('Conta criada. Se pedir confirmação, confirme o e-mail e entre aqui de novo.');
-      } catch (e) { syncStatus('Não entrou: ' + (e && e.message ? e.message : 'erro')); }
+      } catch (e) { syncStatus(friendlyAuthError(e, create)); }
     }
     document.getElementById('syncLoginBtn').addEventListener('click', () => doAuth(false));
     document.getElementById('syncSignupBtn').addEventListener('click', () => doAuth(true));
     document.getElementById('syncLogoutBtn').addEventListener('click', async () => { await LifeCloud.signOut(); renderSyncUI(); });
+    document.getElementById('syncForgotBtn').addEventListener('click', async () => {
+      const email = (document.getElementById('syncEmail').value || '').trim();
+      if (!email) { syncStatus('Digite seu e-mail no campo acima e toque de novo em Esqueci minha senha.'); document.getElementById('syncEmail').focus(); return; }
+      try {
+        syncStatus('Enviando link de recuperação…');
+        await LifeCloud.requestPasswordReset(email);
+        syncStatus('Link enviado para ' + email + '. Abra o e-mail neste aparelho, toque no link e defina a nova senha aqui. Vale para LifeOS e nutriOS.');
+      } catch (e) { syncStatus(friendlyAuthError(e, false)); }
+    });
+    document.getElementById('syncResetBtn').addEventListener('click', async () => {
+      const pass = document.getElementById('syncNewPass').value || '';
+      if (pass.length < 6) { syncStatus('Nova senha curta demais: pelo menos 6 caracteres.'); return; }
+      try {
+        syncStatus('Salvando nova senha…');
+        await LifeCloud.updatePassword(pass);
+        document.getElementById('syncNewPass').value = '';
+        document.getElementById('syncResetBox').hidden = true;
+        renderSyncUI();
+        if (LifeCloud.isLoggedIn()) await syncNow('reset');
+        else syncStatus('Senha trocada. Agora entre com o e-mail e a nova senha.');
+      } catch (e) { syncStatus(friendlyAuthError(e, false)); }
+    });
     document.getElementById('syncNowBtn').addEventListener('click', () => syncNow('manual'));
+    let recovery = false;
+    try { recovery = window.LifeCloud && LifeCloud.consumeAuthHash() === 'recovery'; } catch (e) {}
+    if (recovery) {
+      selectTab('ajustes');
+      document.getElementById('syncResetBox').hidden = false;
+      syncStatus('Link de recuperação reconhecido: defina a nova senha abaixo.');
+    }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow('visible'); });
     window.addEventListener('online', () => syncNow('online'));
     renderSyncUI();

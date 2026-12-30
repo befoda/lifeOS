@@ -79,7 +79,59 @@
       method: "POST",
       body: JSON.stringify({ email: email, password: password })
     });
+    /* Conta já existente (ex.: criada no nutriOS, mesmo projeto): com
+       confirmação de e-mail ligada o Supabase não dá erro — devolve o
+       usuário sem sessão e com identities vazio. Sem isto o app dizia
+       "conta criada" e a pessoa tentava entrar com senha que não bate. */
+    var identities = body && body.user && body.user.identities;
+    if (!body.access_token && Array.isArray(identities) && identities.length === 0) {
+      var err = new Error("user_already_exists");
+      err.code = "user_already_exists";
+      throw err;
+    }
     saveAuthBody(body);
+    return body;
+  }
+  async function requestPasswordReset(email) {
+    var redirect = window.location.origin + window.location.pathname;
+    var res = await fetch(URL + "/auth/v1/recover?redirect_to=" + encodeURIComponent(redirect), {
+      method: "POST",
+      headers: { "apikey": KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email })
+    });
+    var body = await readBody(res);
+    if (!res.ok) throw errFrom(body, res.status, "Não foi possível enviar o e-mail de recuperação.");
+    return true;
+  }
+  /* Link do e-mail de recuperação volta com #access_token=...&type=recovery.
+     Guarda a sessão temporária e limpa o hash da barra de endereço. */
+  function consumeAuthHash() {
+    var hash = window.location.hash || "";
+    if (hash.indexOf("access_token=") === -1) return null;
+    var params = new URLSearchParams(hash.slice(1));
+    var type = params.get("type") || "";
+    var access = params.get("access_token");
+    if (!access) return null;
+    setSession({
+      access_token: access,
+      refresh_token: params.get("refresh_token") || null,
+      expires_at: Math.floor(Date.now() / 1000) + (Number(params.get("expires_in")) || 3600),
+      user: null
+    });
+    try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
+    return type;
+  }
+  async function updatePassword(newPassword) {
+    var s = getSession();
+    if (!s || !s.access_token) throw new Error("Sessão de recuperação expirada. Peça um novo link em Esqueci minha senha.");
+    var res = await fetch(URL + "/auth/v1/user", {
+      method: "PUT",
+      headers: { "apikey": KEY, "Authorization": "Bearer " + s.access_token, "Content-Type": "application/json" },
+      body: JSON.stringify({ password: newPassword })
+    });
+    var body = await readBody(res);
+    if (!res.ok) throw errFrom(body, res.status, "Não foi possível trocar a senha.");
+    if (body && body.id) { s.user = body; setSession(s); }
     return body;
   }
   async function signIn(email, password) {
@@ -267,6 +319,9 @@
     user: user,
     isLoggedIn: function () { var s = getSession(); return !!(s && s.user); },
     signUp: signUp,
+    requestPasswordReset: requestPasswordReset,
+    consumeAuthHash: consumeAuthHash,
+    updatePassword: updatePassword,
     signIn: signIn,
     signOut: signOut,
     ensureSession: ensureSession,

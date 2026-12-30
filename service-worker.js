@@ -1,12 +1,12 @@
-const CACHE_NAME = 'life-os-v10-estudos-leitura';
+const CACHE_NAME = 'life-os-v11-sidebar-conta';
 const ASSETS = [
   './',
   './index.html',
-  './themes.css?v=lifeos-v10',
-  './design.css?v=lifeos-v10',
-  './app.js?v=lifeos-v10',
-  './config.js?v=lifeos-v10',
-  './cloud.js?v=lifeos-v10',
+  './themes.css?v=lifeos-v11',
+  './design.css?v=lifeos-v11',
+  './app.js?v=lifeos-v11',
+  './config.js?v=lifeos-v11',
+  './cloud.js?v=lifeos-v11',
   './manifest.json',
   './rotation-notes.json',
   './icons/icon.svg',
