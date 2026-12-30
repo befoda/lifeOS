@@ -1,13 +1,13 @@
-const CACHE_NAME = 'life-os-v19-redmi';
+const CACHE_NAME = 'life-os-v20-vidro';
 const ASSETS = [
   './',
   './index.html',
-  './themes.css?v=lifeos-v19',
-  './design.css?v=lifeos-v19',
-  './app.js?v=lifeos-v19',
-  './config.js?v=lifeos-v19',
-  './cloud.js?v=lifeos-v19',
-  './manifest.json?v=lifeos-v19',
+  './themes.css?v=lifeos-v20',
+  './design.css?v=lifeos-v20',
+  './app.js?v=lifeos-v20',
+  './config.js?v=lifeos-v20',
+  './cloud.js?v=lifeos-v20',
+  './manifest.json?v=lifeos-v20',
   './rotation-notes.json',
   './lifeos-icon.svg',
   './lifeos-icon-180.png',

@@ -585,3 +585,33 @@ body[data-glass="on"] .card,body[data-glass="on"] .sidebar,body[data-glass="on"]
   .book-cover,.side-mark,.mobile-mark{box-shadow:none!important}
   *,*::before,*::after{filter:none!important;text-shadow:none!important}
 }
+
+/* v20 marker: vidro otimizado Redmi, mesmo tratamento do nutriOS v50.
+   Faux glass pre-composto nos cards (alpha+sheen, sem blur), blur real
+   so sidebar/mobile-bar/modal, fundo gradiente estatico com halos
+   pintados no gradiente (sem blob animado). Escopo tablet >=600x600:
+   iPhone volta FULL (v19 capava todo toque). Respeita data-glass=off. */
+@media (hover:none) and (pointer:coarse) and (min-width:600px) and (min-height:600px){
+  body{background:radial-gradient(60rem 34rem at 18% -6%,var(--blush),transparent 65%),radial-gradient(50rem 30rem at 105% 12%,var(--blush),transparent 60%),linear-gradient(160deg,var(--blush),var(--cream))!important;background-attachment:fixed!important}
+  body[data-glass="on"] .card,body[data-glass="on"] .hero{
+    background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 42%),var(--card-bg)!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    border:1px solid var(--line)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 12px 26px -20px rgba(0,0,0,.35)!important;
+  }
+  body[data-glass="on"] .sidebar,body[data-glass="on"] .mobile-bar,body[data-glass="on"] .settings-sheet{
+    background:var(--nav-bg)!important;
+    -webkit-backdrop-filter:blur(10px) saturate(1.35)!important;backdrop-filter:blur(10px) saturate(1.35)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45)!important;
+  }
+  .blob{display:none!important}.hero::after{display:none!important}
+  .card{content-visibility:visible!important}
+}
+/* v20: iPhone (toque pequeno) volta FULL — desfaz o cap v18/v19 */
+@media (hover:none) and (pointer:coarse) and (max-width:599px), (hover:none) and (pointer:coarse) and (max-height:599px){
+  body[data-glass="on"] .card,body[data-glass="on"] .hero,body[data-glass="on"] .sidebar,body[data-glass="on"] .mobile-bar{
+    background:var(--card-bg)!important;
+    -webkit-backdrop-filter:blur(12px) saturate(1.4)!important;backdrop-filter:blur(12px) saturate(1.4)!important;
+  }
+  body{background:linear-gradient(160deg,var(--blush),var(--cream))!important}
+}
