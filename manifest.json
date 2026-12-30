@@ -11,25 +11,25 @@
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "icons/lifeos-icon-192.png",
+      "src": "lifeos-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/lifeos-icon-512.png",
+      "src": "lifeos-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/lifeos-maskable-192.png",
+      "src": "lifeos-maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/lifeos-maskable-512.png",
+      "src": "lifeos-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
