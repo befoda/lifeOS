@@ -1,12 +1,12 @@
-const CACHE_NAME = 'life-os-v14-automacao-placar';
+const CACHE_NAME = 'life-os-v15-logo';
 const ASSETS = [
   './',
   './index.html',
-  './themes.css?v=lifeos-v14',
-  './design.css?v=lifeos-v14',
-  './app.js?v=lifeos-v14',
-  './config.js?v=lifeos-v14',
-  './cloud.js?v=lifeos-v14',
+  './themes.css?v=lifeos-v15',
+  './design.css?v=lifeos-v15',
+  './app.js?v=lifeos-v15',
+  './config.js?v=lifeos-v15',
+  './cloud.js?v=lifeos-v15',
   './manifest.json',
   './rotation-notes.json',
   './icons/icon.svg',

@@ -461,7 +461,7 @@
     body.dataset.glass = settings.glass === false ? 'off' : 'on';
     const name = (settings.name || '').trim() || 'Bernardo';
     const sideName = document.getElementById('sideName'); if (sideName) sideName.textContent = name;
-    const footer = document.getElementById('footerText'); if (footer) footer.textContent = `Life OS · ${name}`;
+    const footer = document.getElementById('footerText'); if (footer) footer.textContent = `lifeOS · ${name}`;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta && window.getComputedStyle) {
       const bg = getComputedStyle(body).getPropertyValue('--cream').trim();
@@ -508,7 +508,7 @@
     });
     panels.forEach(p => { const on = p.id === 'panel-' + target; p.classList.toggle('active', on); p.hidden = !on; });
     const ms = document.getElementById('mobileSection');
-    if (ms) ms.textContent = SECTION_NAMES[target] || 'Life OS';
+    if (ms) ms.textContent = SECTION_NAMES[target] || 'lifeOS';
     movePill(true);
     closeDrawer();
     window.scrollTo({ top: 0 });
