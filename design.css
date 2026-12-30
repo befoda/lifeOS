@@ -354,3 +354,100 @@ body[data-theme] .side-nav .tab.active {
 body[data-theme] .side-nav .tab.active svg { opacity: 1; }
 body[data-theme] .side-settings { color: var(--ink); opacity: .85; }
 body[data-theme] .side-settings:hover { background: var(--surface-hover); opacity: 1; }
+
+/* ---------- v7: vidro fosco não pode deixar o modal preto (print 30/12) ----------
+   Causa: o style.css antigo (identidade Obsidiana escura) tem regras
+   body[data-theme] .settings-sheet/.card/.tabs com fundo escuro fixo e
+   especificidade MAIOR que as regras simples desta camada — em tema claro,
+   o modal de Ajustes nascia preto com texto escuro invisível. Correção:
+   toda superfície de vidro com especificidade body[data-theme][data-glass],
+   fundo sempre do token do tema, nos 10 temas, vidro ligado ou desligado. */
+body[data-theme][data-glass] .card,
+body[data-theme][data-glass] .card-soft,
+body[data-theme][data-glass] .card-focus,
+body[data-theme][data-glass] .greeting-card,
+body[data-theme][data-glass] .card-message {
+  background: linear-gradient(180deg, var(--card-bg), var(--card-bg));
+  border: 1px solid var(--line); color: var(--ink); box-shadow: var(--shadow);
+}
+body[data-theme][data-glass] .dash-hero {
+  background: linear-gradient(160deg, rgba(var(--accent-rgb),.14), var(--card-bg) 62%);
+  border: 1px solid var(--line); color: var(--ink);
+}
+body[data-theme][data-glass] .tabs {
+  background: var(--nav-bg); border: 1px solid var(--line); color: var(--ink);
+  box-shadow: var(--shadow-soft);
+}
+body[data-theme][data-glass] .tabs .tab { color: var(--ink-muted); }
+body[data-theme][data-glass] .tabs .tab:hover { background: var(--surface-hover); color: var(--ink); }
+body[data-theme][data-glass] .tabs .tab.active {
+  background: var(--rose); border-color: transparent; color: var(--accent-ink);
+  box-shadow: 0 8px 20px rgba(var(--accent-rgb),.3);
+}
+body[data-theme][data-glass] .sidebar,
+body[data-theme][data-glass] .mobile-bar {
+  background: linear-gradient(180deg, var(--nav-bg), var(--nav-bg));
+  border-color: var(--line); color: var(--ink);
+}
+body[data-theme][data-glass] .dedication {
+  background: var(--card-bg); border: 1px solid var(--line); color: var(--ink-muted);
+}
+/* modal de Ajustes: vidro do tema, nunca preto fixo; opacidade alta o
+   bastante para o texto manter contraste sobre o véu escuro do overlay */
+body[data-theme][data-glass] .settings-overlay { background: rgba(0,0,0,.45); }
+body[data-theme][data-glass="on"] .settings-sheet {
+  background: color-mix(in srgb, var(--card-solid) 90%, transparent);
+  border: 1px solid var(--line); color: var(--ink); box-shadow: var(--shadow);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+}
+body[data-theme][data-glass] .settings-sheet .card-title,
+body[data-theme][data-glass] .settings-sheet .setting-label,
+body[data-theme][data-glass] .settings-sheet .toggle-row { color: var(--ink); }
+body[data-theme][data-glass] .settings-sheet .card-eyebrow,
+body[data-theme][data-glass] .settings-sheet .muted { color: var(--ink-muted); }
+body[data-theme][data-glass] .setting-group { border-top-color: var(--line); }
+body[data-theme][data-glass] .btn-danger {
+  color: color-mix(in srgb, #c62828 72%, var(--ink));
+  border-color: color-mix(in srgb, #c62828 45%, transparent);
+}
+/* vidro desligado: tudo sólido do tema, sem blur herdado do style.css */
+body[data-theme][data-glass="off"] .card,
+body[data-theme][data-glass="off"] .card-soft,
+body[data-theme][data-glass="off"] .card-focus,
+body[data-theme][data-glass="off"] .greeting-card,
+body[data-theme][data-glass="off"] .card-message,
+body[data-theme][data-glass="off"] .dash-hero,
+body[data-theme][data-glass="off"] .settings-sheet,
+body[data-theme][data-glass="off"] .dedication { background: var(--card-solid); }
+body[data-theme][data-glass="off"] .tabs,
+body[data-theme][data-glass="off"] .sidebar,
+body[data-theme][data-glass="off"] .mobile-bar { background: var(--card-solid); }
+/* restos da camada escura antiga fora do modal */
+body[data-theme][data-glass] .areas-rail-item { color: var(--ink-muted); }
+body[data-theme][data-glass] .areas-rail-item:hover { background: var(--surface-hover); color: var(--ink); }
+body[data-theme][data-glass] .areas-rail-item.active {
+  background: rgba(var(--accent-rgb),.14); border-color: rgba(var(--accent-rgb),.4); color: var(--ink);
+}
+body[data-theme][data-glass] .meal-btn,
+body[data-theme][data-glass] .area-part {
+  background: var(--surface-soft); border-color: var(--line); color: var(--ink-muted);
+}
+body[data-theme][data-glass] .meal-btn.active {
+  background: rgba(var(--accent-rgb),.16); border-color: rgba(var(--accent-rgb),.5); color: var(--ink);
+}
+body[data-theme][data-glass] .area-score::before { background: var(--card-solid); border-color: var(--line); }
+body[data-theme][data-glass] .areas-summary,
+body[data-theme][data-glass] .area-foot { border-top-color: var(--line); }
+@media (prefers-reduced-transparency: reduce) {
+  body[data-theme][data-glass] .card, body[data-theme][data-glass] .tabs,
+  body[data-theme][data-glass] .settings-sheet, body[data-theme][data-glass] .sidebar,
+  body[data-theme][data-glass] .mobile-bar {
+    background: var(--card-solid) !important;
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body[data-theme][data-glass] .card, body[data-theme][data-glass] .tabs,
+  body[data-theme][data-glass] .settings-sheet { background: var(--card-solid); }
+}
