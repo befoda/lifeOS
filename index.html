@@ -13,8 +13,8 @@
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="themes.css?v=lifeos-v13" />
-  <link rel="stylesheet" href="design.css?v=lifeos-v13" />
+  <link rel="stylesheet" href="themes.css?v=lifeos-v14" />
+  <link rel="stylesheet" href="design.css?v=lifeos-v14" />
 </head>
 <body data-theme="inicial" data-glass="on">
   <div class="bg-blobs" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
@@ -212,29 +212,35 @@
         <header class="hero">
           <p class="eyebrow">Conteúdo · @besuzart_nut_edf</p>
           <h1>Placar de conteúdo</h1>
-          <p class="hero-quote">Número editável por você, sem invenção: o que estiver zerado está zerado até você preencher.</p>
+          <p class="hero-quote">Seguidores e Alpha atualizados automaticamente pelo Jarvis, com fonte e horário. Sem leitura confirmada, nada é inventado.</p>
         </header>
 
         <div class="card">
-          <div class="card-head"><h2 class="card-title">Seguidores rumo a 10 mil</h2></div>
-          <p class="score-big" id="followersBig">— <small>preencha abaixo</small></p>
+          <div class="card-head"><h2 class="card-title">Seguidores rumo a 10 mil</h2><span class="shelf-badge">Automático · Instagram</span></div>
+          <p class="score-big" id="followersBig">— <small>aguardando leitura</small></p>
           <div class="bar" aria-hidden="true"><span id="followersBar" style="width:0%"></span></div>
           <p class="muted small-note" id="followersHint"></p>
-          <form class="edit-row" id="followersForm" autocomplete="off">
-            <input class="input" id="followersInput" type="number" min="0" step="1" inputmode="numeric" placeholder="Seguidores hoje (ex.: 4352)" aria-label="Seguidores hoje" />
-            <button class="btn-primary-soft" type="submit">Atualizar placar</button>
-          </form>
+          <details>
+            <summary class="muted small-note">Corrigir manualmente (só se a leitura falhar)</summary>
+            <form class="edit-row" id="followersForm" autocomplete="off">
+              <input class="input" id="followersInput" type="number" min="0" step="1" inputmode="numeric" placeholder="Seguidores conferidos" aria-label="Seguidores conferidos" />
+              <button class="btn-primary-soft" type="submit">Salvar correção</button>
+            </form>
+          </details>
         </div>
 
         <div class="card">
-          <div class="card-head"><h2 class="card-title">Cupom Alpha SUZARTB</h2></div>
-          <p class="score-big" id="couponBig">— <small>preencha abaixo</small></p>
+          <div class="card-head"><h2 class="card-title">Cupom Alpha SUZARTB</h2><span class="shelf-badge">Automático · Inbazz</span></div>
+          <p class="score-big" id="couponBig">— <small>aguardando leitura</small></p>
           <div class="bar" aria-hidden="true"><span id="couponBar" style="width:0%"></span></div>
           <p class="muted small-note" id="couponHint">Meta: primeiro saque de R$ 100 (= R$ 1.000 em vendas líquidas, comissão de 10%).</p>
-          <form class="edit-row" id="couponForm" autocomplete="off">
-            <input class="input" id="couponInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Comissão acumulada em R$" aria-label="Comissão acumulada em reais" />
-            <button class="btn-primary-soft" type="submit">Atualizar saldo</button>
-          </form>
+          <details>
+            <summary class="muted small-note">Corrigir manualmente (só se a leitura falhar)</summary>
+            <form class="edit-row" id="couponForm" autocomplete="off">
+              <input class="input" id="couponInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Comissão conferida em R$" aria-label="Comissão conferida em reais" />
+              <button class="btn-primary-soft" type="submit">Salvar correção</button>
+            </form>
+          </details>
         </div>
 
         <div class="card">
@@ -476,8 +482,8 @@
     </main>
   </div>
 
-  <script src="config.js?v=lifeos-v13"></script>
-  <script src="cloud.js?v=lifeos-v13"></script>
-  <script src="app.js?v=lifeos-v13"></script>
+  <script src="config.js?v=lifeos-v14"></script>
+  <script src="cloud.js?v=lifeos-v14"></script>
+  <script src="app.js?v=lifeos-v14"></script>
 </body>
 </html>

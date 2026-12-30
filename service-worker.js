@@ -1,12 +1,12 @@
-const CACHE_NAME = 'life-os-v13-temas-fluido';
+const CACHE_NAME = 'life-os-v14-automacao-placar';
 const ASSETS = [
   './',
   './index.html',
-  './themes.css?v=lifeos-v13',
-  './design.css?v=lifeos-v13',
-  './app.js?v=lifeos-v13',
-  './config.js?v=lifeos-v13',
-  './cloud.js?v=lifeos-v13',
+  './themes.css?v=lifeos-v14',
+  './design.css?v=lifeos-v14',
+  './app.js?v=lifeos-v14',
+  './config.js?v=lifeos-v14',
+  './cloud.js?v=lifeos-v14',
   './manifest.json',
   './rotation-notes.json',
   './icons/icon.svg',

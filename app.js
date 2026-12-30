@@ -202,7 +202,7 @@
       reading: { books: {}, custom: [], sessions: [] },
       history: { days: {}, weeks: {} },
       counters: { novelinha: { week: weekStartKey(), count: 0 }, carrossel: { date: todayKey(), count: 0 } },
-      content: { followers: null, followersGoal: 10000, followersLog: [], couponBalance: null, couponGoal: 100, postTitle: '', postStatus: '' },
+      content: { followers: null, followersGoal: 10000, followersLog: [], followersUpdatedAt: null, followersSource: '', couponBalance: null, couponGoal: 100, couponLog: [], couponUpdatedAt: null, couponSource: '', postTitle: '', postStatus: '' },
       notes: '', suggestions: [], calendar: { byDate: {} },
       ui: { lastVisit: todayKey() },
       updatedAt: null
@@ -280,8 +280,13 @@
         followers: Number.isFinite(Number(c.followers)) && c.followers !== null && c.followers !== '' ? Math.max(0, Math.floor(Number(c.followers))) : null,
         followersGoal: Math.max(1, Math.floor(Number(c.followersGoal) || 10000)),
         followersLog: asArray(c.followersLog).filter(isObj),
+        followersUpdatedAt: typeof c.followersUpdatedAt === 'string' ? c.followersUpdatedAt : null,
+        followersSource: asText(c.followersSource, 80),
         couponBalance: Number.isFinite(Number(c.couponBalance)) && c.couponBalance !== null && c.couponBalance !== '' ? Math.max(0, Number(c.couponBalance)) : null,
         couponGoal: Math.max(1, Number(c.couponGoal) || 100),
+        couponLog: asArray(c.couponLog).filter(isObj),
+        couponUpdatedAt: typeof c.couponUpdatedAt === 'string' ? c.couponUpdatedAt : null,
+        couponSource: asText(c.couponSource, 80),
         postTitle: asText(c.postTitle, 120),
         postStatus: ['aguardando', 'aprovado', 'agendado', 'publicado'].includes(c.postStatus) ? c.postStatus : ''
       };
@@ -988,13 +993,24 @@
   }
 
   /* ---------- Conteúdo ---------- */
+  function metricStamp(updatedAt, source) {
+    if (!updatedAt) return '';
+    const d = new Date(updatedAt);
+    if (Number.isNaN(d.getTime())) return '';
+    return ` Atualizado ${d.toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${source ? ' via ' + source : ''}.`;
+  }
+  function upsertMetricLog(log, date, value) {
+    const next = asArray(log).filter(x => isObj(x) && x.date !== date);
+    next.push({ date, value });
+    return next.sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(-90);
+  }
   function renderContent() {
     const c = state.content;
     const fBig = document.getElementById('followersBig');
     if (c.followers == null) {
-      fBig.innerHTML = '— <small>preencha abaixo (começa zerado, sem inventar número)</small>';
+      fBig.innerHTML = '— <small>aguardando leitura automática</small>';
       document.getElementById('followersBar').style.width = '0%';
-      document.getElementById('followersHint').textContent = `Meta 2027: ${c.followersGoal.toLocaleString('pt-BR')} seguidores.`;
+      document.getElementById('followersHint').textContent = `Meta 2027: ${c.followersGoal.toLocaleString('pt-BR')} seguidores. O Jarvis lê o @besuzart_nut_edf e joga aqui; sem leitura confirmada, fica em branco.`;
     } else {
       const pct = Math.min(100, c.followers / c.followersGoal * 100);
       fBig.innerHTML = `${c.followers.toLocaleString('pt-BR')} <small>de ${c.followersGoal.toLocaleString('pt-BR')} · ${pct.toFixed(1).replace('.', ',')}%</small>`;
@@ -1004,19 +1020,22 @@
       const delta = prev ? c.followers - Number(prev.value || 0) : null;
       document.getElementById('followersHint').textContent =
         `Faltam ${(c.followersGoal - c.followers).toLocaleString('pt-BR')}.` +
-        (delta != null ? ` Desde a última atualização (${fmtDate(prev.date)}): ${delta >= 0 ? '+' : ''}${delta}.` : ' Atualize de novo outro dia para ver o delta.');
+        (delta != null ? ` Desde ${fmtDate(prev.date)}: ${delta >= 0 ? '+' : ''}${delta}.` : '') +
+        metricStamp(c.followersUpdatedAt, c.followersSource || 'Instagram');
     }
     const cBig = document.getElementById('couponBig');
     if (c.couponBalance == null) {
-      cBig.innerHTML = '— <small>preencha abaixo (começa zerado, sem inventar saldo)</small>';
+      cBig.innerHTML = '— <small>aguardando leitura automática</small>';
       document.getElementById('couponBar').style.width = '0%';
+      document.getElementById('couponHint').textContent = 'Meta: primeiro saque de R$ 100 (= R$ 1.000 em vendas líquidas, comissão de 10%). O Jarvis lê a Carteira/resultados da Inbazz e joga aqui; sem leitura confirmada, fica em branco.';
     } else {
       const pct = Math.min(100, c.couponBalance / c.couponGoal * 100);
       cBig.innerHTML = `${esc(fmtBRL(c.couponBalance))} <small>de ${esc(fmtBRL(c.couponGoal))} · ${pct.toFixed(0)}%</small>`;
       document.getElementById('couponBar').style.width = pct + '%';
-      document.getElementById('couponHint').textContent = c.couponBalance >= c.couponGoal
+      document.getElementById('couponHint').textContent = (c.couponBalance >= c.couponGoal
         ? 'Saque mínimo batido. Saque nos dias 5/10/15/20 via Pix, ciclo 20 a 20.'
-        : `Faltam ${fmtBRL(c.couponGoal - c.couponBalance)} para o primeiro saque de ${fmtBRL(c.couponGoal)} (= R$ 1.000 em vendas líquidas, comissão de 10%).`;
+        : `Faltam ${fmtBRL(c.couponGoal - c.couponBalance)} para o primeiro saque de ${fmtBRL(c.couponGoal)} (= R$ 1.000 em vendas líquidas, comissão de 10%).`) +
+        metricStamp(c.couponUpdatedAt, c.couponSource || 'Inbazz');
     }
     renderCounters();
     document.getElementById('postTitle').value = c.postTitle || '';
@@ -1054,8 +1073,9 @@
     const value = Math.floor(Number(input.value));
     if (!Number.isFinite(value) || value < 0 || input.value === '') return;
     state.content.followers = value;
-    state.content.followersLog.push({ date: todayKey(), value });
-    if (state.content.followersLog.length > 60) state.content.followersLog = state.content.followersLog.slice(-60);
+    state.content.followersLog = upsertMetricLog(state.content.followersLog, todayKey(), value);
+    state.content.followersUpdatedAt = new Date().toISOString();
+    state.content.followersSource = 'correção manual';
     save(); input.value = ''; renderContent();
   });
   document.getElementById('couponForm').addEventListener('submit', e => {
@@ -1064,6 +1084,9 @@
     const value = Number(String(input.value).replace(',', '.'));
     if (!Number.isFinite(value) || value < 0 || input.value === '') return;
     state.content.couponBalance = Math.round(value * 100) / 100;
+    state.content.couponLog = upsertMetricLog(state.content.couponLog, todayKey(), state.content.couponBalance);
+    state.content.couponUpdatedAt = new Date().toISOString();
+    state.content.couponSource = 'correção manual';
     save(); input.value = ''; renderContent();
   });
   document.getElementById('postForm').addEventListener('submit', e => {
@@ -1425,7 +1448,10 @@
      Caixa: kinds existentes no SQL são priority/note/idea/calendar/week.
      Decisão NÃO precisa de SQL novo: Jarvis insere kind='note' (ou 'idea')
      com payload {type:'decision', title|text, detail, status?}.
-     kind='decision' também é aceito se um dia o check do SQL for ampliado. */
+     kind='decision' também é aceito se um dia o check do SQL for ampliado.
+     Placar automático: kind='note', payload {type:'metrics', followers?,
+     couponBalance?, capturedAt, followersSource:'Instagram',
+     couponSource:'Inbazz'} — parcial vale; campo ausente não apaga o outro. */
   let syncTimer = null, syncBusy = false, syncQueued = false, applyingRemote = false;
   function syncMeta() { try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{}'); } catch (e) { return {}; } }
   function setSyncMeta(patch) { try { localStorage.setItem(SYNC_META_KEY, JSON.stringify({ ...syncMeta(), ...patch })); } catch (e) { /* ignore */ } }
@@ -1463,6 +1489,34 @@
         });
       }
       return true;
+    }
+    if (p.type === 'metrics' || p.type === 'content-metrics') {
+      const capturedAt = typeof p.capturedAt === 'string' && !Number.isNaN(Date.parse(p.capturedAt))
+        ? new Date(p.capturedAt).toISOString() : new Date().toISOString();
+      const date = isDateKey(p.date) ? p.date : todayKey();
+      let changed = false;
+      if (p.followers !== undefined && p.followers !== null && p.followers !== '') {
+        const followers = Math.floor(Number(p.followers));
+        if (Number.isFinite(followers) && followers >= 0 && followers <= 100000000) {
+          state.content.followers = followers;
+          state.content.followersLog = upsertMetricLog(state.content.followersLog, date, followers);
+          state.content.followersUpdatedAt = capturedAt;
+          state.content.followersSource = asText(p.followersSource || p.source, 80) || 'Instagram';
+          changed = true;
+        }
+      }
+      const couponRaw = p.couponBalance !== undefined ? p.couponBalance : p.alphaBalance;
+      if (couponRaw !== undefined && couponRaw !== null && couponRaw !== '') {
+        const coupon = Number(String(couponRaw).replace(',', '.'));
+        if (Number.isFinite(coupon) && coupon >= 0 && coupon <= 1000000) {
+          state.content.couponBalance = Math.round(coupon * 100) / 100;
+          state.content.couponLog = upsertMetricLog(state.content.couponLog, date, state.content.couponBalance);
+          state.content.couponUpdatedAt = capturedAt;
+          state.content.couponSource = asText(p.couponSource || p.alphaSource || p.source, 80) || 'Inbazz';
+          changed = true;
+        }
+      }
+      return changed;
     }
     if (p.type === 'study-task' && text) {
       if (!state.study.tasks.some(t => t.text === text)) state.study.tasks.push({ id: uid(), text: text.slice(0, 140), done: false });
