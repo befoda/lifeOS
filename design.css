@@ -321,3 +321,36 @@ body[data-motion="reduced"] .ring-wrap .ring-fg { transition: none; }
 
 /* blobs acompanham o acento, sem cor fixa */
 .blob { background: radial-gradient(circle at 40% 40%, rgba(var(--accent-rgb),.28), transparent 70%) !important; }
+
+/* ---------- v4: tablet — título cortado + sidebar sem contraste (print 30/12) ----------
+   Causa: mistura de cache (HTML novo + CSS antigo) deixava a aba ativa branca
+   sobre branco e o topo colado. Correção com especificidade alta, sem depender
+   da pílula animada para o contraste existir. */
+html { scroll-padding-top: 24px; }
+body[data-theme] .app { padding-top: calc(40px + env(safe-area-inset-top)); }
+body[data-theme] .hero-greeting { padding-top: 6px; margin-top: 0; }
+body[data-theme] .hero-greeting h1 { line-height: 1.14; padding-top: .08em; overflow: visible; }
+@media (min-width: 901px) and (max-width: 1240px) {
+  body[data-theme] .app { padding-top: calc(36px + env(safe-area-inset-top)); }
+  body[data-theme] .hero-greeting h1 { font-size: clamp(2.2rem, 4.6vw, 3.1rem); }
+}
+@media (max-width: 900px) {
+  body[data-theme] .app { padding-top: 22px; }
+  body[data-theme] .hero-greeting h1 { font-size: clamp(2rem, 8vw, 2.8rem); }
+}
+/* sidebar: texto sempre legível nos 10 temas, translúcido ligado ou desligado */
+body[data-theme] .sidebar { color: var(--ink); }
+body[data-theme] .sidebar .side-title { color: var(--ink); }
+body[data-theme] .sidebar .side-sub,
+body[data-theme] .sidebar .side-note { color: var(--ink-muted); }
+body[data-theme] .sidebar .nav-label { color: var(--ink-muted); opacity: .85; }
+body[data-theme] .side-nav .tab { color: var(--ink); opacity: .82; background: transparent; }
+body[data-theme] .side-nav .tab svg { opacity: .8; }
+body[data-theme] .side-nav .tab:hover { background: var(--surface-hover); color: var(--ink); opacity: 1; }
+body[data-theme] .side-nav .tab.active {
+  background: var(--rose); color: var(--accent-ink); opacity: 1;
+  border-color: transparent; box-shadow: 0 10px 24px rgba(var(--accent-rgb),.32);
+}
+body[data-theme] .side-nav .tab.active svg { opacity: 1; }
+body[data-theme] .side-settings { color: var(--ink); opacity: .85; }
+body[data-theme] .side-settings:hover { background: var(--surface-hover); opacity: 1; }
