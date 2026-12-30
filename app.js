@@ -97,7 +97,7 @@
       return JSON.parse(raw);
     } catch { return null; }
   }
-  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function save() { state.updatedAt = new Date().toISOString(); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); if (window.__lifeScheduleSync) window.__lifeScheduleSync(); }
 
   function cloneDefaultAreas() {
     return DEFAULT_AREAS.map(a => ({ id: a.id, name: a.name, parts: a.parts.map(p => ({...p})) }));
@@ -1261,7 +1261,7 @@
   }
   let settings = loadSettings();
   function saveSettings() {
-    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch(e) { /* ignore */ }
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch(e) { /* ignore */ } if (window.__lifeScheduleSync) window.__lifeScheduleSync();
   }
   function systemPrefersReducedMotion() {
     try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
@@ -1963,6 +1963,136 @@
     });
   }
 
+
+  // --- v5: sync Supabase (mesma conta do nutriOS) + caixa do Jarvis ---
+  const SYNC_META_KEY = 'lifeos-sync-meta-v1';
+  let syncTimer = null, syncBusy = false, applyingRemote = false;
+  function syncMeta() { try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{}'); } catch { return {}; } }
+  function setSyncMeta(patch) { try { localStorage.setItem(SYNC_META_KEY, JSON.stringify({ ...syncMeta(), ...patch })); } catch {} }
+  function syncStatus(msg) {
+    const el = document.getElementById('syncStatus');
+    if (el) el.textContent = msg;
+    const dot = document.getElementById('syncDot');
+    if (dot) dot.title = msg;
+  }
+  function renderSyncUI() {
+    const logged = window.LifeCloud && LifeCloud.isLoggedIn();
+    const user = logged ? LifeCloud.user() : null;
+    const form = document.getElementById('syncLoginForm');
+    const loggedBox = document.getElementById('syncLoggedBox');
+    if (form) form.hidden = !!logged;
+    if (loggedBox) loggedBox.hidden = !logged;
+    const who = document.getElementById('syncWho');
+    if (who) who.textContent = user ? ('Conectado como ' + (user.email || '')) : '';
+    if (!logged) syncStatus('Sem login: dados só neste aparelho. Entre com a mesma conta do nutriOS para ver no iPhone, tablet e notebook.');
+    else if (!syncMeta().lastSyncAt) syncStatus('Conectado. Toque em Sincronizar agora.');
+  }
+  function rerenderAll() {
+    applySettings(); syncSettingsUI();
+    renderGreeting(); renderTodos(); renderWater(); renderWeek(); renderCalendar();
+    renderCare(); renderTraining(); renderAreas(); renderSuggestions(); renderDashboard(); renderSpotify();
+    const na = document.getElementById('notesArea'); if (na) na.value = state.notes || '';
+  }
+  function applyInboxItem(item) {
+    const p = (item && item.payload) || {};
+    const text = String(p.text || '').trim().slice(0, 500);
+    if (!text) return false;
+    if (item.kind === 'priority') {
+      if (state.today.date !== todayKey()) state.today = { date: todayKey(), items: [] };
+      if (!state.today.items.some(i => i.text === text)) state.today.items.push({ id: uid(), text, done: false });
+    } else if (item.kind === 'note') {
+      const stamp = new Date().toLocaleDateString('pt-BR');
+      state.notes = (state.notes ? state.notes.replace(/\s+$/,'') + '\n\n' : '') + '[' + stamp + ' · Jarvis] ' + text;
+    } else if (item.kind === 'idea') {
+      if (!state.suggestions.some(i => i.text === text)) state.suggestions.unshift({ id: uid(), text, date: todayKey(), name: 'Jarvis' });
+    } else if (item.kind === 'calendar') {
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(p.date || '') ? p.date : todayKey();
+      if (!Array.isArray(state.calendar.byDate[date])) state.calendar.byDate[date] = [];
+      if (!state.calendar.byDate[date].some(i => i.text === text)) state.calendar.byDate[date].push({ id: uid(), text, done: false });
+    } else if (item.kind === 'week') {
+      const idx = Math.min(6, Math.max(0, Number(p.dayIndex) || 0));
+      if (!state.week.days[idx].some(i => i.text === text)) state.week.days[idx].push({ id: uid(), text, done: false });
+    } else return false;
+    return true;
+  }
+  async function syncNow(reason) {
+    if (!window.LifeCloud || !LifeCloud.isLoggedIn() || syncBusy) { renderSyncUI(); return; }
+    syncBusy = true;
+    try {
+      syncStatus('Sincronizando…');
+      const remote = await LifeCloud.pullState();
+      const remoteAt = remote && remote.updated_at ? Date.parse(remote.updated_at) : 0;
+      const localAt = state.updatedAt ? Date.parse(state.updatedAt) : 0;
+      const lastSyncAt = syncMeta().lastSyncAt ? Date.parse(syncMeta().lastSyncAt) : 0;
+      // Nuvem mais nova que a última sync e que o local: adota (outro aparelho/Jarvis mexeu).
+      if (remote && remote.state && remoteAt > lastSyncAt && remoteAt >= localAt) {
+        applyingRemote = true;
+        state = remote.state;
+        if (remote.settings && Object.keys(remote.settings).length) {
+          settings = { ...DEFAULT_SETTINGS, ...remote.settings, tabs: { ...DEFAULT_SETTINGS.tabs, ...(remote.settings.tabs || {}) } };
+          if (!THEMES.includes(settings.theme)) settings.theme = 'inicial';
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        }
+        migrate();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        applyingRemote = false;
+        rerenderAll();
+      }
+      // Caixa do Jarvis: aplica o que ele mandou da conversa.
+      let applied = 0;
+      try {
+        const inbox = await LifeCloud.pullInbox();
+        const ids = [];
+        (inbox || []).forEach(item => { if (applyInboxItem(item)) { applied++; ids.push(item.id); } });
+        if (ids.length) {
+          state.updatedAt = new Date().toISOString();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          rerenderAll();
+          await LifeCloud.markInboxApplied(ids);
+        }
+      } catch (e) { /* tabela pode ainda não existir; sync principal segue */ }
+      // Empurra o estado atual (upsert confirmado, igual v41 do nutriOS).
+      await LifeCloud.pushState(state, settings);
+      const now = new Date().toISOString();
+      setSyncMeta({ lastSyncAt: now });
+      syncStatus('Sincronizado ' + new Date(now).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + (applied ? (' · ' + applied + ' item(ns) do Jarvis aplicado(s)') : '') + '. Mesmo login no iPhone mostra tudo.');
+    } catch (e) {
+      syncStatus('Sem sincronizar: ' + (e && e.message ? e.message : 'erro de rede') + ' — dados seguem salvos neste aparelho.');
+    } finally { syncBusy = false; renderSyncUI(); }
+  }
+  window.__lifeScheduleSync = function () {
+    if (applyingRemote || !window.LifeCloud || !LifeCloud.isLoggedIn()) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => syncNow('save'), 2500);
+  };
+  function wireSync() {
+    const loginBtn = document.getElementById('syncLoginBtn');
+    const signupBtn = document.getElementById('syncSignupBtn');
+    const logoutBtn = document.getElementById('syncLogoutBtn');
+    const nowBtn = document.getElementById('syncNowBtn');
+    async function doAuth(create) {
+      const email = (document.getElementById('syncEmail').value || '').trim();
+      const pass = document.getElementById('syncPass').value || '';
+      if (!email || !pass) { syncStatus('Preencha e-mail e senha da conta (a mesma do nutriOS).'); return; }
+      try {
+        syncStatus(create ? 'Criando conta…' : 'Entrando…');
+        if (create) await LifeCloud.signUp(email, pass); else await LifeCloud.signIn(email, pass);
+        document.getElementById('syncPass').value = '';
+        renderSyncUI();
+        if (LifeCloud.isLoggedIn()) await syncNow('login');
+        else syncStatus('Conta criada. Se pedir confirmação, confirme o e-mail e entre aqui de novo.');
+      } catch (e) { syncStatus('Não entrou: ' + (e && e.message ? e.message : 'erro')); }
+    }
+    if (loginBtn) loginBtn.addEventListener('click', () => doAuth(false));
+    if (signupBtn) signupBtn.addEventListener('click', () => doAuth(true));
+    if (logoutBtn) logoutBtn.addEventListener('click', async () => { await LifeCloud.signOut(); renderSyncUI(); });
+    if (nowBtn) nowBtn.addEventListener('click', () => syncNow('manual'));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow('visible'); });
+    window.addEventListener('online', () => syncNow('online'));
+    renderSyncUI();
+    if (window.LifeCloud && LifeCloud.isLoggedIn()) syncNow('open');
+  }
+
   // --- Init ---
   applySettings();
   requestAnimationFrame(() => moveNavPill(false));
@@ -1981,4 +2111,5 @@
   renderDashboard();
   renderSpotify();
   renderTimer();
+  wireSync();
 })();

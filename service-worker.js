@@ -1,4 +1,4 @@
-const CACHE_NAME = 'life-os-v4-tablet';
+const CACHE_NAME = 'life-os-v5-sync';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const ASSETS = [
   './themes.css',
   './design.css',
   './app.js',
+  './config.js',
+  './cloud.js',
   './manifest.json',
   './rotation-notes.json',
   './icons/icon.svg',
@@ -29,6 +31,7 @@ self.addEventListener('activate', (event) => {
 // Cache só como reserva offline.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (event.request.url.includes('supabase.co')) return;
   event.respondWith(
     fetch(event.request).then((response) => {
       const copy = response.clone();
