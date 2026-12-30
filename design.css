@@ -626,3 +626,16 @@ body[data-glass="on"] .card,body[data-glass="on"] .sidebar,body[data-glass="on"]
   .bg-blobs{display:block!important;background:radial-gradient(58rem 34rem at 10% -8%,rgba(var(--accent-rgb),.24),transparent 62%),radial-gradient(52rem 32rem at 104% 10%,rgba(var(--sage-rgb),.26),transparent 60%),radial-gradient(46rem 30rem at 80% 110%,rgba(var(--accent-rgb),.14),transparent 62%),linear-gradient(155deg,var(--blush) 0%,var(--cream) 58%,var(--blush) 100%)!important}
   .blob{display:none!important}
 }
+
+/* ---------- v22: gaveta acima da barra superior e do véu (iPhone) ----------
+   Diagnóstico do print de 30/12: a sidebar mora dentro de .layout
+   (z-index:1), que cria contexto de empilhamento — o z-index:50 dela
+   ficava preso abaixo do véu (30) e da barra superior (40), então a
+   gaveta abria escurecida e com a marca cortada pela barra.
+   Correção: no celular, .layout não cria contexto; o conteúdo (.app)
+   fica em z-index:1, o véu em 30, a barra em 40 e a gaveta em 50. */
+@media (max-width: 900px) {
+  .layout { z-index: auto; }
+  .app { position: relative; z-index: 1; }
+  .sidebar { z-index: 50; }
+}
