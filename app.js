@@ -1264,6 +1264,7 @@
         <h3>${esc(b.title)}</h3><p>${esc(b.author)}</p>
         <div class="bar" aria-hidden="true"><span style="width:${st.progress}%"></span></div>
         <p class="muted small-note">${st.progress}%${st.lastRead ? ' · última leitura ' + esc(fmtDate(st.lastRead)) : ''}</p>
+        <p class="muted small-note">${esc(fmtMin(state.reading.sessions.filter(x => x.bookId === b.id && x.date === today).reduce((t, x) => t + x.minutes, 0)))} hoje · ${esc(fmtMin(st.minutes))} no total</p>
         <button type="button" class="chip-btn" data-action="book-plus10">+10 min hoje</button></article>`;
     }).join('') : '<p class="empty-state">Nada em leitura agora. Escolha um na estante e toque em “Quero ler” para virar “Lendo”.</p>';
     const q = bookQuery.trim().toLowerCase();

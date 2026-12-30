@@ -1,13 +1,13 @@
-const CACHE_NAME = 'life-os-v22-sidebar';
+const CACHE_NAME = 'life-os-v23-leitura';
 const ASSETS = [
   './',
   './index.html',
-  './themes.css?v=lifeos-v22',
-  './design.css?v=lifeos-v22',
-  './app.js?v=lifeos-v22',
-  './config.js?v=lifeos-v22',
-  './cloud.js?v=lifeos-v22',
-  './manifest.json?v=lifeos-v22',
+  './themes.css?v=lifeos-v23',
+  './design.css?v=lifeos-v23',
+  './app.js?v=lifeos-v23',
+  './config.js?v=lifeos-v23',
+  './cloud.js?v=lifeos-v23',
+  './manifest.json?v=lifeos-v23',
   './rotation-notes.json',
   './lifeos-icon.svg',
   './lifeos-icon-180.png',
