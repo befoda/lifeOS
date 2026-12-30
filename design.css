@@ -565,3 +565,23 @@ body[data-glass="on"] .card,body[data-glass="on"] .sidebar,body[data-glass="on"]
   .card{content-visibility:visible!important;contain-intrinsic-size:none!important}
   html{overscroll-behavior-y:none}
 }
+
+
+/* v19 Redmi Pad 2 (diagnóstico em loop, 30/12): mesmo veredito do
+   nutriOS — fundo em gradiente radial + cards translúcidos + sombras
+   grandes repintam a tela toda ao rolar no Chrome Android.
+   Em toque: fundo sólido do tema, card sólido, sombra hairline,
+   sem transição de pintura. Desktop/iPhone com mouse intactos. */
+@media (hover:none), (pointer:coarse){
+  html{scroll-behavior:auto!important}
+  body{background:var(--cream)!important;transition:none!important}
+  .card,.hero,.sidebar,.mobile-bar,.settings-sheet{
+    background:var(--card-solid)!important;
+    box-shadow:inset 0 0 0 1px var(--line)!important;
+    transition:none!important;
+  }
+  .tab.active,.side-settings.active,.btn-primary,.chip-btn.active,.choice-btn.active{
+    box-shadow:none!important}
+  .book-cover,.side-mark,.mobile-mark{box-shadow:none!important}
+  *,*::before,*::after{filter:none!important;text-shadow:none!important}
+}

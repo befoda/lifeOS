@@ -1,13 +1,13 @@
-const CACHE_NAME = 'life-os-v18-ghosting';
+const CACHE_NAME = 'life-os-v19-redmi';
 const ASSETS = [
   './',
   './index.html',
-  './themes.css?v=lifeos-v18',
-  './design.css?v=lifeos-v18',
-  './app.js?v=lifeos-v18',
-  './config.js?v=lifeos-v18',
-  './cloud.js?v=lifeos-v18',
-  './manifest.json?v=lifeos-v18',
+  './themes.css?v=lifeos-v19',
+  './design.css?v=lifeos-v19',
+  './app.js?v=lifeos-v19',
+  './config.js?v=lifeos-v19',
+  './cloud.js?v=lifeos-v19',
+  './manifest.json?v=lifeos-v19',
   './rotation-notes.json',
   './lifeos-icon.svg',
   './lifeos-icon-180.png',
