@@ -13,9 +13,9 @@
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="style.css?v=lifeos-v5" />
-  <link rel="stylesheet" href="themes.css?v=lifeos-v5" />
-  <link rel="stylesheet" href="design.css?v=lifeos-v5" />
+  <link rel="stylesheet" href="style.css?v=lifeos-v6" />
+  <link rel="stylesheet" href="themes.css?v=lifeos-v6" />
+  <link rel="stylesheet" href="design.css?v=lifeos-v6" />
 </head>
 <body data-theme="inicial" data-glass="on">
   <div class="bg-blobs" aria-hidden="true">
@@ -506,7 +506,6 @@
       <div class="card card-message">
         <p class="message-eyebrow">um recadinho</p>
         <p class="message-text">"Constância vence intensidade. O resto é conversa."</p>
-        <p class="message-sign">— Peter</p>
       </div>
       <div class="card card-soft">
         <div class="card-head">
@@ -615,11 +614,10 @@
           </div>
           <span class="pill pill-rose">ideias</span>
         </div>
-        <p class="muted">Escreva o que faria o Life OS ficar mais a sua cara. A ideia fica guardada e pode ir para o Peter.</p>
+        <p class="muted">Escreva o que faria o Life OS ficar mais a sua cara. A ideia fica guardada aqui, só pra você.</p>
         <textarea class="notes-area" id="suggestionText" placeholder="Ex: queria um espaço para os meus estudos...&#10;ou um lembrete do remédio..." rows="4"></textarea>
         <div class="suggestion-actions">
-          <button type="button" class="btn-primary-soft" id="suggestionEmail">Enviar por e-mail</button>
-          <button type="button" class="btn-ghost" id="suggestionWhatsapp">Enviar no WhatsApp</button>
+          <button type="button" class="btn-primary-soft" id="suggestionSave">Guardar ideia</button>
           <button type="button" class="btn-ghost" id="suggestionCopy">Copiar</button>
         </div>
         <p class="muted small-note" id="suggestionMsg" aria-live="polite"></p>
@@ -633,7 +631,7 @@
           </div>
           <span class="pill" id="suggestionCount">0</span>
         </div>
-        <p class="muted">Ficam salvas aqui para você lembrar. As enviadas também ficam registradas.</p>
+        <p class="muted">Ficam salvas aqui para você lembrar. Ficam só aqui.</p>
         <ul class="suggestion-list" id="suggestionList"></ul>
       </div>
     </section>
@@ -784,8 +782,6 @@
           <label class="btn-ghost btn-photo" for="importInput">Trazer cópia</label>
           <input id="importInput" type="file" accept="application/json" hidden />
         </div>
-        <p class="muted small-note" style="margin-top:6px;">Treino para a Thailane</p>
-        <button type="button" class="btn-ghost" id="exportTrainBtn">Exportar treino para a Thailane</button>
         <p class="muted small-note">A cópia guarda suas tarefas, notas e fotos neste arquivo. Nada vai para a internet.</p>
         <p class="muted small-note" id="settingsMsg" aria-live="polite"></p>
       </div>
@@ -797,8 +793,8 @@
     </div>
   </div>
 
-  <script src="config.js?v=lifeos-v5"></script>
-  <script src="cloud.js?v=lifeos-v5"></script>
-  <script src="app.js?v=lifeos-v5"></script>
+  <script src="config.js?v=lifeos-v6"></script>
+  <script src="cloud.js?v=lifeos-v6"></script>
+  <script src="app.js?v=lifeos-v6"></script>
 </body>
 </html>

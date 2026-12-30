@@ -1411,35 +1411,6 @@
     }
   });
 
-  document.getElementById('exportTrainBtn').addEventListener('click', () => {
-    try {
-      const sessions = Array.isArray(state.training.sessions) ? state.training.sessions : [];
-      if (sessions.length === 0) {
-        setSettingsMsg('Não há treinos registrados para exportar ainda.');
-        return;
-      }
-      const payload = {
-        app: 'meu-cantinho',
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        sessions: sessions,
-        badges: state.training.badges || []
-      };
-      const name = (settings.name || 'meu-cantinho').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'meu-cantinho';
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${name}-treino-para-thailane-${todayKey()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 500);
-      setSettingsMsg(`Treino exportado: ${sessions.length} sessão${sessions.length === 1 ? '' : 'ões'}. Me envie esse arquivo.`);
-    } catch (err) {
-      setSettingsMsg('Não consegui exportar o treino agora.');
-    }
-  });
 
   document.getElementById('importInput').addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
@@ -1534,22 +1505,14 @@
       } catch(err) { reject(err); }
     });
   }
-  document.getElementById('suggestionEmail').addEventListener('click', () => {
+  document.getElementById('suggestionSave').addEventListener('click', () => {
     const entry = saveSuggestion(); if (!entry) return;
-    const subject = encodeURIComponent('Sugestão para o Life OS');
-    const body = encodeURIComponent(suggestionMessage(entry.text));
-    window.location.href = `mailto:besuzartsantos@gmail.com?subject=${subject}&body=${body}`;
-    suggestionMsg.textContent = 'Abrindo seu e-mail. Confirme o envio por lá. 💌';
-  });
-  document.getElementById('suggestionWhatsapp').addEventListener('click', () => {
-    const entry = saveSuggestion(); if (!entry) return;
-    const url = `https://wa.me/?text=${encodeURIComponent(suggestionMessage(entry.text))}`;
-    window.open(url, '_blank');
-    suggestionMsg.textContent = 'Abrindo o WhatsApp. Escolha o Bernardo e confirme o envio.';
+    suggestionText.value='';
+    suggestionMsg.textContent = 'Ideia guardada.';
   });
   document.getElementById('suggestionCopy').addEventListener('click', async () => {
     const entry = saveSuggestion(); if (!entry) return;
-    try { await copyText(suggestionMessage(entry.text)); suggestionMsg.textContent = 'Copiado! Cole no WhatsApp ou onde quiser.'; }
+    try { await copyText(suggestionMessage(entry.text)); suggestionMsg.textContent = 'Copiado!'; }
     catch(e) { suggestionMsg.textContent = 'Não consegui copiar. Selecione o texto e copie manualmente.'; }
   });
   suggestionList.addEventListener('click', (e) => {
