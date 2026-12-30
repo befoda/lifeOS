@@ -1265,6 +1265,7 @@
         <div class="bar" aria-hidden="true"><span style="width:${st.progress}%"></span></div>
         <p class="muted small-note">${st.progress}%${st.lastRead ? ' · última leitura ' + esc(fmtDate(st.lastRead)) : ''}</p>
         <p class="muted small-note">${esc(fmtMin(state.reading.sessions.filter(x => x.bookId === b.id && x.date === today).reduce((t, x) => t + x.minutes, 0)))} hoje · ${esc(fmtMin(st.minutes))} no total</p>
+        <label class="book-progress-row"><span>Progresso</span><input type="range" min="0" max="100" step="1" value="${st.progress}" data-action="book-progress-now" aria-label="Progresso de ${esc(b.title)}"><strong class="book-pct">${st.progress}%</strong></label>
         <button type="button" class="chip-btn" data-action="book-plus10">+10 min hoje</button></article>`;
     }).join('') : '<p class="empty-state">Nada em leitura agora. Escolha um na estante e toque em “Quero ler” para virar “Lendo”.</p>';
     const q = bookQuery.trim().toLowerCase();
@@ -1312,6 +1313,19 @@
   document.getElementById('readingNow').addEventListener('click', e => {
     const btn = e.target.closest('[data-action="book-plus10"]'); if (!btn) return;
     const card = btn.closest('[data-id]'); if (card) logReading(card.dataset.id, 10);
+  });
+  document.getElementById('readingNow').addEventListener('input', e => {
+    const el = e.target.closest('[data-action="book-progress-now"]'); if (!el) return;
+    const card = el.closest('[data-id]'); if (!card) return;
+    const pct = Math.max(0, Math.min(100, Number(el.value) || 0));
+    const book = allBooks().find(b => b.id === card.dataset.id); if (!book) return;
+    setBookState(card.dataset.id, { progress: pct, status: pct >= 100 ? 'lido' : 'lendo' });
+    const bar = card.querySelector('.bar > span'); if (bar) bar.style.width = pct + '%';
+    card.querySelectorAll('.book-pct').forEach(x => x.textContent = pct + '%');
+    save();
+  });
+  document.getElementById('readingNow').addEventListener('change', e => {
+    if (e.target.closest('[data-action="book-progress-now"]')) renderReading();
   });
   document.getElementById('bookGrid').addEventListener('input', e => {
     const el = e.target.closest('[data-action]'); if (!el) return;

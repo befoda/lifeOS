@@ -639,3 +639,14 @@ body[data-glass="on"] .card,body[data-glass="on"] .sidebar,body[data-glass="on"]
   .app { position: relative; z-index: 1; }
   .sidebar { z-index: 50; }
 }
+
+/* v24: barra de progresso ajustável no card Lendo agora + gaveta
+   com transição de transform mesmo no toque (v19 matava transition
+   da sidebar e a gaveta parecia não responder no iPhone). */
+.book-progress-row{display:flex;align-items:center;gap:10px;margin:10px 0 4px;font-size:.85rem;color:var(--ink-muted)}
+.book-progress-row input[type=range]{flex:1;min-width:0;accent-color:var(--accent-strong,#111);height:32px}
+.book-progress-row strong{min-width:44px;text-align:right;color:var(--ink)}
+@media (max-width:900px){
+  .sidebar{transition:transform 440ms cubic-bezier(.22,1.15,.36,1)!important;visibility:visible}
+  body.drawer-open .sidebar{transform:translateX(0)!important}
+}
