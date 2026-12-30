@@ -1266,7 +1266,7 @@
         <p class="muted small-note">${st.progress}%${st.lastRead ? ' · última leitura ' + esc(fmtDate(st.lastRead)) : ''}</p>
         <p class="muted small-note">${esc(fmtMin(state.reading.sessions.filter(x => x.bookId === b.id && x.date === today).reduce((t, x) => t + x.minutes, 0)))} hoje · ${esc(fmtMin(st.minutes))} no total</p>
         <label class="book-progress-row"><span>Progresso</span><input type="range" min="0" max="100" step="1" value="${st.progress}" data-action="book-progress-now" aria-label="Progresso de ${esc(b.title)}"><strong class="book-pct">${st.progress}%</strong></label>
-        <button type="button" class="chip-btn" data-action="book-plus10">+10 min hoje</button></article>`;
+        <button type="button" class="chip-btn" data-action="book-plus10">+10 min hoje</button> <button type="button" class="chip-btn" data-action="book-fix-min">corrigir minutos</button></article>`;
     }).join('') : '<p class="empty-state">Nada em leitura agora. Escolha um na estante e toque em “Quero ler” para virar “Lendo”.</p>';
     const q = bookQuery.trim().toLowerCase();
     const visible = books.filter(b => {
@@ -1311,8 +1311,21 @@
     if (btn.dataset.action === 'book-plus10') logReading(id, 10);
   });
   document.getElementById('readingNow').addEventListener('click', e => {
-    const btn = e.target.closest('[data-action="book-plus10"]'); if (!btn) return;
-    const card = btn.closest('[data-id]'); if (card) logReading(card.dataset.id, 10);
+    const btn = e.target.closest('[data-action]'); if (!btn) return;
+    const card = btn.closest('[data-id]'); if (!card) return;
+    if (btn.dataset.action === 'book-plus10') logReading(card.dataset.id, 10);
+    if (btn.dataset.action === 'book-fix-min') {
+      const today = todayKey();
+      const atual = state.reading.sessions.filter(x => x.bookId === card.dataset.id && x.date === today).reduce((t, x) => t + x.minutes, 0);
+      const resp = window.prompt('Minutos de leitura de hoje neste livro:', String(atual));
+      if (resp === null) return;
+      const mins = Math.max(0, Math.min(600, Math.floor(Number(String(resp).replace(',', '.')) || 0)));
+      state.reading.sessions = state.reading.sessions.filter(x => !(x.bookId === card.dataset.id && x.date === today));
+      if (mins > 0) state.reading.sessions.push({ id: uid(), date: today, bookId: card.dataset.id, minutes: mins });
+      const total = state.reading.sessions.filter(x => x.bookId === card.dataset.id).reduce((t, x) => t + x.minutes, 0);
+      setBookState(card.dataset.id, { minutes: total, lastRead: mins > 0 ? today : bookState(allBooks().find(b => b.id === card.dataset.id)).lastRead });
+      save(); renderReading();
+    }
   });
   document.getElementById('readingNow').addEventListener('input', e => {
     const el = e.target.closest('[data-action="book-progress-now"]'); if (!el) return;

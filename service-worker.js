@@ -1,13 +1,13 @@
-const CACHE_NAME = 'life-os-v24-barra';
+const CACHE_NAME = 'life-os-v25-corrigir';
 const ASSETS = [
   './',
   './index.html',
-  './themes.css?v=lifeos-v24',
-  './design.css?v=lifeos-v24',
-  './app.js?v=lifeos-v24',
-  './config.js?v=lifeos-v24',
-  './cloud.js?v=lifeos-v24',
-  './manifest.json?v=lifeos-v24',
+  './themes.css?v=lifeos-v25',
+  './design.css?v=lifeos-v25',
+  './app.js?v=lifeos-v25',
+  './config.js?v=lifeos-v25',
+  './cloud.js?v=lifeos-v25',
+  './manifest.json?v=lifeos-v25',
   './rotation-notes.json',
   './lifeos-icon.svg',
   './lifeos-icon-180.png',
