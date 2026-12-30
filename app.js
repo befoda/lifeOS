@@ -406,10 +406,12 @@
   });
 
   // --- Greeting ---
+  function greetingForHour(h) {
+    return (h >= 5 && h < 12) ? 'Bom dia' : (h >= 12 && h < 18) ? 'Boa tarde' : 'Boa noite';
+  }
   function renderGreeting() {
     const now = new Date();
-    const h = now.getHours();
-    const label = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+    const label = greetingForHour(now.getHours());
     document.getElementById('greetingLabel').textContent = label;
     const fmt = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     document.getElementById('greetingDate').textContent = fmt.charAt(0).toUpperCase() + fmt.slice(1);
@@ -625,7 +627,7 @@
   // --- Water ---
   const WATER_GOAL = 8;
   function renderWater() {
-    const cups = Math.max(0, Math.min(12, state.water.cups || 0));
+    const cups = Math.max(0, Math.min(WATER_GOAL, Math.floor(state.water.cups || 0)));
     const wrap = document.getElementById('waterCups');
     wrap.innerHTML = Array.from({length: WATER_GOAL}, (_, i) => {
       const filled = i < cups;
@@ -638,9 +640,10 @@
     if (!cup) return;
     const idx = Number(cup.dataset.cup);
     // toggle: if clicking the last filled, unfill it; else fill up to idx
-    if (idx === state.water.cups - 1) state.water.cups = idx;
-    else state.water.cups = idx + 1;
-    save(); renderWater();
+    if (state.water.date !== todayKey()) state.water = { date: todayKey(), cups: 0 };
+    const current = Math.max(0, Math.min(WATER_GOAL, Math.floor(state.water.cups || 0)));
+    state.water.cups = (idx === current - 1) ? idx : idx + 1;
+    save(); renderWater(); renderDashboard();
   });
 
   // --- Week ---
@@ -1562,7 +1565,7 @@
     const total = state.today.items.length;
     const done = state.today.items.filter(i => i.done).length;
     const first = state.today.items.find(i => !i.done);
-    const water = Math.min(state.water.cups || 0, 8);
+    const water = Math.max(0, Math.min(8, Math.floor(state.water.cups || 0)));
     const careTotal = state.care.items.length;
     const careDone = state.care.items.filter(i => i.done).length;
     const weekDays = Array.from({length:7}, (_, i) => state.week.days[i] || []);
@@ -1573,7 +1576,7 @@
     // saudação igual à do nutriOS: data longa + período + nome dos ajustes
     const now = new Date();
     const hour = now.getHours();
-    const greeting = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
+    const greeting = greetingForHour(hour);
     const name = ((settings && settings.name) || '').trim() || 'Bernardo';
     const longDate = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     dashSet('dashDate', longDate);
@@ -1584,7 +1587,7 @@
     dashSet('dashDone', `${done}<span>/${total}</span>`, true);
     dashSet('dashDoneFoot', total ? (done === total ? 'tudo concluído hoje' : `${total - done} pendente${total - done === 1 ? '' : 's'}`) : 'nenhuma prioridade ainda');
     dashSet('dashWater', `${water}<span>/8</span>`, true);
-    dashSet('dashWaterFoot', water >= 8 ? 'meta de água batida' : `faltam ${8 - water} copos`);
+    dashSet('dashWaterFoot', water >= 8 ? 'meta de água batida' : (8 - water === 1 ? 'falta 1 copo' : `faltam ${8 - water} copos`));
     dashSet('dashCare', `${careDone}<span>/${careTotal}</span>`, true);
     dashSet('dashCareFoot', careTotal && careDone === careTotal ? 'todos os cuidados feitos' : 'hábitos de hoje');
     segTicks(document.getElementById('dashBar'), total ? done / total * 100 : 0);
@@ -1929,7 +1932,7 @@
 
   // --- v5: sync Supabase (mesma conta do nutriOS) + caixa do Jarvis ---
   const SYNC_META_KEY = 'lifeos-sync-meta-v1';
-  let syncTimer = null, syncBusy = false, applyingRemote = false;
+  let syncTimer = null, syncBusy = false, syncQueued = false, applyingRemote = false;
   function syncMeta() { try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{}'); } catch { return {}; } }
   function setSyncMeta(patch) { try { localStorage.setItem(SYNC_META_KEY, JSON.stringify({ ...syncMeta(), ...patch })); } catch {} }
   function syncStatus(msg) {
@@ -1979,7 +1982,8 @@
     return true;
   }
   async function syncNow(reason) {
-    if (!window.LifeCloud || !LifeCloud.isLoggedIn() || syncBusy) { renderSyncUI(); return; }
+    if (syncBusy) { syncQueued = true; return; }
+    if (!window.LifeCloud || !LifeCloud.isLoggedIn()) { renderSyncUI(); return; }
     syncBusy = true;
     try {
       syncStatus('Sincronizando…');
@@ -1988,7 +1992,8 @@
       const localAt = state.updatedAt ? Date.parse(state.updatedAt) : 0;
       const lastSyncAt = syncMeta().lastSyncAt ? Date.parse(syncMeta().lastSyncAt) : 0;
       // Nuvem mais nova que a última sync e que o local: adota (outro aparelho/Jarvis mexeu).
-      if (remote && remote.state && remoteAt > lastSyncAt && remoteAt >= localAt) {
+      const editedDuringPull = state.updatedAt && Date.parse(state.updatedAt) > localAt;
+      if (remote && remote.state && remoteAt > lastSyncAt && remoteAt >= localAt && !editedDuringPull) {
         applyingRemote = true;
         state = remote.state;
         if (remote.settings && Object.keys(remote.settings).length) {
@@ -2021,7 +2026,10 @@
       syncStatus('Sincronizado ' + new Date(now).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + (applied ? (' · ' + applied + ' item(ns) do Jarvis aplicado(s)') : '') + '. Mesmo login no iPhone mostra tudo.');
     } catch (e) {
       syncStatus('Sem sincronizar: ' + (e && e.message ? e.message : 'erro de rede') + ' — dados seguem salvos neste aparelho.');
-    } finally { syncBusy = false; renderSyncUI(); }
+    } finally {
+      syncBusy = false; renderSyncUI();
+      if (syncQueued) { syncQueued = false; syncNow('queued'); }
+    }
   }
   window.__lifeScheduleSync = function () {
     if (applyingRemote || !window.LifeCloud || !LifeCloud.isLoggedIn()) return;
@@ -2075,4 +2083,15 @@
   renderSpotify();
   renderTimer();
   wireSync();
+  let knownDay = todayKey(), knownHour = new Date().getHours();
+  setInterval(() => {
+    const day = todayKey(), hour = new Date().getHours();
+    if (day !== knownDay) {
+      knownDay = day; knownHour = hour;
+      migrate(); save(); rerenderAll();
+    } else if (hour !== knownHour) {
+      knownHour = hour;
+      renderGreeting(); renderDashboard();
+    }
+  }, 30000);
 })();
