@@ -1224,16 +1224,17 @@
 
   // --- Settings / personalization ---
   const SETTINGS_KEY = 'meu-cantinho-bernardo-settings-v1';
+  const THEMES = ['inicial','finexy','noite-laranja','dropify','wise','skillset','webdesign','anjey','pulsetrack','fusion'];
   const DEFAULT_SETTINGS = {
-    v: 3,
+    v: 4,
     name: '',
-    theme: 'obsidiana',
+    theme: 'inicial',
     font: 'normal',
     reading: false,
     reduceMotion: null, // null = follow system
     contrast: false,
     glass: true,
-    tabs: { dashboard: true, hoje: true, semana: true, areas: true, autocuidado: true, notas: true, treino: true, sugestoes: true, spotify: true },
+    tabs: { dashboard: true, hoje: true, semana: true, areas: true, autocuidado: true, notas: true, rotacao: true, treino: true, sugestoes: true, spotify: true },
     spotifyUrl: ''
   };
   function loadSettings() {
@@ -1243,12 +1244,12 @@
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object') throw new Error('bad');
       const merged = { ...DEFAULT_SETTINGS, ...parsed, tabs: { ...DEFAULT_SETTINGS.tabs, ...(parsed.tabs || {}) } };
-      if (!parsed.v || parsed.v < 3) {
-        if (['verde', 'noite'].includes(merged.theme)) merged.theme = 'obsidiana';
-        merged.v = 3;
+      // v4: só os 10 temas atuais; tema antigo/inválido salvo migra para o inicial
+      if (!THEMES.includes(merged.theme)) merged.theme = 'inicial';
+      if (!parsed.v || parsed.v < 4 || merged.theme !== parsed.theme) {
+        merged.v = 4;
         try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged)); } catch(e) { /* ignore */ }
       }
-      if (!['inicial','finexy','noite-laranja','dropify','wise','skillset','webdesign','anjey','pulsetrack','fusion','obsidiana','obsidiana-aco','obsidiana-cobre','obsidiana-vinho','areia','oceano','floresta','ameixa','brasa','ciano','lilas','dourado','grafite','vermelho'].includes(merged.theme)) merged.theme = 'obsidiana';
       if (typeof merged.glass !== 'boolean') merged.glass = true;
       if (typeof merged.spotifyUrl !== 'string') merged.spotifyUrl = '';
       if (!['normal','grande','maior'].includes(merged.font)) merged.font = 'normal';
@@ -1268,7 +1269,7 @@
   let lastTheme = null;
   function applySettings() {
     const body = document.body;
-    const nextTheme = settings.theme || 'obsidiana';
+    const nextTheme = THEMES.includes(settings.theme) ? settings.theme : 'inicial';
     if (lastTheme !== null && lastTheme !== nextTheme && !systemPrefersReducedMotion()) {
       body.classList.add('theme-fading');
       body.style.opacity = 0;
@@ -1297,8 +1298,6 @@
 
     // name
     const name = (settings.name || '').trim() || 'Bernardo';
-    const heroName = document.getElementById('heroName');
-    if (heroName) heroName.textContent = name;
     const sideName = document.getElementById('sideName');
     if (sideName) sideName.textContent = name;
     const footer = document.getElementById('footerText');
@@ -1354,7 +1353,7 @@
 
   document.getElementById('setName').addEventListener('input', (e) => {
     settings.name = e.target.value.slice(0,24);
-    saveSettings(); applySettings();
+    saveSettings(); applySettings(); renderDashboard();
   });
   document.getElementById('themeChoices').addEventListener('click', (e) => {
     const btn = e.target.closest('.choice-btn[data-theme]'); if (!btn) return;
@@ -1466,6 +1465,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(incomingState));
       if (incomingSettings) {
         const merged = { ...DEFAULT_SETTINGS, ...incomingSettings, tabs: { ...DEFAULT_SETTINGS.tabs, ...(incomingSettings.tabs||{}) } };
+        if (!THEMES.includes(merged.theme)) merged.theme = 'inicial';
         merged.tabs.hoje = true;
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged));
       }
@@ -1579,6 +1579,22 @@
     const [y,m,d] = key.split('-').map(Number);
     return new Date(y, m-1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace(/\./g,'');
   }
+  function segTicks(el, pct, totalTicks){
+    if (!el) return;
+    const total = totalTicks || 18;
+    const clean = Math.max(0, Math.min(100, Number(pct) || 0));
+    const filled = Math.round(clean / 100 * total);
+    let html = '';
+    for (let i = 0; i < total; i++) html += '<span class="seg-tick' + (i < filled ? ' on' : '') + '"></span>';
+    el.innerHTML = html;
+    el.setAttribute('aria-valuenow', String(Math.round(clean)));
+  }
+  function dashSet(id, html, isHtml){
+    const el = document.getElementById(id);
+    if (!el) return null;
+    if (isHtml) el.innerHTML = html; else el.textContent = html;
+    return el;
+  }
   function renderDashboard(){
     const total = state.today.items.length;
     const done = state.today.items.filter(i => i.done).length;
@@ -1586,19 +1602,32 @@
     const water = Math.min(state.water.cups || 0, 8);
     const careTotal = state.care.items.length;
     const careDone = state.care.items.filter(i => i.done).length;
-    const weekTotal = state.week.days.reduce((a, d) => a + d.length, 0);
+    const weekDays = Array.from({length:7}, (_, i) => state.week.days[i] || []);
+    const weekTotal = weekDays.reduce((a, d) => a + d.length, 0);
+    const weekDone = weekDays.reduce((a, d) => a + d.filter(x => x.done).length, 0);
+    const weekPct = weekTotal ? Math.round(weekDone / weekTotal * 100) : 0;
 
-    document.getElementById('dashDate').textContent = dashDateLabel();
-    document.getElementById('dashNow').textContent = first ? first.text : (total ? 'Tudo concluído. Respire.' : 'Nenhuma prioridade pendente.');
-    document.getElementById('dashDone').innerHTML = `${done}<span>/${total}</span>`;
-    document.getElementById('dashWater').innerHTML = `${water}<span>/8</span>`;
-    document.getElementById('dashEnergy').textContent = energyName();
-    document.getElementById('dashEnergyHint').textContent = state.energy.level === 'baixa' ? 'foco no essencial' : state.energy.level === 'alta' ? 'dia de avançar' : 'ritmo do dia';
-    document.getElementById('dashCare').innerHTML = `${careDone}<span>/${careTotal}</span>`;
-    document.getElementById('dashBar').style.width = (total ? Math.round(done/total*100) : 0) + '%';
-    document.getElementById('dashWaterBar').style.width = (water/8*100) + '%';
-    document.getElementById('dashCareBar').style.width = (careTotal ? Math.round(careDone/careTotal*100) : 0) + '%';
-    document.getElementById('dashWeekCount').textContent = `${weekTotal} item${weekTotal === 1 ? '' : 's'}`;
+    // saudação igual à do nutriOS: data longa + período + nome dos ajustes
+    const now = new Date();
+    const hour = now.getHours();
+    const greeting = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
+    const name = ((settings && settings.name) || '').trim() || 'Bernardo';
+    const longDate = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    dashSet('dashDate', longDate);
+    dashSet('dashGreeting', `${greeting}, ${name}`);
+    dashSet('dashNow', first ? first.text : (total ? 'Tudo concluído. Respire.' : 'Nenhuma prioridade pendente.'));
+
+    // painel preto: 4 tiles com dados reais
+    dashSet('dashDone', `${done}<span>/${total}</span>`, true);
+    dashSet('dashDoneFoot', total ? (done === total ? 'tudo concluído hoje' : `${total - done} pendente${total - done === 1 ? '' : 's'}`) : 'nenhuma prioridade ainda');
+    dashSet('dashWater', `${water}<span>/8</span>`, true);
+    dashSet('dashWaterFoot', water >= 8 ? 'meta de água batida' : `faltam ${8 - water} copos`);
+    dashSet('dashCare', `${careDone}<span>/${careTotal}</span>`, true);
+    dashSet('dashCareFoot', careTotal && careDone === careTotal ? 'todos os cuidados feitos' : 'hábitos de hoje');
+    segTicks(document.getElementById('dashBar'), total ? done / total * 100 : 0);
+    segTicks(document.getElementById('dashWaterBar'), water / 8 * 100);
+    segTicks(document.getElementById('dashCareBar'), careTotal ? careDone / careTotal * 100 : 0);
+    segTicks(document.getElementById('dashNextBar'), weekPct);
 
     const today = todayKey();
     const upcoming = [];
@@ -1607,17 +1636,70 @@
       (state.calendar.byDate[date] || []).forEach(item => { if (!item.done) upcoming.push({ date, text: item.text }); });
     });
     upcoming.sort((a,b) => a.date.localeCompare(b.date));
-    const up = upcoming.slice(0, 3);
+    dashSet('dashNextCount', String(upcoming.length));
+    dashSet('dashNextFoot', upcoming.length
+      ? `próximo: ${shortDate(upcoming[0].date)} · semana ${weekDone}/${weekTotal}`
+      : `nada no calendário · semana ${weekDone}/${weekTotal}`);
+    const up = upcoming.slice(0, 5);
     const upEl = document.getElementById('dashUpcoming');
-    upEl.innerHTML = up.length ? up.map(u => `
+    if (upEl) upEl.innerHTML = up.length ? up.map(u => `
       <li class="dash-upcoming-item">
         <span class="dash-upcoming-date">${esc(shortDate(u.date))}</span>
         <span class="dash-upcoming-text">${esc(u.text)}</span>
       </li>`).join('') : '<li class="dash-empty">Nenhuma data pontual próxima.</li>';
 
+    // progresso da semana: linha SVG de conclusão por dia (Seg..Dom) + treino no ponto
+    const trainDates = new Set((state.training.sessions || []).map(x => x.date));
+    const trainWeek = trainWeekCount();
+    dashSet('dashWeekMeta', `semana de ${shortDate(weekStartKey())}`);
+    dashSet('dashWeekAvg', weekTotal ? `${weekPct}%` : '—');
+    dashSet('dashWeekItems', `${weekDone}/${weekTotal}`);
+    dashSet('dashWeekTrain', String(trainWeek));
+    segTicks(document.getElementById('dashWeekTicks'), weekPct);
+    const chartEl = document.getElementById('dashWeekChart');
+    if (chartEl) {
+      if (!weekTotal) {
+        chartEl.innerHTML = '<p class="muted wk-none">Nenhum item planejado nesta semana ainda. Planeje na aba Semana e a linha nasce aqui.</p>';
+      } else {
+        const W = 260, H = 96, pad = 8;
+        const pts = weekDays.map((items, i) => {
+          const pct = items.length ? items.filter(x => x.done).length / items.length : 0;
+          const x = pad + i * (W - pad * 2) / 6;
+          const y = H - 14 - pct * (H - 30);
+          return { x, y };
+        });
+        const line = pts.map(pt => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
+        const dots = pts.map((pt, i) => {
+          const d = dateForWeekIndex(i);
+          const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+          return `<circle class="wk-dot${trainDates.has(key) ? ' trained' : ''}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3.5"></circle>` +
+            `<text class="wk-day" x="${pt.x.toFixed(1)}" y="${H - 1}" text-anchor="middle">${DAY_SHORT[(i+1)%7]}</text>`;
+        }).join('');
+        chartEl.innerHTML = `<svg class="wk-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Conclusão dos itens por dia da semana"><polyline class="wk-line" points="${line}"></polyline>${dots}</svg>`;
+      }
+    }
+
+    // progresso do mês: anel com a média das áreas + lista
+    const areasAvg = overallAreaScore();
+    const monthPct = Math.round(areasAvg * 10);
+    dashSet('dashAreasAvg', `${areasAvg.toFixed(1)}/10`);
+    dashSet('dashEnergy', energyName());
+    dashSet('dashEnergyHint', state.energy.level === 'baixa' ? 'foco no essencial' : state.energy.level === 'alta' ? 'dia de avançar' : 'ritmo do dia');
+    dashSet('dashTrainCount', String((state.training.sessions || []).length));
+    dashSet('dashTrainFoot', `· ${trainWeek} nesta semana`);
+    dashSet('dashMonthPct', `${monthPct}%`);
+    const ring = document.getElementById('dashMonthRing');
+    if (ring) {
+      const c = 2 * Math.PI * 34;
+      ring.setAttribute('stroke-dasharray', c.toFixed(1));
+      ring.setAttribute('stroke-dashoffset', (c * (1 - monthPct / 100)).toFixed(1));
+    }
+
+    // ritmo da semana (grade de dias existente)
+    dashSet('dashWeekCount', `${weekTotal} item${weekTotal === 1 ? '' : 's'}`);
     const todayIdx = (new Date().getDay() === 0 ? 6 : new Date().getDay() - 1);
-    document.getElementById('dashWeek').innerHTML = Array.from({length:7}, (_, i) => {
-      const items = state.week.days[i] || [];
+    const weekEl = document.getElementById('dashWeek');
+    if (weekEl) weekEl.innerHTML = weekDays.map((items, i) => {
       const has = items.length > 0;
       const allDone = has && items.every(x => x.done);
       return `<div class="dash-day ${i === todayIdx ? 'today' : ''} ${has ? 'has' : ''} ${allDone ? 'done' : ''}">
@@ -1626,6 +1708,59 @@
     }).join('');
     renderLife();
   }
+
+  // busca rápida da dashboard: filtra e navega pras seções originais
+  const DASH_SECTIONS = [
+    { tab: 'hoje', label: 'Hoje', hint: 'prioridades, água, energia', keys: 'hoje prioridade prioridades agua energia foco tarefa tarefas' },
+    { tab: 'semana', label: 'Semana', hint: 'planejamento e calendário', keys: 'semana calendario datas planejamento dias' },
+    { tab: 'areas', label: 'Áreas', hint: 'áreas da vida', keys: 'areas vida estudos trabalho corpo financas familia mente' },
+    { tab: 'autocuidado', label: 'Cuidados', hint: 'hábitos de hoje', keys: 'cuidados autocuidado habitos skincare agua dormir' },
+    { tab: 'treino', label: 'Treino', hint: 'registro e XP', keys: 'treino musculacao futsal cardio xp exercicio' },
+    { tab: 'notas', label: 'Notas', hint: 'anotações', keys: 'notas anotacoes escrever diario' },
+    { tab: 'rotacao', label: 'Rotação', hint: 'nota atômica do dia', keys: 'rotacao nota atomica leitura obsidian' },
+    { tab: 'sugestoes', label: 'Ideias', hint: 'suas ideias pro Life OS', keys: 'ideias sugestoes feedback' },
+    { tab: 'spotify', label: 'Spotify', hint: 'trilha sonora', keys: 'spotify musica playlist player' }
+  ];
+  function dashSearchNormalize(txt){
+    return String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+  function renderDashSearch(query){
+    const box = document.getElementById('dashSearchResults');
+    if (!box) return;
+    const q = dashSearchNormalize(query).trim();
+    if (!q) { box.hidden = true; box.innerHTML = ''; return; }
+    const hits = DASH_SECTIONS.filter(sec =>
+      (sec.tab === 'hoje' || !settings.tabs || settings.tabs[sec.tab] !== false) &&
+      dashSearchNormalize(sec.label + ' ' + sec.hint + ' ' + sec.keys).includes(q));
+    box.hidden = false;
+    box.innerHTML = hits.length
+      ? hits.map((sec, i) => `<button type="button" class="dash-result${i === 0 ? ' active' : ''}" data-dash-go="${sec.tab}"><span>${esc(sec.label)}</span><small>${esc(sec.hint)}</small></button>`).join('')
+      : '<p class="dash-results-empty">Nenhuma seção com esse nome.</p>';
+  }
+  const dashSearchInput = document.getElementById('dashSearch');
+  if (dashSearchInput) {
+    dashSearchInput.addEventListener('input', () => renderDashSearch(dashSearchInput.value));
+    dashSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const firstHit = document.querySelector('#dashSearchResults [data-dash-go]');
+        if (firstHit) { e.preventDefault(); firstHit.click(); }
+      }
+      if (e.key === 'Escape') { dashSearchInput.value = ''; renderDashSearch(''); }
+    });
+  }
+  const dashResultsBox = document.getElementById('dashSearchResults');
+  if (dashResultsBox) dashResultsBox.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-dash-go]');
+    if (!btn) return;
+    if (dashSearchInput) dashSearchInput.value = '';
+    renderDashSearch('');
+    selectTab(btn.dataset.dashGo);
+  });
+  const dashNewBtn = document.getElementById('dashNewPriority');
+  if (dashNewBtn) dashNewBtn.addEventListener('click', () => {
+    selectTab('hoje');
+    setTimeout(() => { const input = document.getElementById('todoInput'); if (input) input.focus(); }, 350);
+  });
 
   // --- Spotify ---
   function parseSpotify(input){
