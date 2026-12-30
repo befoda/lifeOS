@@ -615,3 +615,14 @@ body[data-glass="on"] .card,body[data-glass="on"] .sidebar,body[data-glass="on"]
   }
   body{background:linear-gradient(160deg,var(--blush),var(--cream))!important}
 }
+
+/* v21 marker: fundo aurora estatico do tema na camada fixa .bg-blobs —
+   mesh pintado 1x, sem blob/blur/animacao no Redmi e sem
+   background-attachment:fixed (repintava). iPhone/notebook: blobs full
+   por cima do mesmo mesh. */
+.bg-blobs{background:radial-gradient(58rem 34rem at 10% -8%,rgba(var(--accent-rgb),.24),transparent 62%),radial-gradient(52rem 32rem at 104% 10%,rgba(var(--sage-rgb),.26),transparent 60%),radial-gradient(46rem 30rem at 80% 110%,rgba(var(--accent-rgb),.14),transparent 62%),linear-gradient(155deg,var(--blush) 0%,var(--cream) 58%,var(--blush) 100%)}
+@media (hover:none) and (pointer:coarse) and (min-width:600px) and (min-height:600px){
+  body{background:var(--cream)!important;background-attachment:scroll!important}
+  .bg-blobs{display:block!important;background:radial-gradient(58rem 34rem at 10% -8%,rgba(var(--accent-rgb),.24),transparent 62%),radial-gradient(52rem 32rem at 104% 10%,rgba(var(--sage-rgb),.26),transparent 60%),radial-gradient(46rem 30rem at 80% 110%,rgba(var(--accent-rgb),.14),transparent 62%),linear-gradient(155deg,var(--blush) 0%,var(--cream) 58%,var(--blush) 100%)!important}
+  .blob{display:none!important}
+}

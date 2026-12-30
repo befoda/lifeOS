@@ -1,13 +1,13 @@
-const CACHE_NAME = 'life-os-v20-vidro';
+const CACHE_NAME = 'life-os-v21-fundo';
 const ASSETS = [
   './',
   './index.html',
-  './themes.css?v=lifeos-v20',
-  './design.css?v=lifeos-v20',
-  './app.js?v=lifeos-v20',
-  './config.js?v=lifeos-v20',
-  './cloud.js?v=lifeos-v20',
-  './manifest.json?v=lifeos-v20',
+  './themes.css?v=lifeos-v21',
+  './design.css?v=lifeos-v21',
+  './app.js?v=lifeos-v21',
+  './config.js?v=lifeos-v21',
+  './cloud.js?v=lifeos-v21',
+  './manifest.json?v=lifeos-v21',
   './rotation-notes.json',
   './lifeos-icon.svg',
   './lifeos-icon-180.png',
