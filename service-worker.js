@@ -1,12 +1,12 @@
-const CACHE_NAME = 'life-os-v11-sidebar-conta';
+const CACHE_NAME = 'life-os-v13-temas-fluido';
 const ASSETS = [
   './',
   './index.html',
-  './themes.css?v=lifeos-v11',
-  './design.css?v=lifeos-v11',
-  './app.js?v=lifeos-v11',
-  './config.js?v=lifeos-v11',
-  './cloud.js?v=lifeos-v11',
+  './themes.css?v=lifeos-v13',
+  './design.css?v=lifeos-v13',
+  './app.js?v=lifeos-v13',
+  './config.js?v=lifeos-v13',
+  './cloud.js?v=lifeos-v13',
   './manifest.json',
   './rotation-notes.json',
   './icons/icon.svg',
