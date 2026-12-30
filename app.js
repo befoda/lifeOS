@@ -509,6 +509,7 @@
     panels.forEach(p => { const on = p.id === 'panel-' + target; p.classList.toggle('active', on); p.hidden = !on; });
     const ms = document.getElementById('mobileSection');
     if (ms) ms.textContent = SECTION_NAMES[target] || 'lifeOS';
+    activePanel=target; if(typeof PANEL_RENDER!=='undefined'&&PANEL_RENDER[target]) PANEL_RENDER[target]();
     movePill(true);
     closeDrawer();
     window.scrollTo({ top: 0 });
@@ -525,7 +526,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
   const mobileSettingsBtn = document.getElementById('mobileSettingsBtn');
   if (mobileSettingsBtn) mobileSettingsBtn.addEventListener('click', () => selectTab('ajustes'));
-  window.addEventListener('resize', () => movePill(false));
+  let resizeRaf=0; window.addEventListener('resize', () => { if(resizeRaf) return; resizeRaf=requestAnimationFrame(()=>{resizeRaf=0; movePill(false);}); });
   requestAnimationFrame(() => movePill(false));
   tabs.forEach((tab, idx) => {
     tab.tabIndex = tab.classList.contains('active') ? 0 : -1;
@@ -1220,7 +1221,7 @@
     const initials = book.title.split(/\s+/).filter(w => w.length > 2).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'LO';
     return `<div class="book-cover ${big ? 'big' : ''}" aria-hidden="true">
       <span class="cover-fallback"><strong>${esc(initials)}</strong><small>${esc(book.title)}</small></span>
-      ${book.cover ? `<img src="${esc(book.cover)}" alt="" loading="lazy" onerror="this.remove()" />` : ''}
+      ${book.cover ? `<img src="${esc(book.cover)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : ''}
     </div>`;
   }
   function bookCardHtml(book) {
@@ -1294,7 +1295,7 @@
     document.querySelectorAll('#bookFilters .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
     renderReading();
   });
-  document.getElementById('bookSearch').addEventListener('input', e => { bookQuery = e.target.value; renderReading(); });
+  let bookSearchT=0; document.getElementById('bookSearch').addEventListener('input', e => { bookQuery=e.target.value; clearTimeout(bookSearchT); bookSearchT=setTimeout(renderReading,120); });
   document.getElementById('bookGrid').addEventListener('click', e => {
     const btn = e.target.closest('[data-action]'); if (!btn) return;
     const card = btn.closest('[data-id]'); if (!card) return;
@@ -1438,11 +1439,11 @@
     window.addEventListener('load', () => { navigator.serviceWorker.register('./service-worker.js').catch(() => {}); });
   }
 
-  function rerenderAll() {
-    renderGreeting(); renderDecisions(); renderCaptures(); renderTodos(); renderRoutine();
-    renderCare(); renderWater(); renderTraining(); renderRotation(); renderClosing();
-    renderWeek(); renderAreas(); renderHistory(); renderContent(); renderStudy(); renderReading(); renderSyncUI();
-  }
+  const PANEL_RENDER={hoje:()=>{renderGreeting();renderDecisions();renderCaptures();renderTodos();renderRoutine();renderCare();renderWater();renderTraining();renderRotation();renderClosing();},
+    semana:()=>{renderWeek();renderAreas();renderHistory();},conteudo:()=>{renderContent();},
+    estudos:()=>{renderStudy();},leitura:()=>{renderReading();},ajustes:()=>{renderSyncUI();}};
+  let activePanel='hoje';
+  function rerenderAll(){ (PANEL_RENDER[activePanel]||PANEL_RENDER.hoje)(); renderSyncUI(); }
 
   /* ---------- sync Supabase + caixa do Jarvis ----------
      Caixa: kinds existentes no SQL são priority/note/idea/calendar/week.

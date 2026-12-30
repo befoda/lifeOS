@@ -547,3 +547,11 @@ body[data-motion="reduced"] { transition: none; }
 .mobile-mark { width: 32px; height: 32px; border-radius: 9px; overflow: hidden; flex: 0 0 auto; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
 .mobile-mark svg { width: 100%; height: 100%; display: block; }
 .mobile-brand .mobile-word { font-weight: 850; font-size: 1.06rem; }
+
+/* v17 leve: menos GPU, mesma cara */
+.blob{filter:blur(38px);opacity:.38;animation:none!important;will-change:auto}
+.hero::after{animation:none!important;opacity:.35}
+body[data-glass="on"] .card,body[data-glass="on"] .sidebar,body[data-glass="on"] .hero,body[data-glass="on"] .mobile-bar{backdrop-filter:blur(9px) saturate(135%);-webkit-backdrop-filter:blur(9px) saturate(135%)}
+.panel.active>*{animation-duration:.3s}
+.card{content-visibility:auto;contain-intrinsic-size:auto 180px}
+@media (hover:none){.blob{display:none}body[data-glass="on"] .card,body[data-glass="on"] .sidebar,body[data-glass="on"] .hero,body[data-glass="on"] .mobile-bar{backdrop-filter:blur(7px) saturate(130%);-webkit-backdrop-filter:blur(7px) saturate(130%)}}

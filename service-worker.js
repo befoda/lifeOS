@@ -1,20 +1,20 @@
-const CACHE_NAME = 'life-os-v16-manifest';
+const CACHE_NAME = 'life-os-v17-leve';
 const ASSETS = [
   './',
   './index.html',
-  './themes.css?v=lifeos-v16',
-  './design.css?v=lifeos-v16',
-  './app.js?v=lifeos-v16',
-  './config.js?v=lifeos-v16',
-  './cloud.js?v=lifeos-v16',
-  './manifest.json?v=lifeos-v16',
+  './themes.css?v=lifeos-v17',
+  './design.css?v=lifeos-v17',
+  './app.js?v=lifeos-v17',
+  './config.js?v=lifeos-v17',
+  './cloud.js?v=lifeos-v17',
+  './manifest.json?v=lifeos-v17',
   './rotation-notes.json',
-  './icons/lifeos-icon.svg',
-  './icons/lifeos-icon-180.png',
-  './icons/lifeos-icon-192.png',
-  './icons/lifeos-icon-512.png',
-  './icons/lifeos-maskable-192.png',
-  './icons/lifeos-maskable-512.png'
+  './lifeos-icon.svg',
+  './lifeos-icon-180.png',
+  './lifeos-icon-192.png',
+  './lifeos-icon-512.png',
+  './lifeos-maskable-192.png',
+  './lifeos-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -40,11 +40,15 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   if (event.request.url.includes('supabase.co')) return;
   if (event.request.destination === 'image' && !event.request.url.startsWith(self.location.origin)) return;
+  /* v17: cache primeiro (abre na hora), rede atualiza por trás */
   event.respondWith(
-    fetch(event.request).then((response) => {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
-      return response;
-    }).catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+    caches.match(event.request).then((cached) => {
+      const net = fetch(event.request).then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        return response;
+      }).catch(() => cached || caches.match('./index.html'));
+      return cached || net;
+    })
   );
 });
