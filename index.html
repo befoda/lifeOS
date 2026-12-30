@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#060807" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="description" content="Seu sistema operacional pessoal: dia, estudos, treino e planos." />
@@ -15,8 +15,9 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="themes.css" />
+  <link rel="stylesheet" href="design.css" />
 </head>
-<body data-theme="obsidiana">
+<body data-theme="obsidiana" data-glass="on">
   <div class="bg-blobs" aria-hidden="true">
     <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
   </div>
@@ -653,7 +654,18 @@
 
       <div class="setting-group">
         <p class="setting-label">Tema</p>
+        <p class="muted small-note" style="margin-top:-2px;margin-bottom:10px;">Temas do nutriOS primeiro; os do Cantinho continuam logo abaixo.</p>
         <div class="choice-row theme-grid" id="themeChoices">
+          <button type="button" class="choice-btn" data-theme="inicial" style="--dot:#111111"><span class="theme-dot"></span>Inicial</button>
+          <button type="button" class="choice-btn" data-theme="finexy" style="--dot:#d63c14"><span class="theme-dot"></span>Finexy</button>
+          <button type="button" class="choice-btn" data-theme="noite-laranja" style="--dot:#ff7a1a"><span class="theme-dot"></span>Noite Laranja</button>
+          <button type="button" class="choice-btn" data-theme="dropify" style="--dot:#6d5df0"><span class="theme-dot"></span>Dropify</button>
+          <button type="button" class="choice-btn" data-theme="wise" style="--dot:#f5e663"><span class="theme-dot"></span>Wise</button>
+          <button type="button" class="choice-btn" data-theme="skillset" style="--dot:#2f2f2f"><span class="theme-dot"></span>Skillset</button>
+          <button type="button" class="choice-btn" data-theme="webdesign" style="--dot:#000000"><span class="theme-dot"></span>Web Design</button>
+          <button type="button" class="choice-btn" data-theme="anjey" style="--dot:#3b2418"><span class="theme-dot"></span>Anjey</button>
+          <button type="button" class="choice-btn" data-theme="pulsetrack" style="--dot:#65a30d"><span class="theme-dot"></span>PulseTrack</button>
+          <button type="button" class="choice-btn" data-theme="fusion" style="--dot:#e65300"><span class="theme-dot"></span>Fusion</button>
           <button type="button" class="choice-btn" data-theme="obsidiana" style="--dot:#9fb3a4"><span class="theme-dot"></span>Obsidiana</button>
           <button type="button" class="choice-btn" data-theme="obsidiana-aco" style="--dot:#9db4c7"><span class="theme-dot"></span>Aço</button>
           <button type="button" class="choice-btn" data-theme="obsidiana-cobre" style="--dot:#c7a184"><span class="theme-dot"></span>Cobre</button>
@@ -669,6 +681,11 @@
           <button type="button" class="choice-btn" data-theme="grafite" style="--dot:#b8c0c8"><span class="theme-dot"></span>Grafite</button>
           <button type="button" class="choice-btn" data-theme="vermelho" style="--dot:#d28a8a"><span class="theme-dot"></span>Vermelho</button>
         </div>
+      </div>
+
+      <div class="setting-group">
+        <p class="setting-label">Translúcido</p>
+        <label class="toggle-row"><span>Vidro fosco nos cards e na navegação</span><input type="checkbox" id="setGlass" class="toggle-input" checked /></label>
       </div>
 
       <div class="setting-group">

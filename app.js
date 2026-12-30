@@ -310,6 +310,21 @@
 
   const sideNav = document.querySelector('.side-nav');
   if (sideNav) sideNav.setAttribute('role', 'tablist');
+  const navPill = document.createElement('span');
+  navPill.className = 'nav-pill';
+  navPill.setAttribute('aria-hidden', 'true');
+  if (sideNav) sideNav.prepend(navPill);
+  function moveNavPill(animate = true) {
+    if (!sideNav) return;
+    const active = sideNav.querySelector('.tab.active');
+    if (!active || active.style.display === 'none') { navPill.style.opacity = '0'; return; }
+    if (!animate) navPill.style.transition = 'none';
+    navPill.style.height = active.offsetHeight + 'px';
+    navPill.style.transform = `translateY(${active.offsetTop}px)`;
+    navPill.style.opacity = '1';
+    if (!animate) requestAnimationFrame(() => { navPill.style.transition = ''; });
+  }
+  window.addEventListener('resize', () => moveNavPill(false));
   function selectTab(target, options = {}) {
     const nextTab = tabs.find(t => t.dataset.tab === target);
     tabs.forEach(t => {
@@ -345,6 +360,7 @@
       });
     }
     syncMobileSection(nextTab?.querySelector('.tab-label')?.textContent || target);
+    requestAnimationFrame(() => moveNavPill(true));
     if (options.closeDrawer !== false) closeDrawer();
     if (options.focus && nextTab) nextTab.focus();
     if (target === 'dashboard') renderDashboard();
@@ -1216,6 +1232,7 @@
     reading: false,
     reduceMotion: null, // null = follow system
     contrast: false,
+    glass: true,
     tabs: { dashboard: true, hoje: true, semana: true, areas: true, autocuidado: true, notas: true, treino: true, sugestoes: true, spotify: true },
     spotifyUrl: ''
   };
@@ -1231,7 +1248,8 @@
         merged.v = 3;
         try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged)); } catch(e) { /* ignore */ }
       }
-      if (!['obsidiana','obsidiana-aco','obsidiana-cobre','obsidiana-vinho','areia','oceano','floresta','ameixa','brasa','ciano','lilas','dourado','grafite','vermelho'].includes(merged.theme)) merged.theme = 'obsidiana';
+      if (!['inicial','finexy','noite-laranja','dropify','wise','skillset','webdesign','anjey','pulsetrack','fusion','obsidiana','obsidiana-aco','obsidiana-cobre','obsidiana-vinho','areia','oceano','floresta','ameixa','brasa','ciano','lilas','dourado','grafite','vermelho'].includes(merged.theme)) merged.theme = 'obsidiana';
+      if (typeof merged.glass !== 'boolean') merged.glass = true;
       if (typeof merged.spotifyUrl !== 'string') merged.spotifyUrl = '';
       if (!['normal','grande','maior'].includes(merged.font)) merged.font = 'normal';
       merged.tabs.hoje = true; // always visible
@@ -1269,6 +1287,13 @@
     const reduce = settings.reduceMotion === null ? systemPrefersReducedMotion() : !!settings.reduceMotion;
     if (reduce) body.dataset.motion = 'reduced'; else delete body.dataset.motion;
     if (settings.contrast) body.dataset.contrast = 'high'; else delete body.dataset.contrast;
+    body.dataset.glass = settings.glass === false ? 'off' : 'on';
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      const bg = getComputedStyle(body).getPropertyValue('--cream').trim();
+      if (bg) themeMeta.setAttribute('content', bg);
+    }
+    requestAnimationFrame(() => moveNavPill(false));
 
     // name
     const name = (settings.name || '').trim() || 'Bernardo';
@@ -1302,6 +1327,7 @@
     const dys = document.getElementById('setDyslexia'); if (dys) dys.checked = !!settings.reading;
     const motion = document.getElementById('setMotion'); if (motion) motion.checked = (settings.reduceMotion === null ? systemPrefersReducedMotion() : !!settings.reduceMotion);
     const contrast = document.getElementById('setContrast'); if (contrast) contrast.checked = !!settings.contrast;
+    const glass = document.getElementById('setGlass'); if (glass) glass.checked = settings.glass !== false;
     document.querySelectorAll('.tab-toggle').forEach(cb => {
       const key = cb.dataset.tabtoggle;
       cb.checked = key === 'hoje' ? true : !!settings.tabs[key];
@@ -1341,6 +1367,7 @@
   document.getElementById('setDyslexia').addEventListener('change', (e) => { settings.reading = !!e.target.checked; saveSettings(); applySettings(); });
   document.getElementById('setMotion').addEventListener('change', (e) => { settings.reduceMotion = !!e.target.checked; saveSettings(); applySettings(); });
   document.getElementById('setContrast').addEventListener('change', (e) => { settings.contrast = !!e.target.checked; saveSettings(); applySettings(); });
+  document.getElementById('setGlass').addEventListener('change', (e) => { settings.glass = !!e.target.checked; saveSettings(); applySettings(); });
 
   document.querySelectorAll('.tab-toggle').forEach(cb => {
     cb.addEventListener('change', () => {
@@ -1802,6 +1829,8 @@
   }
 
   // --- Init ---
+  applySettings();
+  requestAnimationFrame(() => moveNavPill(false));
   renderGreeting();
   renderWelcomeBack();
   renderTodos();

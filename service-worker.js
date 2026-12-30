@@ -1,9 +1,10 @@
-const CACHE_NAME = 'life-os-v1';
+const CACHE_NAME = 'life-os-v2-design';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './themes.css',
+  './design.css',
   './app.js',
   './manifest.json',
   './rotation-notes.json',
@@ -24,16 +25,15 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Network-first para HTML/CSS/JS: versão nova aparece sem ficar presa no cache.
+// Cache só como reserva offline.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
-        return response;
-      }).catch(() => caches.match('./index.html'));
-    })
+    fetch(event.request).then((response) => {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+      return response;
+    }).catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
   );
 });
