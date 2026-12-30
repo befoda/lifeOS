@@ -555,3 +555,13 @@ body[data-glass="on"] .card,body[data-glass="on"] .sidebar,body[data-glass="on"]
 .panel.active>*{animation-duration:.3s}
 .card{content-visibility:auto;contain-intrinsic-size:auto 180px}
 @media (hover:none){.blob{display:none}body[data-glass="on"] .card,body[data-glass="on"] .sidebar,body[data-glass="on"] .hero,body[data-glass="on"] .mobile-bar{backdrop-filter:blur(7px) saturate(130%);-webkit-backdrop-filter:blur(7px) saturate(130%)}}
+
+/* v18 anti-ghosting tablet: sem backdrop-filter/content-visibility em toque */
+@media (hover:none), (pointer:coarse){
+  *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto!important}
+  .blob{display:none!important}
+  .hero::after{display:none!important}
+  .panel.active>*{animation:none!important}
+  .card{content-visibility:visible!important;contain-intrinsic-size:none!important}
+  html{overscroll-behavior-y:none}
+}

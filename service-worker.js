@@ -1,13 +1,13 @@
-const CACHE_NAME = 'life-os-v17-leve';
+const CACHE_NAME = 'life-os-v18-ghosting';
 const ASSETS = [
   './',
   './index.html',
-  './themes.css?v=lifeos-v17',
-  './design.css?v=lifeos-v17',
-  './app.js?v=lifeos-v17',
-  './config.js?v=lifeos-v17',
-  './cloud.js?v=lifeos-v17',
-  './manifest.json?v=lifeos-v17',
+  './themes.css?v=lifeos-v18',
+  './design.css?v=lifeos-v18',
+  './app.js?v=lifeos-v18',
+  './config.js?v=lifeos-v18',
+  './cloud.js?v=lifeos-v18',
+  './manifest.json?v=lifeos-v18',
   './rotation-notes.json',
   './lifeos-icon.svg',
   './lifeos-icon-180.png',
