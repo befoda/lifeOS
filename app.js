@@ -1,9 +1,25 @@
 (() => {
   'use strict';
 
+  /* Life OS v10 — opção B + Estudos e Leitura: Hoje · Semana · Conteúdo · Estudos · Leitura · Ajustes.
+     Dashboard fundido no Hoje. Fora: Spotify, Notas, Ideias como aba, calendário
+     editável, busca+atalhos, ciclos/corações, XP/streak/badges.
+     Chaves de localStorage da v8 preservadas; estado v8 migra sem perder dado. */
   const STORAGE_KEY = 'meu-cantinho-bernardo-v1';
-  const DAY_NAMES = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-  const DAY_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  const SETTINGS_KEY = 'meu-cantinho-bernardo-settings-v1';
+  const SYNC_META_KEY = 'lifeos-sync-meta-v1';
+  const BACKUP_KEY = 'meu-cantinho-bernardo-backup-before-import';
+  const THEMES = ['inicial', 'noite-laranja', 'dropify'];
+  const WATER_GOAL = 8;
+  const COLIRIO_TIMES = ['11h', '14h', '17h', '20h', '23h'];
+  const CARE_BASICS = [
+    { id: 'comer', label: 'Comer bem' },
+    { id: 'dormir', label: 'Dormir bem' },
+    { id: 'mobilidade', label: 'Mobilidade' }
+  ];
+  const TRAIN_TYPES = ['Peito', 'Costas', 'Perna', 'Braço', 'Cardio', 'Mobilidade', 'Outro'];
+  const DAY_NAMES = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+  const DAY_SHORT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
   const QUOTES = [
     'Um passo de cada vez já é progresso.',
     'Você não precisa dar conta de tudo hoje.',
@@ -13,1971 +29,1429 @@
     'Pequenas rotinas constroem dias leves.',
     'Descansar também faz parte do plano.'
   ];
-
-  const DEFAULT_CARE = [
-    { id: uid(), icon: '💧', text: 'Beber água', done: false },
-    { id: uid(), icon: '🧴', text: 'Skincare', done: false },
-    { id: uid(), icon: '💊', text: 'Vitaminas / remédios', done: false },
-    { id: uid(), icon: '🥗', text: 'Comer bem', done: false },
-    { id: uid(), icon: '🏃', text: 'Mexer o corpo', done: false },
-    { id: uid(), icon: '🌙', text: 'Dormir bem', done: false },
-    { id: uid(), icon: '🧘', text: 'Um momento pra mim', done: false }
-  ];
-
-  const TRAIN_GOAL = 3;
-  const TRAIN_LEVEL_XP = 100;
-  const TRAIN_BADGES = [
-    { id: 'first', title: 'Primeiro treino', desc: '1 sessão registrada' },
-    { id: 'ten', title: 'Dez treinos', desc: '10 sessões no total' },
-    { id: 'streak3', title: 'Três dias seguidos', desc: 'Sequência de 3 dias' },
-    { id: 'week3', title: 'Semana em dia', desc: '3 treinos na semana' },
-    { id: 'level5', title: 'Nível 5', desc: 'Alcance o nível 5' },
-    { id: 'variety', title: 'Variedade', desc: '3 modalidades diferentes' }
-  ];
+  /* Áreas da revisão semanal. "Mente" da v8 vira "Conteúdo" (faltava);
+     as partes antigas de Mente ficam preservadas em legacyParts. */
   const DEFAULT_AREAS = [
     { id: 'estudos', name: 'Estudos', parts: [
       { id: 'est-revisar', text: 'Revisar conteúdo', type: 'check' },
-      { id: 'est-flashcards', text: 'Fazer flashcards', type: 'check' },
-      { id: 'est-ler', text: 'Ler material', type: 'check' },
-      { id: 'est-aula', text: 'Assistir aula', type: 'check' }
+      { id: 'est-flashcards', text: 'Flashcards', type: 'check' },
+      { id: 'est-ler', text: 'Ler material', type: 'check' }
     ]},
     { id: 'trabalho', name: 'Trabalho', parts: [
-      { id: 'tra-demandas', text: 'Fechar demandas do escritório', type: 'check' },
-      { id: 'tra-futsal', text: 'Preparar treino do futsal', type: 'check' },
-      { id: 'tra-registro', text: 'Registrar relatório/presença', type: 'check' }
+      { id: 'tra-demandas', text: 'Fechar demandas', type: 'check' },
+      { id: 'tra-futsal', text: 'Preparar futsal', type: 'check' },
+      { id: 'tra-registro', text: 'Registrar relatório', type: 'check' }
     ]},
     { id: 'corpo', name: 'Corpo', parts: [
       { id: 'cor-treino', text: 'Treinar 3x', type: 'training', target: 3 },
-      { id: 'cor-alimentacao', text: 'Alimentação saudável', type: 'nutrition', target: 5 },
-      { id: 'cor-sono', text: 'Dormir 7h+', type: 'check' },
-      { id: 'cor-mobilidade', text: 'Alongar / mobilidade', type: 'check' }
+      { id: 'cor-alimentacao', text: 'Comer bem 5 dias', type: 'nutrition', target: 5 },
+      { id: 'cor-sono', text: 'Dormir bem', type: 'check' }
     ]},
     { id: 'financas', name: 'Finanças', parts: [
       { id: 'fin-gastos', text: 'Registrar gastos', type: 'check' },
       { id: 'fin-orcamento', text: 'Revisar orçamento', type: 'check' },
-      { id: 'fin-impulso', text: 'Evitar gasto por impulso', type: 'check' }
+      { id: 'fin-impulso', text: 'Sem gasto por impulso', type: 'check' }
     ]},
     { id: 'familia', name: 'Família', parts: [
       { id: 'fam-mavie', text: 'Tempo com Mavie', type: 'check' },
       { id: 'fam-conversa', text: 'Conversa com família', type: 'check' },
       { id: 'fam-casa', text: 'Ajudar em casa', type: 'check' }
     ]},
-    { id: 'mente', name: 'Mente', parts: [
-      { id: 'men-tela', text: 'Pausa sem tela', type: 'check' },
-      { id: 'men-escrita', text: 'Escrita / journaling', type: 'check' },
-      { id: 'men-leitura', text: 'Leitura prazerosa', type: 'check' },
-      { id: 'men-respirar', text: 'Respirar / meditar', type: 'check' }
+    { id: 'conteudo', name: 'Conteúdo', parts: [
+      { id: 'con-carrossel', text: 'Carrossel 1/dia 19h30', type: 'check' },
+      { id: 'con-video', text: 'Vídeo editado', type: 'check' },
+      { id: 'con-comentarios', text: 'Responder comentários', type: 'check' }
     ]}
   ];
-  const DEFAULT_MEALS = ['Café', 'Almoço', 'Janta'];
+  const CLOSING_FIELDS = [
+    { id: 'treino', label: 'Treino', options: [['sim', 'Treinei'], ['descanso', 'Descanso'], ['nao', 'Não']] },
+    { id: 'estudo', label: 'Estudo', options: [['sim', 'Estudei'], ['nao', 'Não']] },
+    { id: 'conteudo', label: 'Conteúdo', options: [['sim', 'Postei/gravei'], ['nao', 'Não']] },
+    { id: 'gasto', label: 'Gasto', options: [['registrado', 'Registrei'], ['sem-gasto', 'Sem gasto'], ['nao', 'Não registrei']] },
+    { id: 'energiaSono', label: 'Energia/sono', options: [['boa', 'Boa'], ['media', 'Média'], ['ruim', 'Ruim']] }
+  ];
+
+
+  /* ---------- catálogo de leitura (Kindle do Bernardo, conferido na memória) ----------
+     shelf: kindle = ele já tem / está lendo · conferir = enviado sem confirmação
+     de chegada · fila = repertório ainda não comprado/enviado. Status/progresso
+     editáveis vivem em state.reading.books[id]; o catálogo não guarda dado dele. */
+  const BOOK_CATALOG = [
+    { id:'guerra-da-arte', title:'A Guerra da Arte', author:'Steven Pressfield', shelf:'kindle', status:'lendo', tag:'Resistência × Comparecer', cover:'https://books.google.com/books/content?id=SAMBEQAAQBAJ&printsec=frontcover&img=1&zoom=1' },
+    { id:'arte-da-guerra', title:'A Arte da Guerra', author:'Sun Tzu', shelf:'kindle', status:'lendo', tag:'Terreno e custo antes de lutar', cover:'https://covers.openlibrary.org/b/id/13200497-L.jpg' },
+    { id:'responsabilidade-extrema', title:'Responsabilidade Extrema', author:'Jocko Willink e Leif Babin', shelf:'kindle', status:'quero', tag:'Assumir o resultado, sem culpado', cover:'' },
+    { id:'cinco-aneis', title:'O Livro dos Cinco Anéis', author:'Miyamoto Musashi', shelf:'kindle', status:'quero', tag:'Ritmo e duas espadas', cover:'https://books.google.com/books/content?id=LpXcDwAAQBAJ&printsec=frontcover&img=1&zoom=1' },
+    { id:'o-principe', title:'O Príncipe', author:'Maquiavel (comentado por Napoleão)', shelf:'kindle', status:'quero', tag:'Construir base própria', cover:'https://covers.openlibrary.org/b/id/14819860-L.jpg' },
+    { id:'meditacoes', title:'Meditações', author:'Marco Aurélio', shelf:'kindle', status:'quero', tag:'Fato × interpretação', cover:'https://books.google.com/books/content?id=n2DBDwAAQBAJ&printsec=frontcover&img=1&zoom=1' },
+    { id:'nada-pode-me-ferir', title:'Nada Pode Me Ferir', author:'David Goggins', shelf:'kindle', status:'quero', tag:'Contra a desculpa, nunca contra lesão/sono', cover:'https://covers.openlibrary.org/b/id/15120813-L.jpg' },
+    { id:'habitos-atomicos', title:'Hábitos Atômicos', author:'James Clear', shelf:'kindle', status:'quero', tag:'Sistema e placar de processo', cover:'https://covers.openlibrary.org/b/id/15087154-L.jpg' },
+    { id:'influencia', title:'Influência', author:'Robert Cialdini', shelf:'kindle', status:'quero', tag:'Persuasão só com indício verdadeiro', cover:'https://books.google.com/books/content?id=hjA4EAAAQBAJ&printsec=frontcover&img=1&zoom=1' },
+    { id:'psicologia-financeira', title:'A Psicologia Financeira', author:'Morgan Housel', shelf:'kindle', status:'quero', tag:'Margem e “suficiente”', cover:'https://covers.openlibrary.org/b/id/15258725-L.jpg' },
+    { id:'essencialismo', title:'Essencialismo', author:'Greg McKeown', shelf:'kindle', status:'quero', tag:'Toda entrada nomeia a saída', cover:'https://covers.openlibrary.org/b/id/10401970-L.jpg' },
+    { id:'homem-mais-rico', title:'O Homem Mais Rico da Babilônia', author:'George S. Clason', shelf:'kindle', status:'quero', tag:'Pague-se primeiro', cover:'https://covers.openlibrary.org/b/id/12907574-L.jpg' },
+    { id:'nunca-divida', title:'Nunca Divida a Diferença', author:'Chris Voss', shelf:'kindle', status:'quero', tag:'Ouvir e perguntar calibrado', cover:'' },
+    { id:'manual-epicteto', title:'Manual de Epicteto', author:'Epicteto', shelf:'conferir', status:'quero', tag:'Dicotomia do controle', cover:'https://books.google.com/books/content?id=cowdEAAAQBAJ&printsec=frontcover&img=1&zoom=1' },
+    { id:'aforismos-schopenhauer', title:'Aforismos para a Sabedoria de Vida', author:'Arthur Schopenhauer', shelf:'conferir', status:'quero', tag:'Tédio e dor; opinião alheia como prisão', cover:'https://covers.openlibrary.org/b/id/9444800-L.jpg' },
+    { id:'pdf-desempregado', title:'PDF do Desempregado', author:'Documento enviado ao Kindle', shelf:'conferir', status:'quero', tag:'Referência da novelinha', cover:'' },
+    { id:'comparacoes', title:'Comparações Consolidadas', author:'Documento do Bernardo · 21 comparações', shelf:'conferir', status:'quero', tag:'Enviado em PDF e EPUB', cover:'' },
+    { id:'elite-da-tropa', title:'Elite da Tropa', author:'Luiz Eduardo Soares e outros', shelf:'fila', status:'quero', tag:'Falta o arquivo — último da lista guerreira', cover:'' },
+    { id:'genealogia-da-moral', title:'Genealogia da Moral', author:'Friedrich Nietzsche', shelf:'fila', status:'quero', tag:'Ressentimento, amor fati na fonte', cover:'https://books.google.com/books/content?id=TVi29FH1Ou8C&printsec=frontcover&img=1&zoom=1' },
+    { id:'cartas-a-lucilio', title:'Cartas a Lucílio', author:'Sêneca', shelf:'fila', status:'quero', tag:'Tempo como moeda', cover:'https://books.google.com/books/content?id=nolbEAAAQBAJ&printsec=frontcover&img=1&zoom=1' },
+    { id:'em-busca-de-sentido', title:'Em Busca de Sentido', author:'Viktor Frankl', shelf:'fila', status:'quero', tag:'Sentido no sofrimento', cover:'https://books.google.com/books/content?id=JIQ3c2eR5PAC&printsec=frontcover&img=1&zoom=1' },
+    { id:'por-que-dormimos', title:'Por que Dormimos', author:'Matthew Walker', shelf:'fila', status:'quero', tag:'Sono, performance e pauta direta', cover:'https://covers.openlibrary.org/b/id/12946356-L.jpg' },
+    { id:'corpo-guarda-marcas', title:'O Corpo Guarda as Marcas', author:'Bessel van der Kolk', shelf:'fila', status:'quero', tag:'Trauma no corpo — leitura densa', cover:'' },
+    { id:'sapiens', title:'Sapiens', author:'Yuval Noah Harari', shelf:'fila', status:'quero', tag:'Evolução, comida e mitos', cover:'https://covers.openlibrary.org/b/id/14648792-L.jpg' },
+    { id:'heroi-de-mil-faces', title:'O Herói de Mil Faces', author:'Joseph Campbell', shelf:'fila', status:'quero', tag:'Jornada do herói e arquétipos', cover:'' },
+    { id:'mostre-seu-trabalho', title:'Mostre o Seu Trabalho', author:'Austin Kleon', shelf:'fila', status:'quero', tag:'Documentar o processo', cover:'' },
+    { id:'story-mckee', title:'Story', author:'Robert McKee', shelf:'fila', status:'quero', tag:'Estrutura de cena: desejo × obstáculo', cover:'' },
+    { id:'como-fazer-amigos', title:'Como Fazer Amigos e Influenciar Pessoas', author:'Dale Carnegie', shelf:'fila', status:'quero', tag:'Escuta e interesse genuíno', cover:'https://covers.openlibrary.org/b/id/14830233-L.jpg' },
+    { id:'antifragil', title:'Antifrágil', author:'Nassim Nicholas Taleb', shelf:'fila', status:'quero', tag:'Ganhar com o caos, pele em jogo', cover:'https://books.google.com/books/content?id=h1bgDwAAQBAJ&printsec=frontcover&img=1&zoom=1' },
+    { id:'rapido-e-devagar', title:'Rápido e Devagar', author:'Daniel Kahneman', shelf:'fila', status:'quero', tag:'Sistema 1/2 e vieses', cover:'https://covers.openlibrary.org/b/id/15120821-L.jpg' },
+    { id:'a-unica-coisa', title:'A Única Coisa', author:'Gary Keller', shelf:'fila', status:'quero', tag:'Foco em dominó', cover:'' },
+    { id:'trabalho-focado', title:'Trabalho Focado', author:'Cal Newport', shelf:'fila', status:'quero', tag:'Profundidade contra distração', cover:'' }
+  ];
+  const BOOK_STATUS = { quero:'Quero ler', lendo:'Lendo', lido:'Lido' };
+  const BOOK_SHELF = { kindle:'No Kindle', conferir:'Conferir chegada', fila:'Fila de repertório', meu:'Minha estante' };
+  const STUDY_SEED_TASKS = [
+    'Escolher as matérias da UNEX — 05/01 às 10h',
+    'Confirmar o resultado de Morfofisiologia',
+    'Atualidades em Foco (veteranos) — começa 18/01'
+  ];
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  function todayKey() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function keyOf(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+  function todayKey() { return keyOf(new Date()); }
+  function isDateKey(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+  function weekStartOf(dateKey) {
+    const [y, m, d] = (isDateKey(dateKey) ? dateKey : todayKey()).split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    const diff = (dt.getDay() === 0 ? -6 : 1) - dt.getDay();
+    dt.setDate(dt.getDate() + diff);
+    return keyOf(dt);
   }
-  function weekStartKey() {
-    const d = new Date();
-    const day = d.getDay();
-    const diff = (day === 0 ? -6 : 1) - day; // Monday start
-    d.setDate(d.getDate() + diff);
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  function weekStartKey() { return weekStartOf(todayKey()); }
+  function dateForWeekIndex(idx) {
+    const [y, m, d] = weekStartKey().split('-').map(Number);
+    return new Date(y, m - 1, d + idx);
   }
-  function dateForWeekIndex(idx) { // 0=Seg ... 6=Dom
-    const [y,m,dd] = weekStartKey().split('-').map(Number);
-    const d = new Date(y, m-1, dd + idx);
-    return d;
+  function todayWeekIndex() { const g = new Date().getDay(); return g === 0 ? 6 : g - 1; }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function asArray(v) { return Array.isArray(v) ? v : []; }
+  function asText(v, max) { return typeof v === 'string' ? v.slice(0, max || 500) : ''; }
+  function hashString(str) { let h = 0; for (const ch of String(str)) h = ((h << 5) - h + ch.charCodeAt(0)) | 0; return String(h); }
+  function fmtDate(key) {
+    if (!isDateKey(key)) return key || '';
+    const [y, m, d] = key.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace(/\./g, '');
   }
-  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function fmtBRL(v) { return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
 
-  function load() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      return JSON.parse(raw);
-    } catch { return null; }
+  /* ---------- estado: normalização defensiva (nuvem/import incompleto não derruba) ---------- */
+  function normItems(raw, max) {
+    return asArray(raw).filter(isObj).map(i => ({
+      id: asText(i.id, 40) || uid(),
+      text: asText(i.text, max || 200),
+      done: !!i.done
+    })).filter(i => i.text);
   }
-  function save() { state.updatedAt = new Date().toISOString(); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); if (window.__lifeScheduleSync) window.__lifeScheduleSync(); }
-
-  function cloneDefaultAreas() {
-    return DEFAULT_AREAS.map(a => ({ id: a.id, name: a.name, parts: a.parts.map(p => ({...p})) }));
-  }
-  function normalizePart(part, fallback) {
-    const source = part || {};
-    const def = fallback || {};
-    const type = ['check','training','nutrition'].includes(source.type) ? source.type : (def.type || 'check');
-    const out = {
-      id: source.id || def.id || uid(),
-      text: String(source.text || def.text || 'Parte'),
-      type
-    };
-    if (type === 'check') out.done = !!source.done;
-    if (type === 'training') out.target = Math.max(1, Number(source.target) || Number(def.target) || 3);
-    if (type === 'nutrition') out.target = Math.max(1, Number(source.target) || Number(def.target) || 5);
-    return out;
-  }
-  function normalizeAreas(raw) {
-    const list = Array.isArray(raw) ? raw : [];
-    return DEFAULT_AREAS.map((def, i) => {
-      const old = list.find(a => a && a.id === def.id) || list[i] || {};
-      const parts = Array.isArray(old.parts) && old.parts.length
-        ? old.parts.map((p, j) => normalizePart(p, def.parts[j]))
-        : def.parts.map(p => ({...p}));
-      def.parts.filter(p => p.type !== 'check').forEach(auto => {
-        if (!parts.some(p => p.type === auto.type)) parts.push({...auto});
+  function normAreas(raw) {
+    const list = asArray(raw);
+    return DEFAULT_AREAS.map(def => {
+      let old = list.find(a => isObj(a) && a.id === def.id);
+      let legacyParts;
+      if (!old && def.id === 'conteudo') {
+        const mente = list.find(a => isObj(a) && a.id === 'mente');
+        if (mente) { old = { parts: def.parts }; legacyParts = asArray(mente.parts); }
+      }
+      const oldParts = old && asArray(old.parts).length ? asArray(old.parts) : null;
+      const parts = def.parts.map(dp => {
+        const op = oldParts ? oldParts.find(p => isObj(p) && p.id === dp.id) : null;
+        const out = { id: dp.id, text: (op && asText(op.text, 80)) || dp.text, type: dp.type };
+        if (dp.type === 'check') out.done = !!(op && op.done);
+        if (dp.target) out.target = Math.max(1, Number(op && op.target) || dp.target);
+        return out;
       });
-      return {
-        id: def.id,
-        name: old.name || def.name,
-        parts,
-        legacyValue: Number.isFinite(Number(old.value)) ? Number(old.value) : undefined
-      };
+      /* partes personalizadas da v8 fora do padrão: preservadas, exibidas também */
+      if (oldParts) oldParts.forEach(p => {
+        if (isObj(p) && p.id && !parts.some(x => x.id === p.id) && asText(p.text, 80)) {
+          parts.push({ id: asText(p.id, 40), text: asText(p.text, 80), type: 'check', done: !!p.done });
+        }
+      });
+      const area = { id: def.id, name: def.name, parts };
+      if (legacyParts && legacyParts.length) area.legacyParts = legacyParts;
+      if (old && Array.isArray(old.legacyParts)) area.legacyParts = old.legacyParts;
+      return area;
     });
   }
-  function ensureAreaWeek(doReset) {
-    const ws = weekStartKey();
-    if (state.life.week === ws) return false;
-    state.life.week = ws;
-    if (doReset !== false) {
-      state.life.areas.forEach(area => area.parts.forEach(part => {
-        if (part.type === 'check') part.done = false;
-      }));
-    }
-    return true;
-  }
-  function todayMeals() {
-    const meals = state.nutrition.byDate[todayKey()];
-    return Array.isArray(meals) && meals.length === 3 ? meals : [false, false, false];
-  }
-  function toggleMeal(index) {
-    const key = todayKey();
-    const meals = todayMeals().slice();
-    meals[index] = !meals[index];
-    state.nutrition.byDate[key] = meals;
-    save();
-  }
-  function nutritionWeekDays() {
-    const start = weekStartKey();
-    const today = todayKey();
-    let count = 0;
-    Object.keys(state.nutrition.byDate || {}).forEach(date => {
-      if (date < start || date > today) return;
-      const meals = state.nutrition.byDate[date];
-      if (Array.isArray(meals) && meals.filter(Boolean).length >= 2) count++;
-    });
-    return count;
-  }
-  function areaPartProgress(part) {
-    if (!part) return 0;
-    if (part.type === 'training') return Math.min(trainWeekCount() / (Number(part.target) || 3), 1);
-    if (part.type === 'nutrition') return Math.min(nutritionWeekDays() / (Number(part.target) || 5), 1);
-    return part.done ? 1 : 0;
-  }
-  function areaScore(area) {
-    if (!area || !Array.isArray(area.parts) || !area.parts.length) return 0;
-    const sum = area.parts.reduce((total, part) => total + areaPartProgress(part), 0);
-    return Math.round((sum / area.parts.length) * 100) / 10;
-  }
-  function overallAreaScore() {
-    const areas = state.life.areas || [];
-    if (!areas.length) return 0;
-    return Math.round((areas.reduce((sum, area) => sum + areaScore(area), 0) / areas.length) * 10) / 10;
-  }
-
   function freshState() {
     return {
-      version: 4,
-      today: { date: todayKey(), items: [
-        { id: uid(), text: 'Definir minhas 3 prioridades', done: false },
-        { id: uid(), text: 'Beber água ao longo do dia', done: false }
-      ]},
+      version: 10,
+      today: { date: todayKey(), items: [] },
       water: { date: todayKey(), cups: 0 },
-      week: { start: weekStartKey(), selected: (new Date().getDay() === 0 ? 6 : new Date().getDay() - 1), days: Array.from({length:7}, () => []) },
-      care: { date: todayKey(), items: DEFAULT_CARE.map(x => ({...x, id: uid()})), cycles: 0, lastCycleDate: null },
-      training: { sessions: [], badges: [] },
-      life: { week: weekStartKey(), selected: 'estudos', areas: cloneDefaultAreas(), updated: null },
+      week: { start: weekStartKey(), selected: todayWeekIndex(), days: Array.from({ length: 7 }, () => []) },
+      care: { date: todayKey(), colirio: {}, basics: {}, legacyItems: [] },
+      training: { sessions: [] },
+      life: { week: weekStartKey(), areas: normAreas(null) },
       nutrition: { byDate: {} },
-      notes: '',
       energy: { date: todayKey(), level: 'media' },
-      calendar: { month: todayKey().slice(0,7), selected: todayKey(), byDate: {} },
-      suggestions: [],
-      ui: { showAllTasks: false, lastVisit: todayKey() }
+      rotation: { date: null, currentPath: '', log: [], read: [] },
+      captures: [], decisions: [],
+      study: { goalMin: 0, sessions: [], tasks: STUDY_SEED_TASKS.map(t => ({ id: uid(), text: t, done: false })) },
+      reading: { books: {}, custom: [], sessions: [] },
+      history: { days: {}, weeks: {} },
+      counters: { novelinha: { week: weekStartKey(), count: 0 }, carrossel: { date: todayKey(), count: 0 } },
+      content: { followers: null, followersGoal: 10000, followersLog: [], couponBalance: null, couponGoal: 100, postTitle: '', postStatus: '' },
+      notes: '', suggestions: [], calendar: { byDate: {} },
+      ui: { lastVisit: todayKey() },
+      updatedAt: null
     };
   }
-
-  let state = load() || freshState();
-  migrate();
-
-  function migrate() {
-    if (state.version !== 4) state.version = 4;
-    // reset daily items if day changed
-    if (state.today.date !== todayKey()) {
-      state.today = { date: todayKey(), items: state.today.items.map(i => ({...i, done: false})) };
+  /* Normaliza qualquer estado (v8, nuvem parcial, import) para o formato v9.
+     Nunca lança: campo errado vira padrão, dado válido é preservado. */
+  function normalizeState(raw) {
+    const s = isObj(raw) ? raw : {};
+    const out = freshState();
+    out.version = 10;
+    out.updatedAt = typeof s.updatedAt === 'string' ? s.updatedAt : null;
+    if (isObj(s.today)) out.today = { date: isDateKey(s.today.date) ? s.today.date : todayKey(), items: normItems(s.today.items, 200) };
+    if (isObj(s.water)) out.water = { date: isDateKey(s.water.date) ? s.water.date : todayKey(), cups: Math.max(0, Math.min(WATER_GOAL, Math.floor(Number(s.water.cups) || 0))) };
+    if (isObj(s.week)) {
+      const days = asArray(s.week.days);
+      out.week = {
+        start: isDateKey(s.week.start) ? s.week.start : weekStartKey(),
+        selected: Math.min(6, Math.max(0, Number(s.week.selected) || 0)),
+        days: Array.from({ length: 7 }, (_, i) => normItems(days[i], 200))
+      };
     }
-    if (state.water.date !== todayKey()) {
-      state.water = { date: todayKey(), cups: 0 };
-    }
-    if (state.care.date !== todayKey()) {
-      state.care.date = todayKey();
-      state.care.items = state.care.items.map(i => ({...i, done: false}));
-    }
-    // reset week if new week
-    const ws = weekStartKey();
-    if (state.week.start !== ws) {
-      state.week.start = ws;
-      state.week.days = Array.from({length:7}, () => []);
-      state.week.selected = (new Date().getDay() === 0 ? 6 : new Date().getDay() - 1);
-    }
-    // ensure structure
-    if (!Array.isArray(state.today.items)) state.today.items = [];
-    if (!Array.isArray(state.week.days) || state.week.days.length !== 7) state.week.days = Array.from({length:7},()=>[]);
-    if (!Array.isArray(state.care.items)) state.care.items = DEFAULT_CARE.map(x => ({...x, id: uid()}));
-    if (typeof state.care.cycles !== 'number') state.care.cycles = 0;
-    if (typeof state.notes !== 'string') state.notes = '';
-    if (!state.energy || state.energy.date !== todayKey()) state.energy = { date: todayKey(), level: (state.energy && state.energy.level) || 'media' };
-    if (!['baixa','media','alta'].includes(state.energy.level)) state.energy.level = 'media';
-    if (!state.ui) state.ui = { showAllTasks: false, lastVisit: todayKey() };
-    if (typeof state.ui.showAllTasks !== 'boolean') state.ui.showAllTasks = false;
-    if (!state.calendar || typeof state.calendar !== 'object') state.calendar = { month: todayKey().slice(0,7), selected: todayKey(), byDate: {} };
-    if (!state.calendar.byDate || typeof state.calendar.byDate !== 'object') state.calendar.byDate = {};
-    if (typeof state.calendar.month !== 'string' || !/^\d{4}-\d{2}$/.test(state.calendar.month)) state.calendar.month = todayKey().slice(0,7);
-    if (typeof state.calendar.selected !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(state.calendar.selected)) state.calendar.selected = todayKey();
-    if (!Array.isArray(state.suggestions)) state.suggestions = [];
-    if (!state.training || typeof state.training !== 'object') state.training = { sessions: [], badges: [] };
-    if (!Array.isArray(state.training.sessions)) state.training.sessions = [];
-    if (!Array.isArray(state.training.badges)) state.training.badges = [];
-    if (!state.life || typeof state.life !== 'object') {
-      state.life = { week: weekStartKey(), selected: 'estudos', areas: cloneDefaultAreas(), updated: null };
-    }
-    if (typeof state.life.week !== 'string') state.life.week = weekStartKey();
-    state.life.areas = normalizeAreas(state.life.areas);
-    if (!DEFAULT_AREAS.some(a => a.id === state.life.selected)) state.life.selected = 'estudos';
-    if (typeof state.life.updated !== 'string') state.life.updated = null;
-    if (!state.nutrition || typeof state.nutrition !== 'object') state.nutrition = { byDate: {} };
-    if (!state.nutrition.byDate || typeof state.nutrition.byDate !== 'object') state.nutrition.byDate = {};
-    ensureAreaWeek(true);
-    ensureRotationState();
-    save();
-  }
-
-  function ensureRotationState() {
-    if (!state.rotation) {
-      state.rotation = { date: null, currentPath: '', log: [], read: [] };
-    }
-    if (!Array.isArray(state.rotation.log)) state.rotation.log = [];
-    if (!Array.isArray(state.rotation.read)) state.rotation.read = [];
-  }
-
-  // --- Tabs ---
-  const tabs = Array.from(document.querySelectorAll('.tab'));
-  const panels = Array.from(document.querySelectorAll('.panel'));
-  const sidebarEl = document.getElementById('sidebar');
-  const drawerOverlay = document.getElementById('drawerOverlay');
-  const menuBtn = document.getElementById('menuBtn');
-
-  function mobileNav() {
-    try { return window.matchMedia('(max-width: 900px)').matches; } catch { return false; }
-  }
-  function syncDrawerA11y(open) {
-    if (!sidebarEl) return;
-    sidebarEl.setAttribute('aria-hidden', mobileNav() && !open ? 'true' : 'false');
-    if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  }
-  function openDrawer() {
-    document.body.classList.add('drawer-open');
-    syncDrawerA11y(true);
-  }
-  function closeDrawer() {
-    document.body.classList.remove('drawer-open');
-    syncDrawerA11y(false);
-  }
-  function toggleDrawer() {
-    if (document.body.classList.contains('drawer-open')) closeDrawer(); else openDrawer();
-  }
-  function syncMobileSection(label) {
-    const el = document.getElementById('mobileSection');
-    if (el && label) el.textContent = label.trim();
-  }
-  if (menuBtn) menuBtn.addEventListener('click', toggleDrawer);
-  if (drawerOverlay) drawerOverlay.addEventListener('click', closeDrawer);
-  const mobileSettingsBtn = document.getElementById('mobileSettingsBtn');
-  if (mobileSettingsBtn) mobileSettingsBtn.addEventListener('click', () => { closeDrawer(); openSettings(); });
-  window.addEventListener('resize', () => {
-    if (!mobileNav()) closeDrawer();
-    else syncDrawerA11y(document.body.classList.contains('drawer-open'));
-  });
-  syncDrawerA11y(false);
-
-  const sideNav = document.querySelector('.side-nav');
-  if (sideNav) sideNav.setAttribute('role', 'tablist');
-  const navPill = document.createElement('span');
-  navPill.className = 'nav-pill';
-  navPill.setAttribute('aria-hidden', 'true');
-  if (sideNav) sideNav.prepend(navPill);
-  function moveNavPill(animate = true) {
-    if (!sideNav) return;
-    const active = sideNav.querySelector('.tab.active');
-    if (!active || active.style.display === 'none') { navPill.style.opacity = '0'; return; }
-    if (!animate) navPill.style.transition = 'none';
-    navPill.style.height = active.offsetHeight + 'px';
-    navPill.style.transform = `translateY(${active.offsetTop}px)`;
-    navPill.style.opacity = '1';
-    if (!animate) requestAnimationFrame(() => { navPill.style.transition = ''; });
-  }
-  window.addEventListener('resize', () => moveNavPill(false));
-  function selectTab(target, options = {}) {
-    const nextTab = tabs.find(t => t.dataset.tab === target);
-    tabs.forEach(t => {
-      const on = t.dataset.tab === target;
-      t.classList.toggle('active', on);
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      t.tabIndex = on ? 0 : -1;
-      if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
-    });
-    const outgoing = panels.find(p => p.classList.contains('active') && !p.hidden);
-    panels.forEach(p => {
-      const on = p.id === 'panel-' + target;
-      p.classList.toggle('active', on);
-    });
-    const incoming = document.getElementById('panel-' + target);
-    if (outgoing) {
-      outgoing.classList.add('panel-exit');
-      outgoing.addEventListener('transitionend', function hideOutgoing() {
-        outgoing.hidden = true;
-        outgoing.classList.remove('panel-exit');
-        outgoing.removeEventListener('transitionend', hideOutgoing);
-      }, { once: true });
-    }
-    if (incoming) {
-      incoming.hidden = false;
-      incoming.classList.add('panel-enter');
-      requestAnimationFrame(() => {
-        incoming.classList.add('panel-enter-done');
-        incoming.addEventListener('animationend', function endEnter() {
-          incoming.classList.remove('panel-enter', 'panel-enter-done');
-          incoming.removeEventListener('animationend', endEnter);
-        }, { once: true });
+    /* Cuidados v8 (lista livre) -> enxuto v9; o que não mapear fica em legacyItems. */
+    if (isObj(s.care)) {
+      const care = { date: isDateKey(s.care.date) ? s.care.date : todayKey(), colirio: {}, basics: {}, legacyItems: [] };
+      if (isObj(s.care.colirio)) COLIRIO_TIMES.forEach(t => { care.colirio[t] = !!s.care.colirio[t]; });
+      if (isObj(s.care.basics)) CARE_BASICS.forEach(b => { care.basics[b.id] = !!s.care.basics[b.id]; });
+      if (Array.isArray(s.care.legacyItems)) care.legacyItems = s.care.legacyItems;
+      asArray(s.care.items).filter(isObj).forEach(item => {
+        const text = asText(item.text, 120); if (!text) return;
+        const low = text.toLowerCase();
+        if (low.includes('comer') || low.includes('alimenta')) care.basics.comer = care.basics.comer || !!item.done;
+        else if (low.includes('dormir') || low.includes('sono')) care.basics.dormir = care.basics.dormir || !!item.done;
+        else if (low.includes('mobilidade') || low.includes('alongar') || low.includes('mexer')) care.basics.mobilidade = care.basics.mobilidade || !!item.done;
+        else if (low.includes('água') || low.includes('agua')) { /* água tem card próprio; não duplica */ }
+        else if (!care.legacyItems.some(x => isObj(x) && x.text === text)) care.legacyItems.push({ id: asText(item.id, 40) || uid(), text, done: !!item.done });
       });
+      out.care = care;
     }
-    syncMobileSection(nextTab?.querySelector('.tab-label')?.textContent || target);
-    requestAnimationFrame(() => moveNavPill(true));
-    if (options.closeDrawer !== false) closeDrawer();
-    if (options.focus && nextTab) nextTab.focus();
-    if (target === 'dashboard') renderDashboard();
-    if (target === 'areas') renderAreas();
-    if (target === 'spotify') renderSpotify();
-    if (target === 'rotacao') renderRotation();
-  }
-  tabs.forEach(tab => {
-    tab.setAttribute('role', 'tab');
-    tab.id = 'tab-' + tab.dataset.tab;
-    tab.setAttribute('aria-controls', 'panel-' + tab.dataset.tab);
-    tab.tabIndex = tab.classList.contains('active') ? 0 : -1;
-    if (tab.classList.contains('active')) tab.setAttribute('aria-current', 'page');
-    tab.addEventListener('click', () => selectTab(tab.dataset.tab));
-    tab.addEventListener('keydown', (event) => {
-      const keys = ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End'];
-      if (!keys.includes(event.key)) return;
-      event.preventDefault();
-      const visible = tabs.filter(t => t.style.display !== 'none');
-      const list = visible.length ? visible : tabs;
-      const index = list.indexOf(tab);
-      let next = index;
-      if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = (index + 1) % list.length;
-      if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = (index - 1 + list.length) % list.length;
-      if (event.key === 'Home') next = 0;
-      if (event.key === 'End') next = list.length - 1;
-      selectTab(list[next].dataset.tab, { focus: true });
-    });
-  });
-  panels.forEach(p => {
-    p.setAttribute('role', 'tabpanel');
-    p.setAttribute('aria-labelledby', 'tab-' + p.id.replace('panel-', ''));
-    p.tabIndex = 0;
-    p.hidden = !p.classList.contains('active');
-  });
-  syncMobileSection(tabs.find(t => t.classList.contains('active'))?.querySelector('.tab-label')?.textContent || 'Dashboard');
-
-  document.querySelectorAll('[data-goto]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const t = tabs.find(x => x.dataset.tab === btn.dataset.goto);
-      if (t) t.click();
-    });
-  });
-
-  // --- Greeting ---
-  function greetingForHour(h) {
-    return (h >= 5 && h < 12) ? 'Bom dia' : (h >= 12 && h < 18) ? 'Boa tarde' : 'Boa noite';
-  }
-  function renderGreeting() {
-    const now = new Date();
-    const label = greetingForHour(now.getHours());
-    document.getElementById('greetingLabel').textContent = label;
-    const fmt = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-    document.getElementById('greetingDate').textContent = fmt.charAt(0).toUpperCase() + fmt.slice(1);
-    const dayOfYear = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
-    document.getElementById('greetingQuote').textContent = '“' + QUOTES[dayOfYear % QUOTES.length] + '”';
-  }
-
-  function energyLimit() {
-    return state.energy.level === 'baixa' ? 2 : state.energy.level === 'alta' ? 5 : 3;
-  }
-  function energyName() {
-    return state.energy.level === 'baixa' ? 'baixa' : state.energy.level === 'alta' ? 'alta' : 'média';
-  }
-
-  // --- Progress ring (today) ---
-  function renderRing() {
-    const total = state.today.items.length;
-    const done = state.today.items.filter(i => i.done).length;
-    const pct = total === 0 ? 0 : Math.round((done/total)*100);
-    const circ = 113.1;
-    document.getElementById('ringFill').style.strokeDashoffset = circ - (pct/100)*circ;
-    document.getElementById('ringText').textContent = pct + '%';
-    document.getElementById('todoCount').textContent = `${done}/${total}`;
-  }
-
-  function renderEnergy() {
-    const level = state.energy.level;
-    document.querySelectorAll('.energy-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.energy === level);
-    });
-    document.getElementById('energyLabel').textContent = energyName();
-    const hint = document.getElementById('energyHint');
-    const total = state.today.items.length;
-    const limit = energyLimit();
-    if (total > limit && !state.ui.showAllTasks) {
-      hint.textContent = `Mostrando ${limit} de ${total} prioridades — no ritmo de energia ${energyName()}.`;
-    } else if (level === 'baixa') {
-      hint.textContent = 'Energia baixa: foque só no que importa agora. O resto pode esperar.';
-    } else {
-      hint.textContent = '';
+    if (isObj(s.training)) {
+      out.training = { sessions: asArray(s.training.sessions).filter(isObj).map(x => ({ ...x, id: asText(x.id, 40) || uid(), date: isDateKey(x.date) ? x.date : todayKey(), type: asText(x.type, 40) || 'Outro' })) };
+      if (Array.isArray(s.training.badges)) out.training.badges = s.training.badges; /* legado preservado, sem UI */
     }
-  }
-
-  function renderFocus() {
-    const next = state.today.items.find(i => !i.done);
-    const el = document.getElementById('focusTask');
-    const status = document.getElementById('focusStatus');
-    if (!next) {
-      el.textContent = state.today.items.length ? 'Você já cuidou do que importava hoje.' : 'Escolha uma prioridade abaixo ou capture o que está na cabeça.';
-      status.textContent = state.today.items.length ? 'feito por hoje' : 'sem pressa';
-    } else {
-      el.textContent = next.text;
-      status.textContent = 'uma coisa de cada vez';
+    if (isObj(s.life)) out.life = { week: isDateKey(s.life.week) ? s.life.week : weekStartKey(), areas: normAreas(s.life.areas) };
+    if (isObj(s.nutrition) && isObj(s.nutrition.byDate)) out.nutrition = { byDate: s.nutrition.byDate };
+    if (isObj(s.energy)) out.energy = { date: isDateKey(s.energy.date) ? s.energy.date : todayKey(), level: ['baixa', 'media', 'alta'].includes(s.energy.level) ? s.energy.level : 'media' };
+    if (isObj(s.rotation)) out.rotation = {
+      date: isDateKey(s.rotation.date) ? s.rotation.date : null,
+      currentPath: asText(s.rotation.currentPath, 300),
+      log: asArray(s.rotation.log).filter(isObj),
+      read: asArray(s.rotation.read).filter(x => typeof x === 'string')
+    };
+    out.captures = asArray(s.captures).filter(isObj).map(c => ({
+      id: asText(c.id, 40) || uid(), text: asText(c.text, 2000),
+      route: ['prioridade', 'conteudo', 'gasto', 'obsidian', 'arquivo'].includes(c.route) ? c.route : 'obsidian',
+      status: asText(c.status, 30) || 'pendente', date: isDateKey(c.date) ? c.date : todayKey(),
+      source: asText(c.source, 30) || 'app', hash: asText(c.hash, 30) || undefined
+    })).filter(c => c.text);
+    out.decisions = asArray(s.decisions).filter(isObj).map(d => ({
+      id: asText(d.id, 40) || uid(), title: asText(d.title, 200), detail: asText(d.detail, 1000),
+      status: ['aguardando', 'aprovado', 'ajustar', 'agendado', 'publicado'].includes(d.status) ? d.status : 'aguardando',
+      source: asText(d.source, 30) || 'jarvis', createdAt: asText(d.createdAt, 40) || null, decidedAt: asText(d.decidedAt, 40) || null
+    })).filter(d => d.title);
+    if (isObj(s.history)) out.history = {
+      days: isObj(s.history.days) ? s.history.days : {},
+      weeks: isObj(s.history.weeks) ? s.history.weeks : {}
+    };
+    if (isObj(s.counters)) {
+      if (isObj(s.counters.novelinha)) out.counters.novelinha = { week: isDateKey(s.counters.novelinha.week) ? s.counters.novelinha.week : weekStartKey(), count: Math.max(0, Math.floor(Number(s.counters.novelinha.count) || 0)) };
+      if (isObj(s.counters.carrossel)) out.counters.carrossel = { date: isDateKey(s.counters.carrossel.date) ? s.counters.carrossel.date : todayKey(), count: Math.max(0, Math.floor(Number(s.counters.carrossel.count) || 0)) };
     }
-  }
-
-  // --- Today todos ---
-  const todoList = document.getElementById('todoList');
-  function renderTodos() {
-    const items = state.today.items;
-    const limit = energyLimit();
-    const visible = (!state.ui.showAllTasks && items.length > limit) ? items.slice(0, limit) : items;
-    if (items.length === 0) {
-      todoList.innerHTML = '<li class="empty-state">Nenhuma prioridade por aqui. Comece pela mais simples.</li>';
-    } else {
-      todoList.innerHTML = visible.map(item => `
-        <li class="todo-item ${item.done ? 'done' : ''}" data-id="${item.id}">
-          <button class="check-btn" data-action="toggle" aria-label="${item.done ? 'Desmarcar' : 'Concluir'}">${item.done ? '✓' : ''}</button>
-          <span class="todo-text">${esc(item.text)}</span>
-          <button class="del-btn" data-action="delete" aria-label="Remover">×</button>
-        </li>`).join('');
+    if (isObj(s.content)) {
+      const c = s.content;
+      out.content = {
+        followers: Number.isFinite(Number(c.followers)) && c.followers !== null && c.followers !== '' ? Math.max(0, Math.floor(Number(c.followers))) : null,
+        followersGoal: Math.max(1, Math.floor(Number(c.followersGoal) || 10000)),
+        followersLog: asArray(c.followersLog).filter(isObj),
+        couponBalance: Number.isFinite(Number(c.couponBalance)) && c.couponBalance !== null && c.couponBalance !== '' ? Math.max(0, Number(c.couponBalance)) : null,
+        couponGoal: Math.max(1, Number(c.couponGoal) || 100),
+        postTitle: asText(c.postTitle, 120),
+        postStatus: ['aguardando', 'aprovado', 'agendado', 'publicado'].includes(c.postStatus) ? c.postStatus : ''
+      };
     }
-    const moreWrap = document.getElementById('moreTasksWrap');
-    const moreBtn = document.getElementById('moreTasksBtn');
-    if (items.length > limit) {
-      moreWrap.hidden = false;
-      moreBtn.textContent = state.ui.showAllTasks ? 'Mostrar menos' : `Ver mais ${items.length - limit} prioridade${(items.length - limit) === 1 ? '' : 's'}`;
-    } else {
-      moreWrap.hidden = true;
+
+    /* Estudos + Leitura (v10): ausente vira padrão com sementes; vazio de
+       propósito (ele apagou tudo) continua vazio — nada ressuscita. */
+    if (isObj(s.study)) {
+      out.study = {
+        goalMin: Math.max(0, Math.floor(Number(s.study.goalMin) || 0)),
+        sessions: asArray(s.study.sessions).filter(isObj).map(x => ({
+          id: asText(x.id, 40) || uid(), date: isDateKey(x.date) ? x.date : todayKey(),
+          minutes: Math.max(1, Math.min(600, Math.floor(Number(x.minutes) || 0))),
+          subject: asText(x.subject, 80)
+        })).filter(x => x.minutes > 0),
+        tasks: Array.isArray(s.study.tasks) ? normItems(s.study.tasks, 140) : out.study.tasks
+      };
     }
-    renderRing();
-    renderEnergy();
-    renderFocus();
-  }
-  todoList.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-action]');
-    if (!btn) return;
-    const li = btn.closest('.todo-item');
-    const id = li.dataset.id;
-    const item = state.today.items.find(i => i.id === id);
-    if (!item) return;
-    if (btn.dataset.action === 'toggle') item.done = !item.done;
-    if (btn.dataset.action === 'delete') state.today.items = state.today.items.filter(i => i.id !== id);
-    save(); renderTodos();
-  });
-  document.getElementById('todoForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = document.getElementById('todoInput');
-    const text = input.value.trim();
-    if (!text) return;
-    state.today.items.push({ id: uid(), text, done: false });
-    input.value = ''; save(); renderTodos();
-  });
-
-  document.getElementById('moreTasksBtn').addEventListener('click', () => {
-    state.ui.showAllTasks = !state.ui.showAllTasks;
-    save(); renderTodos();
-  });
-
-  // --- Energy ---
-  document.getElementById('energyRow').addEventListener('click', (e) => {
-    const btn = e.target.closest('.energy-btn');
-    if (!btn) return;
-    state.energy.level = btn.dataset.energy;
-    state.energy.date = todayKey();
-    state.ui.showAllTasks = false;
-    save(); renderTodos();
-  });
-
-  // --- Brain dump ---
-  document.getElementById('dumpBtn').addEventListener('click', () => {
-    const area = document.getElementById('dumpArea');
-    const lines = area.value.split(/\n+/).map(l => l.replace(/^[\s\-\*•\d.\)]+/, '').trim()).filter(Boolean);
-    if (!lines.length) return;
-    lines.forEach(text => { state.today.items.push({ id: uid(), text: text.slice(0, 80), done: false }); });
-    area.value = '';
-    state.ui.showAllTasks = false;
-    save(); renderTodos();
-    document.getElementById('focusCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  });
-  document.getElementById('dumpClearBtn').addEventListener('click', () => {
-    document.getElementById('dumpArea').value = '';
-  });
-
-  // --- Gentle timer ---
-  const TIMER_CIRC = 113.1;
-  let timerTotal = 10 * 60;
-  let timerRemaining = timerTotal;
-  let timerRunning = false;
-  let timerEndAt = null;
-  let timerInterval = null;
-
-  function fmtTime(s) {
-    s = Math.max(0, Math.round(s));
-    const m = Math.floor(s / 60);
-    const sec = s % 60;
-    return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
-  }
-  function renderTimer() {
-    const pct = timerTotal > 0 ? (timerRemaining / timerTotal) : 0;
-    document.getElementById('timerFill').style.strokeDashoffset = TIMER_CIRC - (pct * TIMER_CIRC);
-    document.getElementById('timerText').textContent = fmtTime(timerRemaining);
-    const btn = document.getElementById('timerToggle');
-    btn.textContent = timerRunning ? 'Pausar' : (timerRemaining < timerTotal ? 'Continuar' : 'Começar');
-    document.getElementById('focusStatus').textContent = timerRunning ? 'no seu ritmo' : (timerRemaining === 0 ? 'pausa merecida' : 'sem pressa');
-  }
-  function stopTimerTick() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
-  function tickTimer() {
-    if (!timerRunning || !timerEndAt) return;
-    timerRemaining = Math.max(0, (timerEndAt - Date.now()) / 1000);
-    if (timerRemaining <= 0) {
-      timerRemaining = 0;
-      timerRunning = false;
-      timerEndAt = null;
-      stopTimerTick();
-      const st = document.getElementById('focusStatus');
-      st.textContent = 'tempo concluído';
-      try { if (navigator.vibrate) navigator.vibrate([80,60,80]); } catch(e) {}
+    if (isObj(s.reading)) {
+      const books = {};
+      if (isObj(s.reading.books)) Object.keys(s.reading.books).forEach(id => {
+        const b = s.reading.books[id]; if (!isObj(b)) return;
+        books[asText(id, 60)] = {
+          status: ['quero', 'lendo', 'lido'].includes(b.status) ? b.status : 'quero',
+          progress: Math.max(0, Math.min(100, Math.floor(Number(b.progress) || 0))),
+          note: asText(b.note, 1000),
+          minutes: Math.max(0, Math.floor(Number(b.minutes) || 0)),
+          lastRead: isDateKey(b.lastRead) ? b.lastRead : null
+        };
+      });
+      out.reading = {
+        books,
+        custom: asArray(s.reading.custom).filter(isObj).map(b => ({
+          id: asText(b.id, 60) || ('meu-' + uid()), title: asText(b.title, 120),
+          author: asText(b.author, 80), shelf: 'meu', status: 'quero', tag: '', cover: ''
+        })).filter(b => b.title),
+        sessions: asArray(s.reading.sessions).filter(isObj).map(x => ({
+          id: asText(x.id, 40) || uid(), date: isDateKey(x.date) ? x.date : todayKey(),
+          bookId: asText(x.bookId, 60), minutes: Math.max(1, Math.min(600, Math.floor(Number(x.minutes) || 0)))
+        })).filter(x => x.minutes > 0)
+      };
     }
-    renderTimer();
-  }
-  function startTimer() {
-    if (timerRemaining <= 0) timerRemaining = timerTotal;
-    timerEndAt = Date.now() + timerRemaining * 1000;
-    timerRunning = true;
-    stopTimerTick();
-    timerInterval = setInterval(tickTimer, 250);
-    renderTimer();
-  }
-  function pauseTimer() {
-    if (!timerRunning) return;
-    tickTimer();
-    timerRunning = false;
-    timerEndAt = null;
-    stopTimerTick();
-    renderTimer();
-  }
-  function resetTimer() {
-    timerRunning = false;
-    timerEndAt = null;
-    stopTimerTick();
-    timerRemaining = timerTotal;
-    renderTimer();
-  }
-  document.getElementById('timerToggle').addEventListener('click', () => {
-    if (timerRunning) pauseTimer(); else startTimer();
-  });
-  document.getElementById('timerReset').addEventListener('click', resetTimer);
-  document.getElementById('timerPresets').addEventListener('click', (e) => {
-    const btn = e.target.closest('.chip-btn[data-min]');
-    if (!btn) return;
-    const min = Number(btn.dataset.min);
-    timerTotal = min * 60;
-    timerRemaining = timerTotal;
-    timerRunning = false;
-    timerEndAt = null;
-    stopTimerTick();
-    document.querySelectorAll('#timerPresets .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
-    renderTimer();
-  });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && timerRunning) tickTimer(); });
-
-  // --- Water ---
-  const WATER_GOAL = 8;
-  function renderWater() {
-    const cups = Math.max(0, Math.min(WATER_GOAL, Math.floor(state.water.cups || 0)));
-    const wrap = document.getElementById('waterCups');
-    wrap.innerHTML = Array.from({length: WATER_GOAL}, (_, i) => {
-      const filled = i < cups;
-      return `<button type="button" class="cup ${filled ? 'filled' : ''}" data-cup="${i}" aria-label="Copo ${i+1} ${filled ? 'cheio' : 'vazio'}" aria-pressed="${filled}"><span>💧</span></button>`;
-    }).join('');
-    document.getElementById('waterCount').textContent = `${cups} copo${cups === 1 ? '' : 's'}`;
-  }
-  document.getElementById('waterCups').addEventListener('click', (e) => {
-    const cup = e.target.closest('.cup');
-    if (!cup) return;
-    const idx = Number(cup.dataset.cup);
-    // toggle: if clicking the last filled, unfill it; else fill up to idx
-    if (state.water.date !== todayKey()) state.water = { date: todayKey(), cups: 0 };
-    const current = Math.max(0, Math.min(WATER_GOAL, Math.floor(state.water.cups || 0)));
-    state.water.cups = (idx === current - 1) ? idx : idx + 1;
-    save(); renderWater(); renderDashboard();
-  });
-
-  // --- Week ---
-  const weekGrid = document.getElementById('weekGrid');
-  const dayList = document.getElementById('dayList');
-  function renderWeek() {
-    const todayIdx = (new Date().getDay() === 0 ? 6 : new Date().getDay() - 1);
-    weekGrid.innerHTML = Array.from({length:7}, (_, i) => {
-      const d = dateForWeekIndex(i);
-      const items = state.week.days[i] || [];
-      const total = items.length;
-      const done = items.filter(x=>x.done).length;
-      const allDone = total > 0 && done === total;
-      const has = total > 0;
-      const selected = state.week.selected === i;
-      const isToday = i === todayIdx && state.week.start === weekStartKey();
-      return `<button type="button" class="day-chip ${selected?'selected':''} ${isToday?'today':''} ${has?'has-items':''} ${allDone?'all-done':''}" data-day="${i}" aria-pressed="${selected}" aria-label="${DAY_NAMES[(i+1)%7]}">
-        <span class="day-name">${DAY_SHORT[(i+1)%7]}</span>
-        <span class="day-num">${d.getDate()}</span>
-        <span class="day-dot"></span>
-      </button>`;
-    }).join('');
-    renderDayEditor();
-  }
-  function renderDayEditor() {
-    const i = state.week.selected;
-    const d = dateForWeekIndex(i);
-    const name = DAY_NAMES[(i+1)%7];
-    document.getElementById('dayEditorTitle').textContent = `${name}, ${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}`;
-    const items = state.week.days[i] || [];
-    const done = items.filter(x=>x.done).length;
-    document.getElementById('dayCount').textContent = `${done}/${items.length}`;
-    if (items.length === 0) {
-      dayList.innerHTML = '<li class="empty-state">Nada planejado para este dia.</li>';
-    } else {
-      dayList.innerHTML = items.map(item => `
-        <li class="todo-item ${item.done ? 'done' : ''}" data-id="${item.id}">
-          <button class="check-btn" data-action="toggle" aria-label="${item.done ? 'Desmarcar' : 'Concluir'}">${item.done ? '✓' : ''}</button>
-          <span class="todo-text">${esc(item.text)}</span>
-          <button class="del-btn" data-action="delete" aria-label="Remover">×</button>
-        </li>`).join('');
-    }
-  }
-  weekGrid.addEventListener('click', (e) => {
-    const chip = e.target.closest('.day-chip');
-    if (!chip) return;
-    state.week.selected = Number(chip.dataset.day);
-    save(); renderWeek();
-  });
-  dayList.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-action]');
-    if (!btn) return;
-    const li = btn.closest('.todo-item');
-    const id = li.dataset.id;
-    const items = state.week.days[state.week.selected];
-    const item = items.find(i => i.id === id);
-    if (!item) return;
-    if (btn.dataset.action === 'toggle') item.done = !item.done;
-    if (btn.dataset.action === 'delete') state.week.days[state.week.selected] = items.filter(i => i.id !== id);
-    save(); renderWeek();
-  });
-  document.getElementById('dayForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = document.getElementById('dayInput');
-    const text = input.value.trim();
-    if (!text) return;
-    state.week.days[state.week.selected].push({ id: uid(), text, done: false });
-    input.value = ''; save(); renderWeek();
-  });
-  document.getElementById('clearWeekBtn').addEventListener('click', () => {
-    if (!confirm('Limpar o planejamento desta semana?')) return;
-    state.week.days = Array.from({length:7}, () => []);
-    save(); renderWeek();
-  });
-
-  // --- Calendar (datas pontuais) ---
-  const calendarGrid = document.getElementById('calendarGrid');
-  const calDayList = document.getElementById('calDayList');
-  function pad2(n){ return String(n).padStart(2,'0'); }
-  function keyFromParts(y,m,d){ return `${y}-${pad2(m)}-${pad2(d)}`; }
-  function monthLabel(ym){
-    const [y,m] = ym.split('-').map(Number);
-    const d = new Date(y, m-1, 1);
-    const out = d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-    return out.charAt(0).toUpperCase() + out.slice(1);
-  }
-  function dayLabel(key){
-    const [y,m,d] = key.split('-').map(Number);
-    return new Date(y, m-1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
-  }
-  function renderCalendar(){
-    const cal = state.calendar;
-    const [y,m] = cal.month.split('-').map(Number);
-    document.getElementById('calendarTitle').textContent = monthLabel(cal.month);
-    const first = new Date(y, m-1, 1);
-    const startOffset = first.getDay();
-    const daysInMonth = new Date(y, m, 0).getDate();
-    const prevDays = new Date(y, m-1, 0).getDate();
-    const cells = [];
-    for (let i = startOffset - 1; i >= 0; i--) {
-      const d = prevDays - i;
-      const prev = new Date(y, m-2, d);
-      cells.push({ key: keyFromParts(prev.getFullYear(), prev.getMonth()+1, d), day: d, other: true });
-    }
-    for (let d = 1; d <= daysInMonth; d++) cells.push({ key: keyFromParts(y, m, d), day: d, other: false });
-    let nextDay = 1;
-    while (cells.length % 7 !== 0) {
-      const next = new Date(y, m, nextDay);
-      cells.push({ key: keyFromParts(next.getFullYear(), next.getMonth()+1, nextDay), day: nextDay, other: true });
-      nextDay++;
-    }
-    const today = todayKey();
-    calendarGrid.innerHTML = cells.map(({key, day, other}) => {
-      const items = state.calendar.byDate[key] || [];
-      const total = items.length;
-      const done = items.filter(i => i.done).length;
-      const cls = ['cal-day'];
-      if (other) cls.push('other');
-      if (key === today) cls.push('today');
-      if (key === cal.selected) cls.push('selected');
-      if (total > 0) cls.push('has-items');
-      if (total > 0 && done === total) cls.push('all-done');
-      return `<button type="button" class="${cls.join(' ')}" data-date="${key}" aria-label="${dayLabel(key)}">${day}</button>`;
-    }).join('');
-    renderCalDayEditor();
-  }
-  function renderCalDayEditor(){
-    const key = state.calendar.selected;
-    document.getElementById('calDayTitle').textContent = dayLabel(key);
-    const items = state.calendar.byDate[key] || [];
-    const done = items.filter(i => i.done).length;
-    document.getElementById('calDayCount').textContent = `${done}/${items.length}`;
-    if (items.length === 0) {
-      calDayList.innerHTML = '<li class="empty-state">Nada para este dia. Se quiser, adicione uma data importante.</li>';
-    } else {
-      calDayList.innerHTML = items.map(item => `
-        <li class="todo-item ${item.done ? 'done' : ''}" data-id="${item.id}">
-          <button class="check-btn" data-action="toggle" aria-label="${item.done ? 'Desmarcar' : 'Concluir'}">${item.done ? '✓' : ''}</button>
-          <span class="todo-text">${esc(item.text)}</span>
-          <button class="del-btn" data-action="delete" aria-label="Remover">×</button>
-        </li>`).join('');
-    }
-  }
-  calendarGrid.addEventListener('click', (e) => {
-    const btn = e.target.closest('.cal-day[data-date]');
-    if (!btn) return;
-    const key = btn.dataset.date;
-    state.calendar.selected = key;
-    state.calendar.month = key.slice(0,7);
-    save(); renderCalendar();
-  });
-  document.getElementById('calPrev').addEventListener('click', () => {
-    const [y,m] = state.calendar.month.split('-').map(Number);
-    const d = new Date(y, m-2, 1);
-    state.calendar.month = `${d.getFullYear()}-${pad2(d.getMonth()+1)}`;
-    if (!state.calendar.selected.startsWith(state.calendar.month)) state.calendar.selected = `${state.calendar.month}-01`;
-    save(); renderCalendar();
-  });
-  document.getElementById('calNext').addEventListener('click', () => {
-    const [y,m] = state.calendar.month.split('-').map(Number);
-    const d = new Date(y, m, 1);
-    state.calendar.month = `${d.getFullYear()}-${pad2(d.getMonth()+1)}`;
-    if (!state.calendar.selected.startsWith(state.calendar.month)) state.calendar.selected = `${state.calendar.month}-01`;
-    save(); renderCalendar();
-  });
-  document.getElementById('calToday').addEventListener('click', () => {
-    state.calendar.month = todayKey().slice(0,7);
-    state.calendar.selected = todayKey();
-    save(); renderCalendar();
-  });
-  calDayList.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-action]');
-    if (!btn) return;
-    const li = btn.closest('.todo-item');
-    const key = state.calendar.selected;
-    const items = state.calendar.byDate[key] || [];
-    const item = items.find(i => i.id === li.dataset.id);
-    if (!item) return;
-    if (btn.dataset.action === 'toggle') item.done = !item.done;
-    if (btn.dataset.action === 'delete') state.calendar.byDate[key] = items.filter(i => i.id !== item.id);
-    save(); renderCalendar();
-  });
-  document.getElementById('calForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = document.getElementById('calInput');
-    const text = input.value.trim();
-    if (!text) return;
-    const key = state.calendar.selected;
-    if (!Array.isArray(state.calendar.byDate[key])) state.calendar.byDate[key] = [];
-    state.calendar.byDate[key].push({ id: uid(), text, done: false });
-    input.value = ''; save(); renderCalendar();
-  });
-
-  // --- Care ---
-  const careList = document.getElementById('careList');
-  function renderCare() {
-    const items = state.care.items;
-    const total = items.length;
-    const done = items.filter(i=>i.done).length;
-    const pct = total === 0 ? 0 : Math.round((done/total)*100);
-    document.getElementById('careCount').textContent = `${done}/${total}`;
-    document.getElementById('careFill').style.width = pct + '%';
-    document.getElementById('carePercent').textContent = pct + '%';
-    document.getElementById('cycleBadge').textContent = `${state.care.cycles} ciclo${state.care.cycles === 1 ? '' : 's'}`;
-
-    if (items.length === 0) {
-      careList.innerHTML = '<li class="empty-state">Adicione um cuidado que faz bem pra você.</li>';
-    } else {
-      careList.innerHTML = items.map(item => `
-        <li class="care-item ${item.done ? 'done' : ''}" data-id="${item.id}">
-          <button class="check-btn" data-action="toggle" aria-label="${item.done ? 'Desmarcar' : 'Concluir'}">${item.done ? '✓' : ''}</button>
-          <span class="care-icon" aria-hidden="true">${esc(item.icon || '🌸')}</span>
-          <span class="todo-text">${esc(item.text)}</span>
-          <button class="del-btn" data-action="delete" aria-label="Remover">×</button>
-        </li>`).join('');
-    }
-    renderCycles();
-  }
-  function renderCycles() {
-    const wrap = document.getElementById('cycleHearts');
-    const n = state.care.cycles || 0;
-    if (n === 0) { wrap.innerHTML = '<span class="cycle-empty">Complete seus cuidados para fechar um ciclo.</span>'; return; }
-    const show = Math.min(n, 30);
-    let html = Array.from({length: show}, () => '<span class="cycle-heart">▮</span>').join('');
-    if (n > show) html += `<span class="muted" style="font-size:13px;margin-left:4px;">+${n-show}</span>`;
-    wrap.innerHTML = html;
-  }
-  function maybeAwardCycle() {
-    const items = state.care.items;
-    if (items.length === 0) return;
-    const allDone = items.every(i => i.done);
-    const today = todayKey();
-    if (allDone && state.care.lastCycleDate !== today) {
-      state.care.cycles = (state.care.cycles || 0) + 1;
-      state.care.lastCycleDate = today;
-    }
-    if (!allDone && state.care.lastCycleDate === today) {
-      // if they unchecked today, keep cycle (don't punish)
-    }
-  }
-  careList.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-action]');
-    if (!btn) return;
-    const li = btn.closest('[data-id]');
-    const id = li.dataset.id;
-    const item = state.care.items.find(i => i.id === id);
-    if (!item) return;
-    if (btn.dataset.action === 'toggle') { item.done = !item.done; maybeAwardCycle(); }
-    if (btn.dataset.action === 'delete') state.care.items = state.care.items.filter(i => i.id !== id);
-    save(); renderCare();
-  });
-  document.getElementById('careForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = document.getElementById('careInput');
-    const text = input.value.trim();
-    if (!text) return;
-    state.care.items.push({ id: uid(), icon: '🌸', text, done: false });
-    input.value = ''; save(); renderCare();
-  });
-  document.getElementById('resetCareBtn').addEventListener('click', () => {
-    state.care.items.forEach(i => i.done = false);
-    state.care.lastCycleDate = null;
-    save(); renderCare();
-  });
-
-  // --- Notes ---
-  const notesArea = document.getElementById('notesArea');
-  const noteSaved = document.getElementById('noteSaved');
-  notesArea.value = state.notes || '';
-  let noteTimer = null;
-  notesArea.addEventListener('input', () => {
-    noteSaved.textContent = 'salvando...';
-    clearTimeout(noteTimer);
-    noteTimer = setTimeout(() => {
-      state.notes = notesArea.value;
-      save();
-      noteSaved.textContent = 'salvo';
-    }, 400);
-  });
-
-  // --- Training ---
-  function trainXp(minutes, intensity) {
-    const bonus = intensity === 'forte' ? 15 : intensity === 'leve' ? 5 : 10;
-    return 10 + Math.round(minutes / 2) + bonus;
-  }
-  function trainTotalXp() {
-    return state.training.sessions.reduce((sum, s) => sum + (Number(s.xp) || 0), 0);
-  }
-  function trainLevel(total) { return Math.floor(total / TRAIN_LEVEL_XP) + 1; }
-  function trainWeekCount() {
-    const start = weekStartKey();
-    const today = todayKey();
-    return state.training.sessions.filter(s => s.date >= start && s.date <= today).length;
-  }
-  function trainStreak() {
-    const days = new Set(state.training.sessions.map(s => s.date));
-    const d = new Date();
-    const key = (x) => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
-    if (!days.has(key(d))) d.setDate(d.getDate() - 1);
-    let count = 0;
-    while (days.has(key(d))) { count++; d.setDate(d.getDate() - 1); }
-    return count;
-  }
-  function unlockBadges(total, level, streak, weekCount) {
-    const unlocked = new Set(state.training.badges);
-    const types = new Set(state.training.sessions.map(s => s.type));
-    if (state.training.sessions.length >= 1) unlocked.add('first');
-    if (state.training.sessions.length >= 10) unlocked.add('ten');
-    if (streak >= 3) unlocked.add('streak3');
-    if (weekCount >= 3) unlocked.add('week3');
-    if (level >= 5) unlocked.add('level5');
-    if (types.size >= 3) unlocked.add('variety');
-    state.training.badges = Array.from(unlocked);
-    return unlocked;
-  }
-  function renderTraining() {
-    const history = document.getElementById('trainHistory');
-    if (!history) return;
-    const total = trainTotalXp();
-    const level = trainLevel(total);
-    const progress = total % TRAIN_LEVEL_XP;
-    const streak = trainStreak();
-    const week = trainWeekCount();
-    const unlocked = unlockBadges(total, level, streak, week);
-
-    document.getElementById('trainLevel').textContent = `Nível ${level}`;
-    document.getElementById('trainXp').textContent = total;
-    document.getElementById('trainStreak').textContent = streak;
-    document.getElementById('trainWeek').innerHTML = `${week}<span>/${TRAIN_GOAL}</span>`;
-    document.getElementById('trainXpBar').style.width = progress + '%';
-    document.getElementById('trainWeekBar').style.width = Math.min(100, week / TRAIN_GOAL * 100) + '%';
-    document.getElementById('trainNext').textContent = `${TRAIN_LEVEL_XP - progress} XP para o nível ${level + 1}`;
-    document.getElementById('trainBadgeCount').textContent = `${unlocked.size}/${TRAIN_BADGES.length}`;
-    document.getElementById('trainBadges').innerHTML = TRAIN_BADGES.map(b => `
-      <div class="badge ${unlocked.has(b.id) ? 'on' : ''}">
-        <b>${b.title}</b><small>${b.desc}</small>
-      </div>`).join('');
-
-    const sessions = [...state.training.sessions]
-      .sort((a, b) => (b.date + String(b.created || '')).localeCompare(a.date + String(a.created || '')))
-      .slice(0, 6);
-    history.innerHTML = sessions.length ? sessions.map(s => `
-      <li data-id="${s.id}">
-        <span class="train-history-date">${shortDate(s.date)}</span>
-        <span class="train-history-main"><b>${esc(s.type)}</b><small>${s.minutes} min · ${s.intensity}</small></span>
-        <span class="train-history-xp">+${s.xp} XP</span>
-        <button class="del-btn" data-action="del-train" aria-label="Remover treino">×</button>
-      </li>`).join('') : '<li class="empty-state">Nenhum treino registrado ainda. Comece pelo de hoje.</li>';
-    save();
-  }
-  const trainForm = document.getElementById('trainForm');
-  if (trainForm) {
-    const trainDate = document.getElementById('trainDate');
-    trainDate.value = todayKey();
-    trainDate.max = todayKey();
-    trainForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const type = document.getElementById('trainType').value;
-      const minutes = Number(document.getElementById('trainMinutes').value);
-      const intensity = document.getElementById('trainIntensity').value;
-      const date = trainDate.value || todayKey();
-      const msg = document.getElementById('trainMsg');
-      if (!minutes || minutes < 5 || minutes > 300) { msg.textContent = 'Informe uma duração entre 5 e 300 minutos.'; return; }
-      if (date > todayKey()) { msg.textContent = 'A data não pode ser no futuro.'; return; }
-      const xp = trainXp(minutes, intensity);
-      state.training.sessions.push({ id: uid(), date, type, minutes, intensity, xp, created: Date.now() });
-      save();
-      renderTraining();
-      renderAreas(); renderLife();
-      document.getElementById('trainMinutes').value = '';
-      msg.textContent = `+${xp} XP registrado. ${trainStreak()} dia${trainStreak() === 1 ? '' : 's'} seguido${trainStreak() === 1 ? '' : 's'}.`;
-    });
-    document.getElementById('trainHistory').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-action="del-train"]');
-      if (!btn) return;
-      const li = btn.closest('[data-id]');
-      if (!li || !confirm('Remover este treino?')) return;
-      state.training.sessions = state.training.sessions.filter(s => s.id !== li.dataset.id);
-      save(); renderTraining(); renderAreas(); renderLife();
-    });
-  }
-
-  // --- Life areas ---
-  function lifePoint(r, i, cx, cy) {
-    const angle = -Math.PI / 2 + i * Math.PI / 3;
-    return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
-  }
-  function hexPoints(values, R, cx, cy) {
-    return values.map((v, i) => { const p = lifePoint(R * v / 10, i, cx, cy); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ');
-  }
-  function renderLife() {
-    const svg = document.getElementById('lifeHex');
-    if (!svg) return;
-    const areas = state.life.areas;
-    const scores = areas.map(a => areaScore(a));
-    const cx = 160, cy = 150, R = 98;
-    const rings = [0.2, 0.4, 0.6, 0.8, 1].map(f => `<polygon class="life-grid-line" points="${hexPoints(areas.map(() => 10 * f), R, cx, cy)}" />`).join('');
-    const axes = areas.map((_, i) => { const p = lifePoint(R, i, cx, cy); return `<line class="life-axis" x1="${cx}" y1="${cy}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" />`; }).join('');
-    const shape = `<polygon class="life-shape" points="${hexPoints(scores, R, cx, cy)}" />`;
-    const dots = areas.map((a, i) => { const p = lifePoint(R * scores[i] / 10, i, cx, cy); return `<circle class="life-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" />`; }).join('');
-    const labels = areas.map((a, i) => {
-      const p = lifePoint(R + 24, i, cx, cy);
-      const anchor = p.x > cx + 10 ? 'start' : p.x < cx - 10 ? 'end' : 'middle';
-      const dy = p.y < cy ? -4 : 12;
-      return `<text class="life-label" x="${p.x.toFixed(1)}" y="${(p.y + dy).toFixed(1)}" text-anchor="${anchor}">${esc(a.name)}</text>`;
-    }).join('');
-    svg.innerHTML = rings + axes + shape + dots + labels;
-    document.getElementById('lifeLegend').innerHTML = areas.map((a, i) => `<li><span>${esc(a.name)}</span><b>${scores[i].toFixed(1)}</b></li>`).join('');
-    const avg = overallAreaScore();
-    document.getElementById('lifeUpdated').textContent = `Semana de ${shortDate(state.life.week)} · média ${avg.toFixed(1)}`;
-  }
-
-  function renderAreas() {
-    const rail = document.getElementById('areasRail');
-    const detail = document.getElementById('areaDetail');
-    if (!rail || !detail) return;
-    ensureAreaWeek(true);
-    const avg = overallAreaScore();
-    document.getElementById('areasAverage').innerHTML = `${avg.toFixed(1)}<span>/10</span>`;
-    document.getElementById('areasWeek').textContent = `Semana de ${shortDate(state.life.week)}`;
-    const areas = state.life.areas;
-    if (!areas.some(a => a.id === state.life.selected)) state.life.selected = areas[0]?.id || 'estudos';
-    rail.innerHTML = areas.map(area => {
-      const score = areaScore(area);
-      return `<button class="areas-rail-item ${area.id === state.life.selected ? 'active' : ''}" data-area-id="${area.id}" type="button">
-        <span>${esc(area.name)}</span><b>${score.toFixed(1)}</b>
-      </button>`;
-    }).join('');
-    renderAreaDetail(areas.find(a => a.id === state.life.selected) || areas[0]);
-  }
-
-  function renderAreaDetail(area) {
-    const el = document.getElementById('areaDetail');
-    if (!el) return;
-    if (!area) {
-      el.innerHTML = '<div class="area-empty">Nenhuma área configurada ainda.</div>';
-      return;
-    }
-    const score = areaScore(area);
-    const done = area.parts.filter(part => areaPartProgress(part) >= 1).length;
-    const rows = area.parts.map(part => {
-      if (part.type === 'training') {
-        const week = trainWeekCount();
-        const target = Number(part.target) || 3;
-        const progress = Math.round(areaPartProgress(part) * 100);
-        return `<li class="area-part area-part-auto">
-          <div class="area-part-main"><b>${esc(part.text)}</b><small>${week} de ${target} treinos nesta semana</small></div>
-          <span class="area-auto-badge">${progress}%</span>
-        </li>`;
+    /* Notas e Ideias da v8 viram captura arquivada/roteada — nada se perde. */
+    const notesText = asText(s.notes, 20000).trim();
+    if (notesText) {
+      const hash = 'notes-' + hashString(notesText);
+      if (!out.captures.some(c => c.hash === hash)) {
+        out.captures.unshift({ id: uid(), text: notesText, route: 'arquivo', status: 'arquivado', date: todayKey(), source: 'notas-v8', hash });
       }
-      if (part.type === 'nutrition') {
-        const days = nutritionWeekDays();
-        const target = Number(part.target) || 5;
-        const meals = todayMeals();
-        const progress = Math.round(areaPartProgress(part) * 100);
-        return `<li class="area-part area-part-auto">
-          <div class="area-part-main"><b>${esc(part.text)}</b><small>${days} de ${target} dias saudáveis nesta semana</small>
-            <div class="meal-row">${DEFAULT_MEALS.map((label, i) => `<button class="meal-btn ${meals[i] ? 'active' : ''}" type="button" data-action="meal" data-index="${i}">${label}</button>`).join('')}</div>
-          </div>
-          <span class="area-auto-badge">${progress}%</span>
-        </li>`;
-      }
-      return `<li class="area-part ${part.done ? 'done' : ''}">
-        <button class="check-btn" type="button" data-action="toggle-part" data-id="${part.id}" aria-label="${part.done ? 'Desmarcar' : 'Concluir'}">${part.done ? '✓' : ''}</button>
-        <div class="area-part-main"><b>${esc(part.text)}</b><small>Parte manual · ${part.done ? 'concluída' : 'pendente'}</small></div>
-        <button class="del-btn" type="button" data-action="del-part" data-id="${part.id}" aria-label="Remover parte">×</button>
-      </li>`;
-    }).join('');
-    el.innerHTML = `
-      <div class="area-detail-head">
-        <div>
-          <p class="card-eyebrow">Área</p>
-          <h2 class="area-detail-title">${esc(area.name)}</h2>
-          <p class="area-detail-sub">${done} de ${area.parts.length} partes concluídas</p>
-        </div>
-        <div class="area-score" style="--score:${score * 10}">
-          <div class="area-score-inner"><b>${score.toFixed(1)}</b><small>de 10</small></div>
-        </div>
-      </div>
-      <div class="area-progress"><span style="--val:${(score / 10).toFixed(3)}"></span></div>
-      <ul class="area-parts">${rows || '<li class="area-empty">Nenhuma parte ainda. Adicione uma abaixo.</li>'}</ul>
-      <form class="area-add" id="areaAddForm" autocomplete="off">
-        <input class="input" id="areaPartText" type="text" maxlength="80" placeholder="Nova parte desta área" />
-        <button class="btn-primary-soft" type="submit">Adicionar</button>
-      </form>
-      <div class="area-foot">
-        <span class="muted">Reset semanal só das partes manuais.</span>
-        <button class="btn-ghost btn-tiny" data-action="reset-area" type="button">Resetar partes</button>
-      </div>`;
-  }
-
-  const areasRail = document.getElementById('areasRail');
-  if (areasRail) {
-    areasRail.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-area-id]');
-      if (!btn) return;
-      state.life.selected = btn.dataset.areaId;
-      save();
-      renderAreas();
-    });
-  }
-  const areaDetail = document.getElementById('areaDetail');
-  if (areaDetail) {
-    areaDetail.addEventListener('click', (e) => {
-      const action = e.target.closest('[data-action]');
-      if (!action) return;
-      const area = state.life.areas.find(a => a.id === state.life.selected);
-      if (!area) return;
-      if (action.dataset.action === 'toggle-part') {
-        const part = area.parts.find(p => p.id === action.dataset.id);
-        if (!part || part.type !== 'check') return;
-        part.done = !part.done;
-        save(); renderAreas(); renderLife();
-      }
-      if (action.dataset.action === 'del-part') {
-        const part = area.parts.find(p => p.id === action.dataset.id);
-        if (!part || part.type !== 'check') return;
-        if (!confirm('Remover esta parte?')) return;
-        area.parts = area.parts.filter(p => p.id !== part.id);
-        save(); renderAreas(); renderLife();
-      }
-      if (action.dataset.action === 'meal') {
-        toggleMeal(Number(action.dataset.index));
-        renderAreas(); renderLife();
-      }
-      if (action.dataset.action === 'reset-area') {
-        if (!confirm('Resetar as partes manuais desta área nesta semana?')) return;
-        area.parts.forEach(part => { if (part.type === 'check') part.done = false; });
-        save(); renderAreas(); renderLife();
+    }
+    asArray(s.suggestions).filter(isObj).forEach(sug => {
+      const text = asText(sug.text, 500).trim(); if (!text) return;
+      const hash = 'idea-' + hashString(text + '|' + asText(sug.date, 20));
+      if (!out.captures.some(c => c.hash === hash)) {
+        out.captures.push({ id: asText(sug.id, 40) || uid(), text, route: 'conteudo', status: 'pendente', date: isDateKey(sug.date) ? sug.date : todayKey(), source: 'ideias-v8', hash });
       }
     });
-    areaDetail.addEventListener('submit', (e) => {
-      if (e.target.id !== 'areaAddForm') return;
-      e.preventDefault();
-      const area = state.life.areas.find(a => a.id === state.life.selected);
-      const input = document.getElementById('areaPartText');
-      const text = (input?.value || '').trim();
-      if (!area || !text) return;
-      area.parts.push({ id: uid(), text: text.slice(0, 80), type: 'check', done: false });
-      save(); renderAreas(); renderLife();
-    });
+    out.notes = ''; out.suggestions = [];
+    if (isObj(s.calendar) && isObj(s.calendar.byDate)) out.calendar = { byDate: s.calendar.byDate }; /* legado arquivado, sem UI */
+    if (isObj(s.ui)) out.ui = { lastVisit: isDateKey(s.ui.lastVisit) ? s.ui.lastVisit : todayKey() };
+    return out;
   }
 
-  // --- PWA install ---
-  let deferredPrompt = null;
-  const installBtn = document.getElementById('installBtn');
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    installBtn.hidden = false;
-  });
-  installBtn.addEventListener('click', async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
-    installBtn.hidden = true;
-  });
-  window.addEventListener('appinstalled', () => { installBtn.hidden = true; });
-
-  // --- Service worker ---
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./service-worker.js').catch(() => {});
-    });
+  /* Viradas arquivam snapshot ANTES de zerar (semana/áreas/dia não se apagam). */
+  function archiveDay(state, date) {
+    if (!isDateKey(date) || date === todayKey()) return;
+    const prev = isObj(state.history.days[date]) ? state.history.days[date] : {};
+    state.history.days[date] = {
+      ...prev,
+      priorities: state.today.date === date ? { done: state.today.items.filter(i => i.done).length, total: state.today.items.length, items: state.today.items } : (prev.priorities || null),
+      water: state.water.date === date ? state.water.cups : (prev.water ?? null),
+      colirio: state.care.date === date ? { ...state.care.colirio } : (prev.colirio || null),
+      basics: state.care.date === date ? { ...state.care.basics } : (prev.basics || null),
+      training: state.training.sessions.filter(x => x.date === date).map(x => x.type),
+      archivedAt: new Date().toISOString()
+    };
   }
-
-  function renderWelcomeBack() {
-    const el = document.getElementById('welcomeBack');
-    const last = state.ui.lastVisit;
-    const now = todayKey();
-    if (last && last !== now) {
-      el.hidden = false;
-      el.textContent = 'Que bom te ver por aqui. Comece por uma prioridade só.';
-    } else {
-      el.hidden = true;
+  function archiveWeek(state, start) {
+    if (!isDateKey(start) || start === weekStartKey()) return;
+    const prev = isObj(state.history.weeks[start]) ? state.history.weeks[start] : {};
+    state.history.weeks[start] = {
+      ...prev,
+      days: state.week.start === start ? state.week.days : (prev.days || null),
+      areas: state.life.week === start ? state.life.areas.map(a => ({ id: a.id, name: a.name, score: areaScore(state, a), parts: a.parts })) : (prev.areas || null),
+      novelinha: state.counters.novelinha.week === start ? state.counters.novelinha.count : (prev.novelinha ?? null),
+      archivedAt: new Date().toISOString()
+    };
+  }
+  function rollover(state) {
+    const today = todayKey(), ws = weekStartKey();
+    if (state.today.date !== today) { archiveDay(state, state.today.date); state.today = { date: today, items: state.today.items.map(i => ({ ...i, done: false })) }; }
+    if (state.water.date !== today) { archiveDay(state, state.water.date); state.water = { date: today, cups: 0 }; }
+    if (state.care.date !== today) { archiveDay(state, state.care.date); state.care = { ...state.care, date: today, colirio: {}, basics: {} }; }
+    if (state.energy.date !== today) state.energy = { date: today, level: state.energy.level };
+    if (state.counters.carrossel.date !== today) state.counters.carrossel = { date: today, count: 0 };
+    if (state.week.start !== ws) { archiveWeek(state, state.week.start); state.week = { start: ws, selected: todayWeekIndex(), days: Array.from({ length: 7 }, () => []) }; }
+    if (state.life.week !== ws) {
+      archiveWeek(state, state.life.week);
+      state.life.week = ws;
+      state.life.areas.forEach(a => a.parts.forEach(p => { if (p.type === 'check') p.done = false; }));
     }
-    state.ui.lastVisit = now;
-    save();
+    if (state.counters.novelinha.week !== ws) { archiveWeek(state, state.counters.novelinha.week); state.counters.novelinha = { week: ws, count: 0 }; }
+    return state;
+  }
+  function prepareState(raw) {
+    try { return rollover(normalizeState(raw)); }
+    catch (e) { return rollover(freshState()); }
   }
 
-  // --- Settings / personalization ---
-  const SETTINGS_KEY = 'meu-cantinho-bernardo-settings-v1';
-  const THEMES = ['inicial','finexy','noite-laranja','dropify','wise','skillset','webdesign','anjey','pulsetrack','fusion'];
+  /* ---------- persistência: abrir/migrar/render NÃO grava updatedAt ----------
+     Bug v8: migrate() chamava save() antes do pull, então abrir o app num
+     aparelho velho o fazia parecer "mais novo" e sobrescrever o outro.
+     Agora: persistLocal() grava sem tocar updatedAt e sem agendar sync;
+     save() é só edição de verdade do usuário. */
+  let localEditSeq = 0;
+  function persistLocal() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+  function save() {
+    localEditSeq++;
+    state.updatedAt = new Date().toISOString();
+    persistLocal();
+    if (window.__lifeScheduleSync) window.__lifeScheduleSync();
+  }
+  function loadRawState() {
+    try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; }
+    catch (e) { return null; }
+  }
+  let state = prepareState(loadRawState());
+  persistLocal(); /* grava a migração localmente, sem fingir edição nova */
+
+  /* ---------- ajustes: 3 temas, migração sem quebrar o resto ---------- */
   const DEFAULT_SETTINGS = {
-    v: 4,
-    name: '',
-    theme: 'inicial',
-    font: 'normal',
-    reading: false,
-    reduceMotion: null, // null = follow system
-    contrast: false,
-    glass: true,
-    tabs: { dashboard: true, hoje: true, semana: true, areas: true, autocuidado: true, notas: true, rotacao: true, treino: true, sugestoes: true, spotify: true },
-    spotifyUrl: ''
+    v: 5, name: '', theme: 'inicial', font: 'normal', reading: false,
+    reduceMotion: null, contrast: false, glass: true
   };
+  function normalizeSettings(raw) {
+    const parsed = isObj(raw) ? raw : {};
+    const merged = { ...DEFAULT_SETTINGS, ...parsed }; /* chaves legadas (tabs, spotifyUrl) preservadas */
+    if (!THEMES.includes(merged.theme)) merged.theme = 'inicial'; /* tema antigo -> Inicial */
+    if (!['normal', 'grande', 'maior'].includes(merged.font)) merged.font = 'normal';
+    if (typeof merged.glass !== 'boolean') merged.glass = true;
+    merged.reading = !!merged.reading;
+    merged.contrast = !!merged.contrast;
+    if (merged.reduceMotion !== null && typeof merged.reduceMotion !== 'boolean') merged.reduceMotion = null;
+    merged.name = asText(merged.name, 24);
+    merged.v = 5;
+    return merged;
+  }
   function loadSettings() {
-    try {
-      const raw = localStorage.getItem(SETTINGS_KEY);
-      if (!raw) return { ...DEFAULT_SETTINGS, tabs: { ...DEFAULT_SETTINGS.tabs } };
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object') throw new Error('bad');
-      const merged = { ...DEFAULT_SETTINGS, ...parsed, tabs: { ...DEFAULT_SETTINGS.tabs, ...(parsed.tabs || {}) } };
-      // v4: só os 10 temas atuais; tema antigo/inválido salvo migra para o inicial
-      if (!THEMES.includes(merged.theme)) merged.theme = 'inicial';
-      if (!parsed.v || parsed.v < 4 || merged.theme !== parsed.theme) {
-        merged.v = 4;
-        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged)); } catch(e) { /* ignore */ }
-      }
-      if (typeof merged.glass !== 'boolean') merged.glass = true;
-      if (typeof merged.spotifyUrl !== 'string') merged.spotifyUrl = '';
-      if (!['normal','grande','maior'].includes(merged.font)) merged.font = 'normal';
-      merged.tabs.hoje = true; // always visible
-      return merged;
-    } catch {
-      return { ...DEFAULT_SETTINGS, tabs: { ...DEFAULT_SETTINGS.tabs } };
-    }
+    try { return normalizeSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null')); }
+    catch (e) { return normalizeSettings(null); }
   }
   let settings = loadSettings();
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ }
   function saveSettings() {
-    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch(e) { /* ignore */ } if (window.__lifeScheduleSync) window.__lifeScheduleSync();
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ }
+    localEditSeq++;
+    if (window.__lifeScheduleSync) window.__lifeScheduleSync();
   }
   function systemPrefersReducedMotion() {
-    try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
   }
-  let lastTheme = null;
   function applySettings() {
     const body = document.body;
-    const nextTheme = THEMES.includes(settings.theme) ? settings.theme : 'inicial';
-    if (lastTheme !== null && lastTheme !== nextTheme && !systemPrefersReducedMotion()) {
-      body.classList.add('theme-fading');
-      body.style.opacity = 0;
-      requestAnimationFrame(() => {
-        body.dataset.theme = nextTheme;
-        body.style.opacity = '';
-        body.classList.remove('theme-fading');
-        lastTheme = nextTheme;
-      });
-    } else {
-      body.dataset.theme = nextTheme;
-      lastTheme = nextTheme;
-    }
-    if (settings.font && settings.font !== 'normal') body.dataset.font = settings.font; else delete body.dataset.font;
+    body.dataset.theme = THEMES.includes(settings.theme) ? settings.theme : 'inicial';
+    if (settings.font !== 'normal') body.dataset.font = settings.font; else delete body.dataset.font;
     if (settings.reading) body.dataset.reading = 'comfort'; else delete body.dataset.reading;
     const reduce = settings.reduceMotion === null ? systemPrefersReducedMotion() : !!settings.reduceMotion;
     if (reduce) body.dataset.motion = 'reduced'; else delete body.dataset.motion;
     if (settings.contrast) body.dataset.contrast = 'high'; else delete body.dataset.contrast;
     body.dataset.glass = settings.glass === false ? 'off' : 'on';
-    const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) {
-      const bg = getComputedStyle(body).getPropertyValue('--cream').trim();
-      if (bg) themeMeta.setAttribute('content', bg);
-    }
-    requestAnimationFrame(() => moveNavPill(false));
-
-    // name
     const name = (settings.name || '').trim() || 'Bernardo';
-    const sideName = document.getElementById('sideName');
-    if (sideName) sideName.textContent = name;
-    const footer = document.getElementById('footerText');
-    if (footer) footer.textContent = `Life OS · ${name}`;
-
-    // tabs visibility
-    const tabKeys = ['dashboard','semana','areas','autocuidado','notas','treino','sugestoes','spotify','rotacao'];
-    let visibleCount = 1; // hoje
-    tabKeys.forEach(k => { if (settings.tabs[k]) visibleCount++; });
-    if (visibleCount === 0) settings.tabs.hoje = true;
-    tabs.forEach(tab => {
-      const key = tab.dataset.tab;
-      const show = key === 'hoje' ? true : !!settings.tabs[key];
-      tab.style.display = show ? '' : 'none';
-    });
-    // if current active tab hidden, go to hoje
-    const activeTab = tabs.find(t => t.classList.contains('active'));
-    if (activeTab && activeTab.style.display === 'none') selectTab('hoje', { closeDrawer: false });
+    const sideName = document.getElementById('sideName'); if (sideName) sideName.textContent = name;
+    const footer = document.getElementById('footerText'); if (footer) footer.textContent = `Life OS · ${name}`;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && window.getComputedStyle) {
+      const bg = getComputedStyle(body).getPropertyValue('--cream').trim();
+      if (bg) meta.setAttribute('content', bg);
+    }
   }
-
   function syncSettingsUI() {
-    const nameInput = document.getElementById('setName');
-    if (nameInput) nameInput.value = settings.name || '';
-    document.querySelectorAll('#themeChoices .choice-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.theme === settings.theme));
-    document.querySelectorAll('#fontChoices .choice-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.font === settings.font));
-    const dys = document.getElementById('setDyslexia'); if (dys) dys.checked = !!settings.reading;
-    const motion = document.getElementById('setMotion'); if (motion) motion.checked = (settings.reduceMotion === null ? systemPrefersReducedMotion() : !!settings.reduceMotion);
-    const contrast = document.getElementById('setContrast'); if (contrast) contrast.checked = !!settings.contrast;
-    const glass = document.getElementById('setGlass'); if (glass) glass.checked = settings.glass !== false;
-    document.querySelectorAll('.tab-toggle').forEach(cb => {
-      const key = cb.dataset.tabtoggle;
-      cb.checked = key === 'hoje' ? true : !!settings.tabs[key];
+    const nameInput = document.getElementById('setName'); if (nameInput) nameInput.value = settings.name || '';
+    document.querySelectorAll('#themeChoices .choice-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === settings.theme));
+    document.querySelectorAll('#fontChoices .choice-btn').forEach(b => b.classList.toggle('active', b.dataset.font === settings.font));
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+    set('setDyslexia', settings.reading);
+    set('setMotion', settings.reduceMotion === null ? systemPrefersReducedMotion() : settings.reduceMotion);
+    set('setContrast', settings.contrast);
+    set('setGlass', settings.glass !== false);
+  }
+
+  /* ---------- navegação: 4 abas ---------- */
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+  const panels = Array.from(document.querySelectorAll('.panel'));
+  function selectTab(target) {
+    tabs.forEach(t => {
+      const on = t.dataset.tab === target;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(p => { const on = p.id === 'panel-' + target; p.classList.toggle('active', on); p.hidden = !on; });
+    window.scrollTo({ top: 0 });
+  }
+  tabs.forEach((tab, idx) => {
+    tab.tabIndex = tab.classList.contains('active') ? 0 : -1;
+    tab.addEventListener('click', () => selectTab(tab.dataset.tab));
+    tab.addEventListener('keydown', e => {
+      const keys = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'];
+      if (!keys.includes(e.key)) return;
+      e.preventDefault();
+      let next = idx;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % tabs.length;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + tabs.length) % tabs.length;
+      if (e.key === 'Home') next = 0;
+      if (e.key === 'End') next = tabs.length - 1;
+      selectTab(tabs[next].dataset.tab); tabs[next].focus();
+    });
+  });
+
+  /* ---------- derivados ---------- */
+  function trainWeekCount(st) {
+    const start = weekStartKey(), today = todayKey();
+    return (st || state).training.sessions.filter(s => s.date >= start && s.date <= today).length;
+  }
+  function nutritionWeekDays(st) {
+    const start = weekStartKey(), today = todayKey();
+    let count = 0;
+    Object.keys((st || state).nutrition.byDate || {}).forEach(date => {
+      if (date < start || date > today) return;
+      const meals = (st || state).nutrition.byDate[date];
+      if (Array.isArray(meals) && meals.filter(Boolean).length >= 2) count++;
+    });
+    /* "comer bem" de hoje também conta o dia */
+    if ((st || state).care.basics && (st || state).care.basics.comer) count = Math.max(count, 1);
+    return Math.min(count, 7);
+  }
+  function areaPartProgress(st, part) {
+    if (part.type === 'training') return Math.min(trainWeekCount(st) / (Number(part.target) || 3), 1);
+    if (part.type === 'nutrition') return Math.min(nutritionWeekDays(st) / (Number(part.target) || 5), 1);
+    return part.done ? 1 : 0;
+  }
+  function areaScore(st, area) {
+    if (!area || !area.parts.length) return 0;
+    const sum = area.parts.reduce((t, p) => t + areaPartProgress(st, p), 0);
+    return Math.round((sum / area.parts.length) * 100) / 10;
+  }
+  function greetingForHour(h) { return (h >= 5 && h < 12) ? 'Bom dia' : (h >= 12 && h < 18) ? 'Boa tarde' : 'Boa noite'; }
+
+  /* ---------- Hoje ---------- */
+  function renderGreeting() {
+    const now = new Date();
+    const name = (settings.name || '').trim() || 'Bernardo';
+    document.getElementById('greetingLabel').textContent = `${greetingForHour(now.getHours())}, ${name}`;
+    const fmt = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    document.getElementById('greetingDate').textContent = fmt.charAt(0).toUpperCase() + fmt.slice(1);
+    const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+    document.getElementById('greetingQuote').textContent = '“' + QUOTES[dayOfYear % QUOTES.length] + '”';
+  }
+  const DECISION_STATUS = { aguardando: 'Aguardando você', aprovado: 'Aprovado por você', ajustar: 'Você pediu ajuste', agendado: 'Agendado', publicado: 'Publicado (conferido)' };
+  function renderDecisions() {
+    const pending = state.decisions.filter(d => d.status === 'aguardando');
+    const recent = state.decisions.filter(d => d.status !== 'aguardando').slice(-3).reverse();
+    document.getElementById('decisionCount').textContent = pending.length;
+    const list = document.getElementById('decisionList');
+    if (!pending.length && !recent.length) {
+      list.innerHTML = '<p class="empty-state">Nenhuma decisão esperando. Quando o Jarvis preparar um carrossel ou post, ele aparece aqui para aprovar ou pedir ajuste.</p>';
+      return;
+    }
+    list.innerHTML = pending.concat(recent).map(d => `
+      <div class="decision-item" data-id="${esc(d.id)}">
+        <p class="decision-status">${esc(DECISION_STATUS[d.status] || d.status)}</p>
+        <h3>${esc(d.title)}</h3>
+        ${d.detail ? `<p class="muted" style="margin:0 0 10px">${esc(d.detail)}</p>` : ''}
+        ${d.status === 'aguardando' ? `<div class="chip-row">
+          <button class="btn-primary" type="button" data-decision="aprovado">Aprovar</button>
+          <button class="btn-ghost" type="button" data-decision="ajustar">Pedir ajuste</button>
+        </div>` : ''}
+      </div>`).join('');
+  }
+  document.getElementById('decisionList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-decision]'); if (!btn) return;
+    const box = btn.closest('[data-id]'); if (!box) return;
+    const d = state.decisions.find(x => x.id === box.dataset.id); if (!d) return;
+    d.status = btn.dataset.decision;
+    d.decidedAt = new Date().toISOString();
+    save(); renderDecisions();
+  });
+
+  /* Captura única roteada (substitui Notas + Ideias). */
+  let captureRoute = 'auto';
+  function routeCapture(text) {
+    const low = text.toLowerCase();
+    if (/(^|\s)(r\$|gasto|gastei|paguei|pix|compra|comprei)/.test(low)) return 'gasto';
+    if (/(reel|carrossel|post|vídeo|video|novelinha|conteúdo|conteudo|ideia de)/.test(low)) return 'conteudo';
+    if (/(hoje|agora|prioridade|urgente|lembrar de|não esquecer|nao esquecer)/.test(low)) return 'prioridade';
+    return 'obsidian';
+  }
+  const ROUTE_LABEL = { prioridade: 'Prioridade de hoje', conteudo: 'Fila de conteúdo', gasto: 'Gasto (Jarvis registra)', obsidian: 'Obsidian (Jarvis tria)', arquivo: 'Arquivo' };
+  function addCapture(text, route, source) {
+    const entry = { id: uid(), text, route, status: 'pendente', date: todayKey(), source: source || 'app' };
+    state.captures.unshift(entry);
+    if (route === 'prioridade' && !state.today.items.some(i => i.text === text)) {
+      state.today.items.push({ id: uid(), text: text.slice(0, 200), done: false });
+    }
+    return entry;
+  }
+  function captureItemHtml(c) {
+    return `<li class="capture-item" data-id="${esc(c.id)}">
+      <span class="todo-text">${esc(c.text.length > 220 ? c.text.slice(0, 220) + '…' : c.text)}<small>${esc(ROUTE_LABEL[c.route] || c.route)} · ${esc(fmtDate(c.date))} · ${esc(c.status)}</small></span>
+      <button class="del-btn" type="button" data-action="del-capture" aria-label="Remover captura">×</button>
+    </li>`;
+  }
+  function renderCaptures() {
+    const recent = state.captures.slice(0, 6);
+    document.getElementById('captureList').innerHTML = recent.length
+      ? recent.map(captureItemHtml).join('')
+      : '<li class="empty-state">Nada capturado ainda.</li>';
+    const queue = state.captures.filter(c => c.route === 'conteudo' && c.status !== 'arquivado');
+    document.getElementById('contentQueueCount').textContent = queue.length;
+    document.getElementById('contentQueue').innerHTML = queue.length
+      ? queue.map(captureItemHtml).join('')
+      : '<li class="empty-state">Fila vazia. Capture uma ideia no Hoje ou mande uma nota da rotação virar conteúdo.</li>';
+  }
+  document.getElementById('captureRoutes').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-route]'); if (!btn) return;
+    captureRoute = btn.dataset.route;
+    document.querySelectorAll('#captureRoutes .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+  document.getElementById('captureForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = document.getElementById('captureInput');
+    const text = input.value.trim(); if (!text) return;
+    const route = captureRoute === 'auto' ? routeCapture(text) : captureRoute;
+    addCapture(text, route);
+    save(); input.value = '';
+    document.getElementById('captureMsg').textContent = `Guardado → ${ROUTE_LABEL[route]}. O Jarvis lê na sincronização.`;
+    renderCaptures(); renderTodos();
+  });
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-action="del-capture"]'); if (!btn) return;
+    const li = btn.closest('[data-id]'); if (!li) return;
+    if (!confirm('Remover esta captura?')) return;
+    state.captures = state.captures.filter(c => c.id !== li.dataset.id);
+    save(); renderCaptures();
+  });
+
+  function renderTodos() {
+    const items = state.today.items;
+    const done = items.filter(i => i.done).length;
+    document.getElementById('todoCount').textContent = `${done}/${items.length}`;
+    document.querySelectorAll('#energyRow .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.energy === state.energy.level));
+    document.getElementById('todoList').innerHTML = items.length ? items.map(i => `
+      <li class="todo-item ${i.done ? 'done' : ''}" data-id="${esc(i.id)}">
+        <button class="check-btn" type="button" data-action="toggle" aria-label="${i.done ? 'Desmarcar' : 'Concluir'}: ${esc(i.text)}">${i.done ? '✓' : ''}</button>
+        <span class="todo-text">${esc(i.text)}</span>
+        <button class="del-btn" type="button" data-action="delete" aria-label="Remover prioridade">×</button>
+      </li>`).join('')
+      : '<li class="empty-state">Sem prioridade ainda. Capture uma acima ou adicione aqui.</li>';
+  }
+  document.getElementById('todoList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-action]'); if (!btn) return;
+    const li = btn.closest('[data-id]'); if (!li) return;
+    const item = state.today.items.find(i => i.id === li.dataset.id); if (!item) return;
+    if (btn.dataset.action === 'toggle') item.done = !item.done;
+    if (btn.dataset.action === 'delete') state.today.items = state.today.items.filter(i => i.id !== item.id);
+    save(); renderTodos();
+  });
+  document.getElementById('todoForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = document.getElementById('todoInput');
+    const text = input.value.trim(); if (!text) return;
+    state.today.items.push({ id: uid(), text, done: false });
+    save(); input.value = ''; renderTodos();
+  });
+  document.getElementById('energyRow').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-energy]'); if (!btn) return;
+    state.energy = { date: todayKey(), level: btn.dataset.energy };
+    save(); renderTodos();
+  });
+
+  /* Rotina real: só fatos conhecidos, sem inventar horário. */
+  function renderRoutine() {
+    const today = todayKey();
+    const rows = [];
+    rows.push({ time: '05h', what: 'Academia (trabalho)', note: today < '2027-01-04' ? 'Volta em 04/01/2027. Até lá, viagem/descanso sem cobrança.' : 'Rotina das 5h.' });
+    const nextColirio = COLIRIO_TIMES.find(t => !state.care.colirio[t]);
+    rows.push({ time: nextColirio || '✓', what: 'Colírio', note: nextColirio ? `Próximo às ${nextColirio} · horários 11h, 14h, 17h, 20h e 23h.` : 'Os 5 horários de hoje estão marcados.' });
+    if (today <= '2027-01-12') {
+      rows.push({ time: '19h30', what: 'Carrossel do dia', note: `Teste anti-saturação: máximo 1 por dia até 12/01/2027 · hoje ${state.counters.carrossel.count}/1.` });
+    } else if (today === '2027-01-13') {
+      rows.push({ time: '19h30', what: 'Decisão do ritmo de carrossel', note: 'Hoje decide: manter 1/dia ou voltar a 2/dia só com decisão explícita.' });
+    } else {
+      rows.push({ time: '19h30', what: 'Carrossel do dia', note: `Hoje ${state.counters.carrossel.count} publicado(s)/registrado(s) no contador.` });
+    }
+    const pending = state.decisions.filter(d => d.status === 'aguardando').length;
+    if (pending) rows.push({ time: '—', what: `${pending} decisão(ões) esperando você`, note: 'Está no card do topo desta aba.' });
+    rows.push({ time: '—', what: `Novelinha na semana: ${state.counters.novelinha.count}/2`, note: 'Limite duro de 2 por semana.' });
+    document.getElementById('routineList').innerHTML = rows.map(r => `
+      <li class="routine-item"><span class="routine-time">${esc(r.time)}</span>
+      <span class="routine-what">${esc(r.what)}<small>${esc(r.note)}</small></span></li>`).join('');
+  }
+
+  function renderCare() {
+    const colirioDone = COLIRIO_TIMES.filter(t => state.care.colirio[t]).length;
+    const basicsDone = CARE_BASICS.filter(b => state.care.basics[b.id]).length;
+    document.getElementById('careCount').textContent = `${colirioDone + basicsDone}/${COLIRIO_TIMES.length + CARE_BASICS.length}`;
+    document.getElementById('colirioRow').innerHTML = COLIRIO_TIMES.map(t =>
+      `<button class="chip-btn ${state.care.colirio[t] ? 'active' : ''}" type="button" data-colirio="${t}" aria-pressed="${!!state.care.colirio[t]}">${state.care.colirio[t] ? '✓ ' : ''}${t}</button>`).join('');
+    document.getElementById('careRow').innerHTML = CARE_BASICS.map(b =>
+      `<button class="chip-btn ${state.care.basics[b.id] ? 'active' : ''}" type="button" data-care="${b.id}" aria-pressed="${!!state.care.basics[b.id]}">${state.care.basics[b.id] ? '✓ ' : ''}${esc(b.label)}</button>`).join('');
+  }
+  document.getElementById('colirioRow').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-colirio]'); if (!btn) return;
+    state.care.colirio[btn.dataset.colirio] = !state.care.colirio[btn.dataset.colirio];
+    save(); renderCare(); renderRoutine();
+  });
+  document.getElementById('careRow').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-care]'); if (!btn) return;
+    state.care.basics[btn.dataset.care] = !state.care.basics[btn.dataset.care];
+    save(); renderCare(); renderAreas();
+  });
+
+  function renderWater() {
+    const cups = Math.max(0, Math.min(WATER_GOAL, state.water.cups));
+    document.getElementById('waterCount').textContent = `${cups}/${WATER_GOAL}`;
+    document.getElementById('waterBar').style.width = (cups / WATER_GOAL * 100) + '%';
+    document.getElementById('waterHint').textContent = cups >= WATER_GOAL ? 'Meta batida.' : `Falta${WATER_GOAL - cups === 1 ? '' : 'm'} ${WATER_GOAL - cups} copo${WATER_GOAL - cups === 1 ? '' : 's'}.`;
+  }
+  function bumpWater(delta) {
+    state.water.cups = Math.max(0, Math.min(WATER_GOAL, state.water.cups + delta));
+    save(); renderWater();
+  }
+  document.getElementById('waterPlus').addEventListener('click', () => bumpWater(1));
+  document.getElementById('waterMinus').addEventListener('click', () => bumpWater(-1));
+
+  function todayTraining() { return state.training.sessions.filter(s => s.date === todayKey()); }
+  function renderTraining() {
+    const todayTypes = todayTraining().map(s => s.type);
+    document.getElementById('trainWeekCount').textContent = `${trainWeekCount()} na semana`;
+    document.getElementById('trainRow').innerHTML = TRAIN_TYPES.map(t =>
+      `<button class="chip-btn ${todayTypes.includes(t) ? 'active' : ''}" type="button" data-train="${esc(t)}" aria-pressed="${todayTypes.includes(t)}">${todayTypes.includes(t) ? '✓ ' : ''}${esc(t)}</button>`).join('');
+    document.getElementById('trainMsg').textContent = todayTypes.length
+      ? `Hoje: ${todayTypes.join(', ')}. Toque de novo para desmarcar.`
+      : 'Ainda sem treino hoje — descanso também é plano.';
+  }
+  document.getElementById('trainRow').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-train]'); if (!btn) return;
+    const type = btn.dataset.train, today = todayKey();
+    const existing = state.training.sessions.find(s => s.date === today && s.type === type);
+    if (existing) state.training.sessions = state.training.sessions.filter(s => s.id !== existing.id);
+    else state.training.sessions.push({ id: uid(), date: today, type, created: Date.now() });
+    const closing = ensureClosing(today);
+    if (!closing.treino) closing.treino = state.training.sessions.some(s => s.date === today) ? 'sim' : null;
+    save(); renderTraining(); renderAreas(); renderClosing(); renderWeekSummary();
+  });
+
+  /* Rotação: card no Hoje, com "virar conteúdo". */
+  const ROTATION_URL = 'rotation-notes.json';
+  const OBSIDIAN_VAULT = 'SecondBrain';
+  let rotationCatalog = [];
+  function rotationEntry() { return rotationCatalog.find(i => i.path === state.rotation.currentPath) || null; }
+  function obsidianUrl(path) {
+    const file = String(path).replace(/\.md$/, '');
+    return `obsidian://open?vault=${encodeURIComponent(OBSIDIAN_VAULT)}&file=${file.split('/').map(encodeURIComponent).join('/')}`;
+  }
+  function ensureRotation() {
+    const rot = state.rotation, today = todayKey();
+    if (rot.date === today && rot.currentPath) return;
+    if (!rotationCatalog.length) return;
+    const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 30);
+    const cutoffKey = keyOf(cutoff);
+    const recent = new Set(rot.log.filter(en => en.date >= cutoffKey).map(en => en.path));
+    let candidates = rotationCatalog.filter(i => !recent.has(i.path));
+    if (!candidates.length) candidates = rotationCatalog.slice();
+    const idx = Math.abs(Number(hashString(today + '|' + rotationCatalog.length))) % candidates.length;
+    rot.date = today; rot.currentPath = candidates[idx].path;
+    rot.log.push({ date: today, path: candidates[idx].path });
+    rot.log = rot.log.filter(en => en.date >= cutoffKey);
+    persistLocal(); /* escolha do dia não é edição do usuário: não mexe no updatedAt */
+  }
+  async function loadRotation() {
+    try {
+      const res = await fetch(ROTATION_URL);
+      if (!res.ok) throw new Error('catalog');
+      const data = await res.json();
+      rotationCatalog = Array.isArray(data) ? data : [];
+    } catch (e) { rotationCatalog = []; }
+    ensureRotation(); renderRotation();
+  }
+  function renderRotation() {
+    const body = document.getElementById('rotationBody');
+    const entry = rotationEntry();
+    if (!entry) {
+      body.innerHTML = '<p class="empty-state">Sem nota de rotação hoje (catálogo não carregou ou está vazio).</p>';
+      return;
+    }
+    const read = state.rotation.read.includes(`${todayKey()}|${entry.path}`);
+    body.innerHTML = `
+      <h3 style="margin:0 0 4px">${esc(entry.title)}</h3>
+      <p class="muted small-note" style="margin:0 0 8px">${esc(entry.area || '')}${entry.tags && entry.tags.length ? ' · ' + esc(entry.tags.join(' · ')) : ''}</p>
+      <p style="margin:0 0 14px">${esc(entry.excerpt || '')}</p>
+      <div class="chip-row">
+        <button class="btn-primary-soft" type="button" id="rotationContent">Virar conteúdo</button>
+        <button class="btn-ghost" type="button" id="rotationOpen">Abrir no Obsidian</button>
+        <button class="btn-ghost" type="button" id="rotationRead">${read ? '✓ Lida' : 'Marcar como lida'}</button>
+      </div>`;
+    document.getElementById('rotationContent').addEventListener('click', () => {
+      addCapture(`Virar conteúdo: ${entry.title} [[${entry.title}]]`, 'conteudo', 'rotacao');
+      save(); renderCaptures();
+      document.getElementById('rotationMsg').textContent = 'Foi para a fila de conteúdo. O Jarvis monta a pauta a partir da nota.';
+    });
+    document.getElementById('rotationOpen').addEventListener('click', () => {
+      try { window.open(obsidianUrl(entry.path), '_blank'); } catch (e) { /* ignore */ }
+    });
+    document.getElementById('rotationRead').addEventListener('click', () => {
+      const key = `${todayKey()}|${entry.path}`;
+      if (!state.rotation.read.includes(key)) state.rotation.read.push(key);
+      save(); renderRotation();
     });
   }
 
-  function openSettings() {
-    syncSettingsUI();
-    const ov = document.getElementById('settingsOverlay');
-    ov.classList.add('open');
-    ov.setAttribute('aria-hidden', 'false');
+  /* Fechamento do dia: 5 toques -> histórico arquivado. */
+  function ensureClosing(date) {
+    if (!isObj(state.history.days[date])) state.history.days[date] = {};
+    if (!isObj(state.history.days[date].closing)) state.history.days[date].closing = {};
+    return state.history.days[date].closing;
   }
-  function closeSettings() {
-    const ov = document.getElementById('settingsOverlay');
-    ov.classList.remove('open');
-    ov.setAttribute('aria-hidden', 'true');
+  function renderClosing() {
+    const closing = (state.history.days[todayKey()] || {}).closing || {};
+    const done = CLOSING_FIELDS.filter(f => closing[f.id]).length;
+    document.getElementById('closeCount').textContent = `${done}/5`;
+    document.getElementById('closingRows').innerHTML = CLOSING_FIELDS.map(f => `
+      <div class="close-row"><span class="close-name">${esc(f.label)}</span>
+        ${f.options.map(([v, label]) => `<button class="chip-btn ${closing[f.id] === v ? 'active' : ''}" type="button" data-close-field="${f.id}" data-close-value="${v}" aria-pressed="${closing[f.id] === v}">${esc(label)}</button>`).join('')}
+      </div>`).join('') + (done === 5 ? '<p class="muted small-note">Dia fechado e arquivado no histórico. Placar pronto para domingo.</p>' : '');
   }
-  document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
-  document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
-  document.getElementById('settingsOverlay').addEventListener('click', (e) => {
-    if (e.target.id === 'settingsOverlay') closeSettings();
+  document.getElementById('closingRows').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-close-field]'); if (!btn) return;
+    const closing = ensureClosing(todayKey());
+    const field = btn.dataset.closeField;
+    closing[field] = closing[field] === btn.dataset.closeValue ? null : btn.dataset.closeValue;
+    state.history.days[todayKey()].closingAt = new Date().toISOString();
+    save(); renderClosing(); renderHistory();
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSettings(); });
 
-  document.getElementById('setName').addEventListener('input', (e) => {
-    settings.name = e.target.value.slice(0,24);
-    saveSettings(); applySettings(); renderDashboard();
+  /* ---------- Semana / Placar ---------- */
+  function renderWeekSummary() {
+    const start = dateForWeekIndex(0), end = dateForWeekIndex(6);
+    document.getElementById('weekRange').textContent =
+      `${start.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })} a ${end.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}`.replace(/\./g, '');
+    const intentions = state.week.days.flat();
+    const doneInt = intentions.filter(i => i.done).length;
+    const areasAvg = state.life.areas.length
+      ? Math.round(state.life.areas.reduce((t, a) => t + areaScore(state, a), 0) / state.life.areas.length * 10) / 10 : 0;
+    document.getElementById('weekSummary').textContent =
+      `Treinos ${trainWeekCount()} · intenções ${doneInt}/${intentions.length} · áreas ${String(areasAvg).replace('.', ',')}/10 · novelinha ${state.counters.novelinha.count}/2.`;
+  }
+  function renderWeek() {
+    renderWeekSummary();
+    const todayIdx = todayWeekIndex();
+    document.getElementById('weekGrid').innerHTML = DAY_SHORT.map((label, i) => {
+      const d = dateForWeekIndex(i);
+      const items = state.week.days[i] || [];
+      const done = items.filter(x => x.done).length;
+      return `<button class="day-chip ${state.week.selected === i ? 'selected' : ''} ${i === todayIdx ? 'today' : ''}" type="button" data-day="${i}" aria-pressed="${state.week.selected === i}">
+        <span>${label}</span><small>${d.getDate()}${items.length ? ` · ${done}/${items.length}` : ''}</small></button>`;
+    }).join('');
+    const i = state.week.selected;
+    const d = dateForWeekIndex(i);
+    document.getElementById('dayEditorTitle').textContent = `${DAY_NAMES[i]}, ${d.getDate()}/${pad2(d.getMonth() + 1)}`;
+    const items = state.week.days[i] || [];
+    document.getElementById('dayCount').textContent = `${items.filter(x => x.done).length}/${items.length}`;
+    document.getElementById('dayList').innerHTML = items.length ? items.map(item => `
+      <li class="todo-item ${item.done ? 'done' : ''}" data-id="${esc(item.id)}">
+        <button class="check-btn" type="button" data-action="toggle" aria-label="${item.done ? 'Desmarcar' : 'Concluir'}: ${esc(item.text)}">${item.done ? '✓' : ''}</button>
+        <span class="todo-text">${esc(item.text)}</span>
+        <button class="del-btn" type="button" data-action="delete" aria-label="Remover intenção">×</button>
+      </li>`).join('')
+      : '<li class="empty-state">Sem intenção para este dia ainda.</li>';
+  }
+  document.getElementById('weekGrid').addEventListener('click', e => {
+    const chip = e.target.closest('button[data-day]'); if (!chip) return;
+    state.week.selected = Number(chip.dataset.day);
+    persistLocal(); renderWeek(); /* trocar de dia não é edição de conteúdo */
   });
-  document.getElementById('themeChoices').addEventListener('click', (e) => {
+  document.getElementById('dayList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-action]'); if (!btn) return;
+    const li = btn.closest('[data-id]'); if (!li) return;
+    const items = state.week.days[state.week.selected];
+    const item = items.find(x => x.id === li.dataset.id); if (!item) return;
+    if (btn.dataset.action === 'toggle') item.done = !item.done;
+    if (btn.dataset.action === 'delete') state.week.days[state.week.selected] = items.filter(x => x.id !== item.id);
+    save(); renderWeek();
+  });
+  document.getElementById('dayForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = document.getElementById('dayInput');
+    const text = input.value.trim(); if (!text) return;
+    state.week.days[state.week.selected].push({ id: uid(), text, done: false });
+    save(); input.value = ''; renderWeek();
+  });
+
+  function renderAreas() {
+    const avg = state.life.areas.length
+      ? Math.round(state.life.areas.reduce((t, a) => t + areaScore(state, a), 0) / state.life.areas.length * 10) / 10 : 0;
+    document.getElementById('areasAverage').textContent = `${String(avg).replace('.', ',')}/10`;
+    document.getElementById('areasBody').innerHTML = state.life.areas.map(area => `
+      <div class="area-block" data-area="${esc(area.id)}">
+        <div class="area-head"><h3>${esc(area.name)}</h3><span class="area-score">${String(areaScore(state, area)).replace('.', ',')}/10</span></div>
+        <div class="chip-row">
+          ${area.parts.map(part => {
+            if (part.type === 'training') return `<span class="chip-btn" aria-label="Automático pelo treino">${esc(part.text)} · ${Math.min(trainWeekCount(), part.target)}/${part.target}</span>`;
+            if (part.type === 'nutrition') return `<span class="chip-btn" aria-label="Automático pelos cuidados">${esc(part.text)} · ${Math.min(nutritionWeekDays(), part.target)}/${part.target}</span>`;
+            return `<button class="chip-btn ${part.done ? 'active' : ''}" type="button" data-area-part="${esc(part.id)}" aria-pressed="${!!part.done}">${part.done ? '✓ ' : ''}${esc(part.text)}</button>`;
+          }).join('')}
+        </div>
+      </div>`).join('');
+  }
+  document.getElementById('areasBody').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-area-part]'); if (!btn) return;
+    const block = btn.closest('[data-area]'); if (!block) return;
+    const area = state.life.areas.find(a => a.id === block.dataset.area); if (!area) return;
+    const part = area.parts.find(p => p.id === btn.dataset.areaPart); if (!part || part.type !== 'check') return;
+    part.done = !part.done;
+    save(); renderAreas(); renderWeekSummary();
+  });
+
+  function closingSummary(closing) {
+    if (!isObj(closing)) return 'sem fechamento';
+    const label = { sim: 'sim', nao: 'não', descanso: 'descanso', registrado: 'gasto registrado', 'sem-gasto': 'sem gasto', boa: 'energia boa', media: 'energia média', ruim: 'energia ruim' };
+    const bits = [];
+    if (closing.treino) bits.push('treino: ' + (label[closing.treino] || closing.treino));
+    if (closing.estudo) bits.push('estudo: ' + (label[closing.estudo] || closing.estudo));
+    if (closing.conteudo) bits.push('conteúdo: ' + (label[closing.conteudo] || closing.conteudo));
+    if (closing.gasto) bits.push(label[closing.gasto] || closing.gasto);
+    if (closing.energiaSono) bits.push(label[closing.energiaSono] || closing.energiaSono);
+    return bits.length ? bits.join(' · ') : 'sem fechamento';
+  }
+  function renderHistory() {
+    const dayKeys = Object.keys(state.history.days).sort().reverse().slice(0, 7);
+    const weekKeys = Object.keys(state.history.weeks).sort().reverse().slice(0, 8);
+    const body = document.getElementById('historyBody');
+    if (!dayKeys.length && !weekKeys.length) {
+      body.innerHTML = '<p class="empty-state">Nada arquivado ainda. O fechamento de hoje e a virada da semana alimentam este histórico — sem apagar nada.</p>';
+      return;
+    }
+    let html = '';
+    if (dayKeys.length) {
+      html += '<h3 style="margin:0 0 6px">Dias fechados</h3><ul class="history-list">' + dayKeys.map(k => {
+        const d = state.history.days[k] || {};
+        const extra = [
+          d.priorities ? `prioridades ${d.priorities.done}/${d.priorities.total}` : null,
+          d.water != null ? `água ${d.water}/${WATER_GOAL}` : null,
+          Array.isArray(d.training) && d.training.length ? `treino ${d.training.join(', ')}` : null
+        ].filter(Boolean).join(' · ');
+        return `<li class="history-item"><strong>${esc(fmtDate(k))}</strong> — ${esc(closingSummary(d.closing))}${extra ? `<small>${esc(extra)}</small>` : ''}</li>`;
+      }).join('') + '</ul>';
+    }
+    if (weekKeys.length) {
+      html += '<h3 style="margin:16px 0 6px">Semanas arquivadas</h3><ul class="history-list">' + weekKeys.map(k => {
+        const w = state.history.weeks[k] || {};
+        const areas = Array.isArray(w.areas) ? w.areas.map(a => `${a.name} ${String(a.score).replace('.', ',')}`).join(' · ') : '';
+        return `<li class="history-item"><strong>Semana de ${esc(fmtDate(k))}</strong>${w.novelinha != null ? ` · novelinha ${w.novelinha}/2` : ''}${areas ? `<small>${esc(areas)}</small>` : ''}</li>`;
+      }).join('') + '</ul>';
+    }
+    body.innerHTML = html;
+  }
+
+  /* ---------- Conteúdo ---------- */
+  function renderContent() {
+    const c = state.content;
+    const fBig = document.getElementById('followersBig');
+    if (c.followers == null) {
+      fBig.innerHTML = '— <small>preencha abaixo (começa zerado, sem inventar número)</small>';
+      document.getElementById('followersBar').style.width = '0%';
+      document.getElementById('followersHint').textContent = `Meta 2027: ${c.followersGoal.toLocaleString('pt-BR')} seguidores.`;
+    } else {
+      const pct = Math.min(100, c.followers / c.followersGoal * 100);
+      fBig.innerHTML = `${c.followers.toLocaleString('pt-BR')} <small>de ${c.followersGoal.toLocaleString('pt-BR')} · ${pct.toFixed(1).replace('.', ',')}%</small>`;
+      document.getElementById('followersBar').style.width = pct + '%';
+      const log = c.followersLog;
+      const prev = log.length > 1 ? log[log.length - 2] : null;
+      const delta = prev ? c.followers - Number(prev.value || 0) : null;
+      document.getElementById('followersHint').textContent =
+        `Faltam ${(c.followersGoal - c.followers).toLocaleString('pt-BR')}.` +
+        (delta != null ? ` Desde a última atualização (${fmtDate(prev.date)}): ${delta >= 0 ? '+' : ''}${delta}.` : ' Atualize de novo outro dia para ver o delta.');
+    }
+    const cBig = document.getElementById('couponBig');
+    if (c.couponBalance == null) {
+      cBig.innerHTML = '— <small>preencha abaixo (começa zerado, sem inventar saldo)</small>';
+      document.getElementById('couponBar').style.width = '0%';
+    } else {
+      const pct = Math.min(100, c.couponBalance / c.couponGoal * 100);
+      cBig.innerHTML = `${esc(fmtBRL(c.couponBalance))} <small>de ${esc(fmtBRL(c.couponGoal))} · ${pct.toFixed(0)}%</small>`;
+      document.getElementById('couponBar').style.width = pct + '%';
+      document.getElementById('couponHint').textContent = c.couponBalance >= c.couponGoal
+        ? 'Saque mínimo batido. Saque nos dias 5/10/15/20 via Pix, ciclo 20 a 20.'
+        : `Faltam ${fmtBRL(c.couponGoal - c.couponBalance)} para o primeiro saque de ${fmtBRL(c.couponGoal)} (= R$ 1.000 em vendas líquidas, comissão de 10%).`;
+    }
+    renderCounters();
+    document.getElementById('postTitle').value = c.postTitle || '';
+    document.getElementById('postStatus').value = c.postStatus || '';
+    renderCaptures();
+  }
+  function counterRow(id, name, note, value, limit) {
+    return `<div class="counter-row">
+      <span class="counter-name">${esc(name)}<small>${esc(note)}</small></span>
+      <button class="step-btn" type="button" data-counter="${id}" data-delta="-1" aria-label="Diminuir ${esc(name)}">−</button>
+      <span class="counter-value ${value > limit ? 'over' : ''}">${value}/${limit}</span>
+      <button class="step-btn" type="button" data-counter="${id}" data-delta="1" aria-label="Aumentar ${esc(name)}">+</button>
+    </div>`;
+  }
+  function renderCounters() {
+    document.getElementById('countersBody').innerHTML =
+      counterRow('novelinha', 'Novelinha na semana', 'Limite duro: 2 por semana. Zerado até você registrar.', state.counters.novelinha.count, 2) +
+      counterRow('carrossel', 'Carrossel hoje', 'Teste 1/dia às 19h30 até 12/01/2027 · decisão 13/01/2027.', state.counters.carrossel.count, 1);
+  }
+  document.getElementById('countersBody').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-counter]'); if (!btn) return;
+    const key = btn.dataset.counter;
+    const delta = Number(btn.dataset.delta) || 0;
+    const limit = key === 'novelinha' ? 2 : 1;
+    const next = state.counters[key].count + delta;
+    if (delta > 0 && next > limit) {
+      if (!confirm(`Isso passa do limite duro (${limit}). Registrar mesmo assim para o placar ficar verdadeiro?`)) return;
+    }
+    state.counters[key].count = Math.max(0, next);
+    save(); renderCounters(); renderRoutine(); renderWeekSummary();
+  });
+  document.getElementById('followersForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = document.getElementById('followersInput');
+    const value = Math.floor(Number(input.value));
+    if (!Number.isFinite(value) || value < 0 || input.value === '') return;
+    state.content.followers = value;
+    state.content.followersLog.push({ date: todayKey(), value });
+    if (state.content.followersLog.length > 60) state.content.followersLog = state.content.followersLog.slice(-60);
+    save(); input.value = ''; renderContent();
+  });
+  document.getElementById('couponForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = document.getElementById('couponInput');
+    const value = Number(String(input.value).replace(',', '.'));
+    if (!Number.isFinite(value) || value < 0 || input.value === '') return;
+    state.content.couponBalance = Math.round(value * 100) / 100;
+    save(); input.value = ''; renderContent();
+  });
+  document.getElementById('postForm').addEventListener('submit', e => {
+    e.preventDefault();
+    state.content.postTitle = document.getElementById('postTitle').value.trim();
+    state.content.postStatus = document.getElementById('postStatus').value;
+    save();
+    document.getElementById('postMsg').textContent = state.content.postTitle
+      ? `Post salvo: “${state.content.postTitle}” — ${DECISION_STATUS[state.content.postStatus] || 'sem status'}.`
+      : 'Post limpo.';
+  });
+
+  /* ---------- Ajustes ---------- */
+
+  /* ---------- Estudos ---------- */
+  function studyMinutesOn(date) {
+    return state.study.sessions.filter(x => x.date === date).reduce((t, x) => t + x.minutes, 0);
+  }
+  function studyMinutesWeek() {
+    const start = weekStartKey(), today = todayKey();
+    return state.study.sessions.filter(x => x.date >= start && x.date <= today).reduce((t, x) => t + x.minutes, 0);
+  }
+  function fmtMin(m) { return m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? pad2(m % 60) : ''}` : `${m} min`; }
+  function renderStudy() {
+    const todayMin = studyMinutesOn(todayKey()), weekMin = studyMinutesWeek(), goal = state.study.goalMin;
+    document.getElementById('studyTodayBig').innerHTML = `${esc(fmtMin(todayMin))} <small>hoje</small>`;
+    document.getElementById('studyWeekChip').textContent = `${fmtMin(weekMin)} na semana`;
+    const total = goal > 0 ? goal : Math.max(weekMin, 150);
+    const filled = Math.round(Math.min(weekMin / total, 1) * 24);
+    document.getElementById('studyTicks').innerHTML =
+      Array.from({ length: 24 }, (_, i) => `<span class="${i < filled ? 'on' : ''}"></span>`).join('');
+    document.getElementById('studyHint').textContent = goal > 0
+      ? (weekMin >= goal ? `Meta da semana batida: ${fmtMin(weekMin)} de ${fmtMin(goal)}. Placar, não cobrança.` : `Faltam ${fmtMin(goal - weekMin)} para a meta de ${fmtMin(goal)} nesta semana.`)
+      : 'Sem meta definida: os ticks enchem com o que você registrar. Defina uma meta só se ela te ajudar.';
+    const goalInput = document.getElementById('studyGoalInput');
+    if (document.activeElement !== goalInput) goalInput.value = goal > 0 ? goal : '';
+    const tasks = state.study.tasks;
+    document.getElementById('studyTaskCount').textContent = `${tasks.filter(t => t.done).length}/${tasks.length}`;
+    document.getElementById('studyTaskList').innerHTML = tasks.length ? tasks.map(t => `
+      <li class="todo-item ${t.done ? 'done' : ''}" data-id="${esc(t.id)}">
+        <button class="check-btn ${t.done ? 'done' : ''}" type="button" data-action="toggle-study-task" aria-label="Marcar tarefa de estudo">${t.done ? '✓' : ''}</button>
+        <span class="todo-text">${esc(t.text)}</span>
+        <button class="del-btn" type="button" data-action="del-study-task" aria-label="Remover tarefa">×</button>
+      </li>`).join('') : '<li class="empty-state">Nenhuma tarefa. Adicione a próxima abaixo.</li>';
+    const hist = [...state.study.sessions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+    document.getElementById('studyHistory').innerHTML = hist.length
+      ? '<li class="history-item"><small>Sessões recentes</small></li>' + hist.map(x => `
+        <li class="history-item" data-id="${esc(x.id)}"><strong>${esc(fmtMin(x.minutes))}</strong> · ${esc(x.subject || 'Estudo livre')}
+        <small>${esc(fmtDate(x.date))} <button class="link-btn" type="button" data-action="del-study-session">apagar</button></small></li>`).join('')
+      : '<li class="history-item"><small>Nenhuma sessão registrada ainda. A primeira conta igual.</small></li>';
+  }
+  let studyDuration = 25, timerLeft = 25 * 60, timerId = null;
+  function paintTimer() {
+    document.getElementById('studyTimer').textContent = `${pad2(Math.floor(timerLeft / 60))}:${pad2(timerLeft % 60)}`;
+    document.getElementById('studyTimerBtn').textContent = timerId ? 'Pausar' : (timerLeft < studyDuration * 60 && timerLeft > 0 ? 'Continuar' : 'Começar');
+  }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } paintTimer(); }
+  document.getElementById('studyDurations').addEventListener('click', e => {
+    const btn = e.target.closest('[data-min]'); if (!btn) return;
+    studyDuration = Number(btn.dataset.min) || 25;
+    document.querySelectorAll('#studyDurations .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+    stopTimer(); timerLeft = studyDuration * 60; paintTimer();
+  });
+  document.getElementById('studyTimerBtn').addEventListener('click', () => {
+    if (timerId) { stopTimer(); return; }
+    if (timerLeft <= 0) timerLeft = studyDuration * 60;
+    timerId = setInterval(() => {
+      timerLeft--;
+      if (timerLeft <= 0) {
+        timerLeft = 0; stopTimer();
+        document.getElementById('studyMsg').textContent = 'Sessão completa. Toque em “Registrar sessão” para entrar no placar.';
+        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      }
+      paintTimer();
+    }, 1000);
+    paintTimer();
+  });
+  document.getElementById('studyTimerReset').addEventListener('click', () => { stopTimer(); timerLeft = studyDuration * 60; paintTimer(); });
+  document.getElementById('studyLogBtn').addEventListener('click', () => {
+    const elapsed = Math.round((studyDuration * 60 - timerLeft) / 60);
+    const minutes = elapsed >= 1 ? elapsed : studyDuration;
+    const subject = document.getElementById('studySubject').value.trim();
+    state.study.sessions.push({ id: uid(), date: todayKey(), minutes, subject });
+    save(); stopTimer(); timerLeft = studyDuration * 60; paintTimer(); renderStudy(); renderAreas();
+    document.getElementById('studyMsg').textContent = `${fmtMin(minutes)} registrados${subject ? ' em ' + subject : ''}. Semana: ${fmtMin(studyMinutesWeek())}.`;
+  });
+  document.getElementById('studyGoalForm').addEventListener('submit', e => {
+    e.preventDefault();
+    state.study.goalMin = Math.max(0, Math.floor(Number(document.getElementById('studyGoalInput').value) || 0));
+    save(); renderStudy();
+  });
+  document.getElementById('studyTaskForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = document.getElementById('studyTaskInput'), text = input.value.trim(); if (!text) return;
+    state.study.tasks.push({ id: uid(), text, done: false }); input.value = '';
+    save(); renderStudy();
+  });
+  document.getElementById('studyTaskList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]'); if (!btn) return;
+    const li = btn.closest('[data-id]'); if (!li) return;
+    const task = state.study.tasks.find(t => t.id === li.dataset.id); if (!task) return;
+    if (btn.dataset.action === 'toggle-study-task') task.done = !task.done;
+    if (btn.dataset.action === 'del-study-task') state.study.tasks = state.study.tasks.filter(t => t.id !== task.id);
+    save(); renderStudy();
+  });
+  document.getElementById('studyHistory').addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="del-study-session"]'); if (!btn) return;
+    const li = btn.closest('[data-id]'); if (!li) return;
+    state.study.sessions = state.study.sessions.filter(x => x.id !== li.dataset.id);
+    save(); renderStudy();
+  });
+  document.getElementById('studyCaptureForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = document.getElementById('studyCaptureInput'), text = input.value.trim(); if (!text) return;
+    addCapture(text, 'obsidian', 'estudos'); input.value = '';
+    save(); renderCaptures();
+    document.getElementById('studyCaptureMsg').textContent = 'Guardado na captura única, roteado para o Obsidian.';
+  });
+
+  /* ---------- Leitura / Kindle ---------- */
+  let bookFilter = 'todos', bookQuery = '';
+  function allBooks() { return [...BOOK_CATALOG, ...state.reading.custom]; }
+  function bookState(book) {
+    return state.reading.books[book.id] || { status: book.status || 'quero', progress: 0, note: '', minutes: 0, lastRead: null };
+  }
+  function setBookState(id, patch) {
+    const book = allBooks().find(b => b.id === id); if (!book) return;
+    state.reading.books[id] = { ...bookState(book), ...patch };
+  }
+  function coverHtml(book, big) {
+    const initials = book.title.split(/\s+/).filter(w => w.length > 2).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'LO';
+    return `<div class="book-cover ${big ? 'big' : ''}" aria-hidden="true">
+      <span class="cover-fallback"><strong>${esc(initials)}</strong><small>${esc(book.title)}</small></span>
+      ${book.cover ? `<img src="${esc(book.cover)}" alt="" loading="lazy" onerror="this.remove()" />` : ''}
+    </div>`;
+  }
+  function bookCardHtml(book) {
+    const st = bookState(book);
+    return `<article class="book-card" data-id="${esc(book.id)}">
+      ${coverHtml(book)}
+      <div class="book-meta">
+        <h3>${esc(book.title)}</h3>
+        <p class="book-author">${esc(book.author)}</p>
+        ${book.tag ? `<p class="book-tag">${esc(book.tag)}</p>` : ''}
+        <p class="book-badges"><span class="shelf-badge shelf-${esc(book.shelf)}">${esc(BOOK_SHELF[book.shelf] || book.shelf)}</span>
+        ${st.minutes ? `<span class="shelf-badge">${esc(fmtMin(st.minutes))} lidos</span>` : ''}</p>
+        <div class="book-progress">
+          <input type="range" min="0" max="100" step="1" value="${st.progress}" data-action="book-progress" aria-label="Progresso de ${esc(book.title)}" />
+          <span class="book-pct">${st.progress}%</span>
+        </div>
+        <div class="book-actions">
+          <button type="button" class="chip-btn status-btn status-${esc(st.status)}" data-action="book-status">${esc(BOOK_STATUS[st.status])}</button>
+          <button type="button" class="chip-btn" data-action="book-plus10">+10 min</button>
+        </div>
+        <details class="book-note">
+          <summary>Conceitos / nota</summary>
+          <textarea class="input" rows="3" maxlength="1000" data-action="book-note" placeholder="Conceitos nomeados para o thesauros (meta: 5 ao terminar)">${esc(st.note)}</textarea>
+        </details>
+      </div>
+    </article>`;
+  }
+  function renderReading() {
+    const books = allBooks();
+    const reading = books.filter(b => bookState(b).status === 'lendo');
+    const done = books.filter(b => bookState(b).status === 'lido').length;
+    const start = weekStartKey(), today = todayKey();
+    const weekMin = state.reading.sessions.filter(x => x.date >= start && x.date <= today).reduce((t, x) => t + x.minutes, 0);
+    document.getElementById('readingSummary').textContent =
+      `${reading.length} lendo agora · ${done} lido(s) · ${fmtMin(weekMin)} de leitura nesta semana. Um por vez, com conceito nomeado no fim.`;
+    document.getElementById('readingNowCount').textContent = String(reading.length);
+    document.getElementById('readingNow').innerHTML = reading.length ? reading.map(b => {
+      const st = bookState(b);
+      return `<article class="shelf-book" data-id="${esc(b.id)}">${coverHtml(b, true)}
+        <h3>${esc(b.title)}</h3><p>${esc(b.author)}</p>
+        <div class="bar" aria-hidden="true"><span style="width:${st.progress}%"></span></div>
+        <p class="muted small-note">${st.progress}%${st.lastRead ? ' · última leitura ' + esc(fmtDate(st.lastRead)) : ''}</p>
+        <button type="button" class="chip-btn" data-action="book-plus10">+10 min hoje</button></article>`;
+    }).join('') : '<p class="empty-state">Nada em leitura agora. Escolha um na estante e toque em “Quero ler” para virar “Lendo”.</p>';
+    const q = bookQuery.trim().toLowerCase();
+    const visible = books.filter(b => {
+      const st = bookState(b);
+      if (bookFilter === 'lendo' && st.status !== 'lendo') return false;
+      if (bookFilter === 'lido' && st.status !== 'lido') return false;
+      if (['kindle', 'conferir', 'fila'].includes(bookFilter) && b.shelf !== bookFilter) return false;
+      if (q && !(b.title + ' ' + b.author).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    document.getElementById('bookCount').textContent = `${visible.length} livro(s)`;
+    document.getElementById('bookGrid').innerHTML = visible.length
+      ? visible.map(bookCardHtml).join('')
+      : '<p class="empty-state">Nenhum livro neste filtro.</p>';
+  }
+  function logReading(id, minutes) {
+    const st = bookState(allBooks().find(b => b.id === id));
+    setBookState(id, {
+      status: st.status === 'lido' ? 'lido' : 'lendo',
+      minutes: st.minutes + minutes, lastRead: todayKey()
+    });
+    state.reading.sessions.push({ id: uid(), date: todayKey(), bookId: id, minutes });
+    save(); renderReading();
+  }
+  document.getElementById('bookFilters').addEventListener('click', e => {
+    const btn = e.target.closest('[data-filter]'); if (!btn) return;
+    bookFilter = btn.dataset.filter;
+    document.querySelectorAll('#bookFilters .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderReading();
+  });
+  document.getElementById('bookSearch').addEventListener('input', e => { bookQuery = e.target.value; renderReading(); });
+  document.getElementById('bookGrid').addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]'); if (!btn) return;
+    const card = btn.closest('[data-id]'); if (!card) return;
+    const id = card.dataset.id, book = allBooks().find(b => b.id === id); if (!book) return;
+    if (btn.dataset.action === 'book-status') {
+      const order = ['quero', 'lendo', 'lido'];
+      const next = order[(order.indexOf(bookState(book).status) + 1) % order.length];
+      setBookState(id, { status: next, progress: next === 'lido' ? 100 : bookState(book).progress });
+      save(); renderReading();
+    }
+    if (btn.dataset.action === 'book-plus10') logReading(id, 10);
+  });
+  document.getElementById('readingNow').addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="book-plus10"]'); if (!btn) return;
+    const card = btn.closest('[data-id]'); if (card) logReading(card.dataset.id, 10);
+  });
+  document.getElementById('bookGrid').addEventListener('input', e => {
+    const el = e.target.closest('[data-action]'); if (!el) return;
+    const card = el.closest('[data-id]'); if (!card) return;
+    if (el.dataset.action === 'book-progress') {
+      const pct = Math.max(0, Math.min(100, Number(el.value) || 0));
+      const book = allBooks().find(b => b.id === card.dataset.id);
+      setBookState(card.dataset.id, { progress: pct, status: pct >= 100 ? 'lido' : (pct > 0 && bookState(book).status === 'quero' ? 'lendo' : bookState(book).status) });
+      const label = card.querySelector('.book-pct'); if (label) label.textContent = pct + '%';
+      save();
+    }
+  });
+  document.getElementById('bookGrid').addEventListener('change', e => {
+    const el = e.target.closest('[data-action]'); if (!el) return;
+    const card = el.closest('[data-id]'); if (!card) return;
+    if (el.dataset.action === 'book-progress') renderReading();
+    if (el.dataset.action === 'book-note') { setBookState(card.dataset.id, { note: el.value.slice(0, 1000) }); save(); }
+  });
+  document.getElementById('bookForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const title = document.getElementById('bookTitle').value.trim();
+    const author = document.getElementById('bookAuthor').value.trim();
+    if (!title) { document.getElementById('bookMsg').textContent = 'Escreva o título primeiro.'; return; }
+    state.reading.custom.push({ id: 'meu-' + uid(), title, author: author || 'Autor não informado', shelf: 'meu', status: 'quero', tag: '', cover: '' });
+    document.getElementById('bookTitle').value = ''; document.getElementById('bookAuthor').value = '';
+    save(); renderReading();
+    document.getElementById('bookMsg').textContent = `“${title}” entrou na sua estante.`;
+  });
+
+  document.getElementById('setName').addEventListener('input', e => {
+    settings.name = e.target.value.slice(0, 24);
+    saveSettings(); applySettings(); renderGreeting();
+  });
+  document.getElementById('themeChoices').addEventListener('click', e => {
     const btn = e.target.closest('.choice-btn[data-theme]'); if (!btn) return;
-    settings.theme = btn.dataset.theme; saveSettings(); applySettings(); syncSettingsUI();
+    settings.theme = btn.dataset.theme;
+    saveSettings(); applySettings(); syncSettingsUI();
   });
-  document.getElementById('fontChoices').addEventListener('click', (e) => {
+  document.getElementById('fontChoices').addEventListener('click', e => {
     const btn = e.target.closest('.choice-btn[data-font]'); if (!btn) return;
-    settings.font = btn.dataset.font; saveSettings(); applySettings(); syncSettingsUI();
+    settings.font = btn.dataset.font;
+    saveSettings(); applySettings(); syncSettingsUI();
   });
-  document.getElementById('setDyslexia').addEventListener('change', (e) => { settings.reading = !!e.target.checked; saveSettings(); applySettings(); });
-  document.getElementById('setMotion').addEventListener('change', (e) => { settings.reduceMotion = !!e.target.checked; saveSettings(); applySettings(); });
-  document.getElementById('setContrast').addEventListener('change', (e) => { settings.contrast = !!e.target.checked; saveSettings(); applySettings(); });
-  document.getElementById('setGlass').addEventListener('change', (e) => { settings.glass = !!e.target.checked; saveSettings(); applySettings(); });
+  const wireToggle = (id, fn) => document.getElementById(id).addEventListener('change', e => { fn(!!e.target.checked); saveSettings(); applySettings(); });
+  wireToggle('setDyslexia', v => { settings.reading = v; });
+  wireToggle('setMotion', v => { settings.reduceMotion = v; });
+  wireToggle('setContrast', v => { settings.contrast = v; });
+  wireToggle('setGlass', v => { settings.glass = v; });
+  try {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => { if (settings.reduceMotion === null) applySettings(); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
+  } catch (e) { /* ignore */ }
 
-  document.querySelectorAll('.tab-toggle').forEach(cb => {
-    cb.addEventListener('change', () => {
-      const key = cb.dataset.tabtoggle;
-      if (key === 'hoje') { cb.checked = true; return; }
-      settings.tabs[key] = !!cb.checked;
-      // ensure at least one tab visible besides hoje is not required, but hoje always on
-      const any = ['semana','areas','autocuidado','notas','treino'].some(k => settings.tabs[k]);
-      // if none selected, keep hoje (already forced) — that's fine
-      saveSettings(); applySettings();
-    });
-  });
-
-  function setSettingsMsg(msg) {
-    const el = document.getElementById('settingsMsg');
-    if (el) el.textContent = msg || '';
-  }
-
-  function downloadBlob(filename, content, type) {
-    const blob = new Blob([content], { type });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 500);
-  }
-
+  function setSettingsMsg(msg) { const el = document.getElementById('settingsMsg'); if (el) el.textContent = msg || ''; }
   document.getElementById('exportBtn').addEventListener('click', () => {
     try {
-      const payload = {
-        app: 'meu-cantinho',
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        settings: settings,
-        state: state
-      };
-      const name = (settings.name || 'meu-cantinho').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'meu-cantinho';
-      downloadBlob(`${name}-copia-${todayKey()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+      const payload = { app: 'lifeos', version: 10, exportedAt: new Date().toISOString(), settings, state };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `lifeos-copia-${todayKey()}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
       setSettingsMsg('Cópia guardada. Guarde esse arquivo num lugar seguro.');
-    } catch (err) {
-      setSettingsMsg('Não consegui criar a cópia agora.');
-    }
+    } catch (err) { setSettingsMsg('Não consegui criar a cópia agora.'); }
   });
-
-
-  document.getElementById('importInput').addEventListener('change', async (e) => {
+  document.getElementById('importInput').addEventListener('change', async e => {
     const file = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) { setSettingsMsg('Esse arquivo é grande demais.'); return; }
     if (!confirm('Trazer essa cópia vai substituir o que está neste aparelho. Quer continuar?')) return;
     try {
-      const text = await file.text();
-      const data = JSON.parse(text);
-      if (!data || typeof data !== 'object') throw new Error('formato');
-      // accept either {state, settings} or raw state
-      const incomingState = data.state && typeof data.state === 'object' ? data.state : (data.today ? data : null);
-      const incomingSettings = data.settings && typeof data.settings === 'object' ? data.settings : null;
+      const data = JSON.parse(await file.text());
+      if (!isObj(data)) throw new Error('formato');
+      const incomingState = isObj(data.state) ? data.state : (isObj(data.today) ? data : null);
       if (!incomingState) throw new Error('sem dados');
-      // basic validation
-      if (!incomingState.today || !incomingState.care || !incomingState.week) throw new Error('incompleto');
-      // backup current before overwrite
       try {
-        const backup = { app:'meu-cantinho', version:1, exportedAt:new Date().toISOString(), settings, state };
-        localStorage.setItem('meu-cantinho-bernardo-backup-before-import', JSON.stringify(backup));
-      } catch(err) { /* best effort */ }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(incomingState));
-      if (incomingSettings) {
-        const merged = { ...DEFAULT_SETTINGS, ...incomingSettings, tabs: { ...DEFAULT_SETTINGS.tabs, ...(incomingSettings.tabs||{}) } };
-        if (!THEMES.includes(merged.theme)) merged.theme = 'inicial';
-        merged.tabs.hoje = true;
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged));
-      }
-      setSettingsMsg('Cópia importada. Atualizando...');
-      setTimeout(() => window.location.reload(), 500);
-    } catch (err) {
-      setSettingsMsg('Não consegui ler essa cópia. Confira se é um arquivo do Life OS.');
-    }
+        localStorage.setItem(BACKUP_KEY, JSON.stringify({ app: 'lifeos', version: 10, exportedAt: new Date().toISOString(), settings, state }));
+      } catch (err) { /* best effort */ }
+      /* Estado incompleto não derruba: normaliza com guardas antes de gravar. */
+      state = prepareState(incomingState);
+      if (isObj(data.settings)) settings = normalizeSettings(data.settings);
+      save(); saveSettings();
+      applySettings(); syncSettingsUI(); rerenderAll();
+      setSettingsMsg('Cópia importada e conferida. O que faltava foi completado com padrão.');
+    } catch (err) { setSettingsMsg('Não consegui ler essa cópia. Confira se é um arquivo do Life OS.'); }
   });
 
-  document.getElementById('resetAllBtn').addEventListener('click', () => {
-    if (!confirm('Isso vai apagar suas tarefas, notas, fotos e ajustes deste aparelho. Quer continuar?')) return;
-    if (!confirm('Última confirmação: apagar tudo mesmo?')) return;
+  /* Apagar tudo: nuvem + sessão + sync-meta juntos, senão ressuscita. */
+  document.getElementById('resetAllBtn').addEventListener('click', async () => {
+    if (!confirm('Isso vai apagar tudo deste aparelho e da nuvem, e sair da conta. Quer continuar?')) return;
+    if (!confirm('Última confirmação: apagar tudo mesmo? Não tem volta.')) return;
+    const logged = window.LifeCloud && LifeCloud.isLoggedIn();
+    if (logged) {
+      try {
+        await LifeCloud.deleteState();
+      } catch (err) {
+        setSettingsMsg('Não apaguei nada: falhou apagar da nuvem (' + (err && err.message ? err.message : 'erro de rede') + '). Tente de novo com internet, senão os dados voltam no próximo login.');
+        return;
+      }
+      try { await LifeCloud.signOut(); } catch (err) { /* sessão local limpa abaixo */ }
+    }
     try {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(SETTINGS_KEY);
-      localStorage.removeItem('meu-cantinho-bernardo-backup-before-import');
-    } catch(e) {}
+      localStorage.removeItem(SYNC_META_KEY);
+      localStorage.removeItem(BACKUP_KEY);
+      localStorage.removeItem('lifeos_session_v1');
+    } catch (err) { /* ignore */ }
     window.location.reload();
   });
 
-  // --- Suggestions ---
-  const suggestionText = document.getElementById('suggestionText');
-  const suggestionList = document.getElementById('suggestionList');
-  const suggestionMsg = document.getElementById('suggestionMsg');
-  function suggestionMessage(text){
-    const name = (settings.name || 'Bernardo').trim() || 'Bernardo';
-    return `Sugestão para o Life OS (de ${name}):\n\n${text}`;
-  }
-  function renderSuggestions(){
-    const list = state.suggestions || [];
-    document.getElementById('suggestionCount').textContent = list.length;
-    if (list.length === 0) {
-      suggestionList.innerHTML = '<li class="suggestion-empty">Nenhuma ideia guardada ainda. A primeira pode ser sua.</li>';
-      return;
-    }
-    suggestionList.innerHTML = list.map(s => `
-      <li class="suggestion-item" data-id="${s.id}">
-        <span class="suggestion-text">${esc(s.text)}</span>
-        <span class="suggestion-date">${esc(s.date || '')}</span>
-        <button class="del-btn" data-action="del-suggestion" aria-label="Remover ideia">×</button>
-      </li>`).join('');
-  }
-  function saveSuggestion(){
-    const text = suggestionText.value.trim();
-    if (!text) { suggestionMsg.textContent = 'Escreva sua ideia primeiro. 💡'; return null; }
-    state.suggestions = state.suggestions || [];
-    let entry = state.suggestions.find(s => s.text === text && s.date === todayKey());
-    if (!entry) {
-      entry = { id: uid(), text, date: todayKey(), name: settings.name || '' };
-      state.suggestions.unshift(entry);
-      save(); renderSuggestions();
-    }
-    return entry;
-  }
-  function copyText(text){
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
-    } catch(e) {}
-    return new Promise((resolve, reject) => {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        document.execCommand('copy'); ta.remove(); resolve();
-      } catch(err) { reject(err); }
-    });
-  }
-  document.getElementById('suggestionSave').addEventListener('click', () => {
-    const entry = saveSuggestion(); if (!entry) return;
-    suggestionText.value='';
-    suggestionMsg.textContent = 'Ideia guardada.';
+  let deferredPrompt = null;
+  const installBtn = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; installBtn.hidden = false; });
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null; installBtn.hidden = true;
   });
-  document.getElementById('suggestionCopy').addEventListener('click', async () => {
-    const entry = saveSuggestion(); if (!entry) return;
-    try { await copyText(suggestionMessage(entry.text)); suggestionMsg.textContent = 'Copiado!'; }
-    catch(e) { suggestionMsg.textContent = 'Não consegui copiar. Selecione o texto e copie manualmente.'; }
-  });
-  suggestionList.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-action="del-suggestion"]');
-    if (!btn) return;
-    const li = btn.closest('[data-id]');
-    if (!li) return;
-    if (!confirm('Remover esta ideia guardada?')) return;
-    state.suggestions = (state.suggestions || []).filter(s => s.id !== li.dataset.id);
-    save(); renderSuggestions();
-  });
-
-  // follow system reduced motion when user hasn't chosen explicitly
-  try {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = () => { if (settings.reduceMotion === null) applySettings(); };
-    if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
-  } catch(e) {}
-
-  // --- Dashboard ---
-  function dashDateLabel(){
-    const d = new Date();
-    const out = d.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
-    return out.replace(/\./g,'').replace(/^\w/, c => c.toUpperCase());
-  }
-  function shortDate(key){
-    const [y,m,d] = key.split('-').map(Number);
-    return new Date(y, m-1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace(/\./g,'');
-  }
-  function segTicks(el, pct, totalTicks){
-    if (!el) return;
-    const total = totalTicks || 18;
-    const clean = Math.max(0, Math.min(100, Number(pct) || 0));
-    const filled = Math.round(clean / 100 * total);
-    let html = '';
-    for (let i = 0; i < total; i++) html += '<span class="seg-tick' + (i < filled ? ' on' : '') + '"></span>';
-    el.innerHTML = html;
-    el.setAttribute('aria-valuenow', String(Math.round(clean)));
-  }
-  function dashSet(id, html, isHtml){
-    const el = document.getElementById(id);
-    if (!el) return null;
-    if (isHtml) el.innerHTML = html; else el.textContent = html;
-    return el;
-  }
-  function renderDashboard(){
-    const total = state.today.items.length;
-    const done = state.today.items.filter(i => i.done).length;
-    const first = state.today.items.find(i => !i.done);
-    const water = Math.max(0, Math.min(8, Math.floor(state.water.cups || 0)));
-    const careTotal = state.care.items.length;
-    const careDone = state.care.items.filter(i => i.done).length;
-    const weekDays = Array.from({length:7}, (_, i) => state.week.days[i] || []);
-    const weekTotal = weekDays.reduce((a, d) => a + d.length, 0);
-    const weekDone = weekDays.reduce((a, d) => a + d.filter(x => x.done).length, 0);
-    const weekPct = weekTotal ? Math.round(weekDone / weekTotal * 100) : 0;
-
-    // saudação igual à do nutriOS: data longa + período + nome dos ajustes
-    const now = new Date();
-    const hour = now.getHours();
-    const greeting = greetingForHour(hour);
-    const name = ((settings && settings.name) || '').trim() || 'Bernardo';
-    const longDate = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    dashSet('dashDate', longDate);
-    dashSet('dashGreeting', `${greeting}, ${name}`);
-    dashSet('dashNow', first ? first.text : (total ? 'Tudo concluído. Respire.' : 'Nenhuma prioridade pendente.'));
-
-    // painel preto: 4 tiles com dados reais
-    dashSet('dashDone', `${done}<span>/${total}</span>`, true);
-    dashSet('dashDoneFoot', total ? (done === total ? 'tudo concluído hoje' : `${total - done} pendente${total - done === 1 ? '' : 's'}`) : 'nenhuma prioridade ainda');
-    dashSet('dashWater', `${water}<span>/8</span>`, true);
-    dashSet('dashWaterFoot', water >= 8 ? 'meta de água batida' : (8 - water === 1 ? 'falta 1 copo' : `faltam ${8 - water} copos`));
-    dashSet('dashCare', `${careDone}<span>/${careTotal}</span>`, true);
-    dashSet('dashCareFoot', careTotal && careDone === careTotal ? 'todos os cuidados feitos' : 'hábitos de hoje');
-    segTicks(document.getElementById('dashBar'), total ? done / total * 100 : 0);
-    segTicks(document.getElementById('dashWaterBar'), water / 8 * 100);
-    segTicks(document.getElementById('dashCareBar'), careTotal ? careDone / careTotal * 100 : 0);
-    segTicks(document.getElementById('dashNextBar'), weekPct);
-
-    const today = todayKey();
-    const upcoming = [];
-    Object.keys(state.calendar.byDate || {}).forEach(date => {
-      if (date < today) return;
-      (state.calendar.byDate[date] || []).forEach(item => { if (!item.done) upcoming.push({ date, text: item.text }); });
-    });
-    upcoming.sort((a,b) => a.date.localeCompare(b.date));
-    dashSet('dashNextCount', String(upcoming.length));
-    dashSet('dashNextFoot', upcoming.length
-      ? `próximo: ${shortDate(upcoming[0].date)} · semana ${weekDone}/${weekTotal}`
-      : `nada no calendário · semana ${weekDone}/${weekTotal}`);
-    const up = upcoming.slice(0, 5);
-    const upEl = document.getElementById('dashUpcoming');
-    if (upEl) upEl.innerHTML = up.length ? up.map(u => `
-      <li class="dash-upcoming-item">
-        <span class="dash-upcoming-date">${esc(shortDate(u.date))}</span>
-        <span class="dash-upcoming-text">${esc(u.text)}</span>
-      </li>`).join('') : '<li class="dash-empty">Nenhuma data pontual próxima.</li>';
-
-    // progresso da semana: linha SVG de conclusão por dia (Seg..Dom) + treino no ponto
-    const trainDates = new Set((state.training.sessions || []).map(x => x.date));
-    const trainWeek = trainWeekCount();
-    dashSet('dashWeekMeta', `semana de ${shortDate(weekStartKey())}`);
-    dashSet('dashWeekAvg', weekTotal ? `${weekPct}%` : '—');
-    dashSet('dashWeekItems', `${weekDone}/${weekTotal}`);
-    dashSet('dashWeekTrain', String(trainWeek));
-    segTicks(document.getElementById('dashWeekTicks'), weekPct);
-    const chartEl = document.getElementById('dashWeekChart');
-    if (chartEl) {
-      if (!weekTotal) {
-        chartEl.innerHTML = '<p class="muted wk-none">Nenhum item planejado nesta semana ainda. Planeje na aba Semana e a linha nasce aqui.</p>';
-      } else {
-        const W = 260, H = 96, pad = 8;
-        const pts = weekDays.map((items, i) => {
-          const pct = items.length ? items.filter(x => x.done).length / items.length : 0;
-          const x = pad + i * (W - pad * 2) / 6;
-          const y = H - 14 - pct * (H - 30);
-          return { x, y };
-        });
-        const line = pts.map(pt => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
-        const dots = pts.map((pt, i) => {
-          const d = dateForWeekIndex(i);
-          const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-          return `<circle class="wk-dot${trainDates.has(key) ? ' trained' : ''}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3.5"></circle>` +
-            `<text class="wk-day" x="${pt.x.toFixed(1)}" y="${H - 1}" text-anchor="middle">${DAY_SHORT[(i+1)%7]}</text>`;
-        }).join('');
-        chartEl.innerHTML = `<svg class="wk-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Conclusão dos itens por dia da semana"><polyline class="wk-line" points="${line}"></polyline>${dots}</svg>`;
-      }
-    }
-
-    // progresso do mês: anel com a média das áreas + lista
-    const areasAvg = overallAreaScore();
-    const monthPct = Math.round(areasAvg * 10);
-    dashSet('dashAreasAvg', `${areasAvg.toFixed(1)}/10`);
-    dashSet('dashEnergy', energyName());
-    dashSet('dashEnergyHint', state.energy.level === 'baixa' ? 'foco no essencial' : state.energy.level === 'alta' ? 'dia de avançar' : 'ritmo do dia');
-    dashSet('dashTrainCount', String((state.training.sessions || []).length));
-    dashSet('dashTrainFoot', `· ${trainWeek} nesta semana`);
-    dashSet('dashMonthPct', `${monthPct}%`);
-    const ring = document.getElementById('dashMonthRing');
-    if (ring) {
-      const c = 2 * Math.PI * 34;
-      ring.setAttribute('stroke-dasharray', c.toFixed(1));
-      ring.setAttribute('stroke-dashoffset', (c * (1 - monthPct / 100)).toFixed(1));
-    }
-
-    // ritmo da semana (grade de dias existente)
-    dashSet('dashWeekCount', `${weekTotal} item${weekTotal === 1 ? '' : 's'}`);
-    const todayIdx = (new Date().getDay() === 0 ? 6 : new Date().getDay() - 1);
-    const weekEl = document.getElementById('dashWeek');
-    if (weekEl) weekEl.innerHTML = weekDays.map((items, i) => {
-      const has = items.length > 0;
-      const allDone = has && items.every(x => x.done);
-      return `<div class="dash-day ${i === todayIdx ? 'today' : ''} ${has ? 'has' : ''} ${allDone ? 'done' : ''}">
-        <span>${DAY_SHORT[(i+1)%7]}</span><b>${dateForWeekIndex(i).getDate()}</b><i></i>
-      </div>`;
-    }).join('');
-    renderLife();
+  window.addEventListener('appinstalled', () => { installBtn.hidden = true; });
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('./service-worker.js').catch(() => {}); });
   }
 
-  // busca rápida da dashboard: filtra e navega pras seções originais
-  const DASH_SECTIONS = [
-    { tab: 'hoje', label: 'Hoje', hint: 'prioridades, água, energia', keys: 'hoje prioridade prioridades agua energia foco tarefa tarefas' },
-    { tab: 'semana', label: 'Semana', hint: 'planejamento e calendário', keys: 'semana calendario datas planejamento dias' },
-    { tab: 'areas', label: 'Áreas', hint: 'áreas da vida', keys: 'areas vida estudos trabalho corpo financas familia mente' },
-    { tab: 'autocuidado', label: 'Cuidados', hint: 'hábitos de hoje', keys: 'cuidados autocuidado habitos skincare agua dormir' },
-    { tab: 'treino', label: 'Treino', hint: 'registro e XP', keys: 'treino musculacao futsal cardio xp exercicio' },
-    { tab: 'notas', label: 'Notas', hint: 'anotações', keys: 'notas anotacoes escrever diario' },
-    { tab: 'rotacao', label: 'Rotação', hint: 'nota atômica do dia', keys: 'rotacao nota atomica leitura obsidian' },
-    { tab: 'sugestoes', label: 'Ideias', hint: 'suas ideias pro Life OS', keys: 'ideias sugestoes feedback' },
-    { tab: 'spotify', label: 'Spotify', hint: 'trilha sonora', keys: 'spotify musica playlist player' }
-  ];
-  function dashSearchNormalize(txt){
-    return String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  }
-  function renderDashSearch(query){
-    const box = document.getElementById('dashSearchResults');
-    if (!box) return;
-    const q = dashSearchNormalize(query).trim();
-    if (!q) { box.hidden = true; box.innerHTML = ''; return; }
-    const hits = DASH_SECTIONS.filter(sec =>
-      (sec.tab === 'hoje' || !settings.tabs || settings.tabs[sec.tab] !== false) &&
-      dashSearchNormalize(sec.label + ' ' + sec.hint + ' ' + sec.keys).includes(q));
-    box.hidden = false;
-    box.innerHTML = hits.length
-      ? hits.map((sec, i) => `<button type="button" class="dash-result${i === 0 ? ' active' : ''}" data-dash-go="${sec.tab}"><span>${esc(sec.label)}</span><small>${esc(sec.hint)}</small></button>`).join('')
-      : '<p class="dash-results-empty">Nenhuma seção com esse nome.</p>';
-  }
-  const dashSearchInput = document.getElementById('dashSearch');
-  if (dashSearchInput) {
-    dashSearchInput.addEventListener('input', () => renderDashSearch(dashSearchInput.value));
-    dashSearchInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        const firstHit = document.querySelector('#dashSearchResults [data-dash-go]');
-        if (firstHit) { e.preventDefault(); firstHit.click(); }
-      }
-      if (e.key === 'Escape') { dashSearchInput.value = ''; renderDashSearch(''); }
-    });
-  }
-  const dashResultsBox = document.getElementById('dashSearchResults');
-  if (dashResultsBox) dashResultsBox.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-dash-go]');
-    if (!btn) return;
-    if (dashSearchInput) dashSearchInput.value = '';
-    renderDashSearch('');
-    selectTab(btn.dataset.dashGo);
-  });
-  const dashNewBtn = document.getElementById('dashNewPriority');
-  if (dashNewBtn) dashNewBtn.addEventListener('click', () => {
-    selectTab('hoje');
-    setTimeout(() => { const input = document.getElementById('todoInput'); if (input) input.focus(); }, 350);
-  });
-
-  // --- Spotify ---
-  function parseSpotify(input){
-    const v = String(input || '').trim();
-    if (!v) return null;
-    const m = v.match(/(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|artist|episode|show)\/|spotify:(track|album|playlist|artist|episode|show):)([A-Za-z0-9]+)/i);
-    if (!m) return null;
-    const type = (m[1] || m[2]).toLowerCase();
-    const id = m[3];
-    return { type, id, url: `https://open.spotify.com/${type}/${id}` };
-  }
-  function spotifyEmbed(parsed){
-    if (!parsed) return '';
-    return `https://open.spotify.com/embed/${parsed.type}/${parsed.id}?utm_source=generator&theme=0`;
-  }
-  function renderSpotify(loadNow){
-    const input = document.getElementById('spotifyUrl');
-    const msg = document.getElementById('spotifyMsg');
-    const player = document.getElementById('spotifyPlayer');
-    const actions = document.getElementById('spotifyActions');
-    const open = document.getElementById('spotifyOpen');
-    const title = document.getElementById('spotifyTitle');
-    const parsed = parseSpotify(settings.spotifyUrl);
-    if (input) input.value = settings.spotifyUrl || '';
-    if (!parsed) {
-      if (actions) actions.hidden = true;
-      if (title) title.textContent = 'Nada carregado';
-      if (player) player.innerHTML = '<div class="spotify-placeholder"><p>Cole um link acima para começar.</p><p class="muted small-note">Precisa de internet para tocar. Offline, o player não carrega.</p></div>';
-      return;
-    }
-    if (actions) actions.hidden = false;
-    if (open) open.href = parsed.url;
-    if (title) title.textContent = parsed.type === 'playlist' ? 'Playlist' : parsed.type === 'album' ? 'Álbum' : parsed.type === 'track' ? 'Faixa' : parsed.type === 'artist' ? 'Artista' : 'Player';
-    if (loadNow && navigator.onLine !== false) {
-      const h = (parsed.type === 'track' || parsed.type === 'episode') ? 152 : 352;
-      player.innerHTML = `<iframe title="Spotify" style="border-radius:14px" src="${spotifyEmbed(parsed)}" width="100%" height="${h}" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
-      if (msg) msg.textContent = 'Player carregado.';
-    } else {
-      player.innerHTML = `<div class="spotify-placeholder"><p>Player salvo.</p><p class="muted small-note">${navigator.onLine === false ? 'Você está offline. O player precisa de internet.' : 'Toque para carregar quando quiser.'}</p><button type="button" class="btn-primary-soft" id="spotifyPlay">Carregar player</button></div>`;
-      const play = document.getElementById('spotifyPlay');
-      if (play) play.addEventListener('click', () => renderSpotify(true));
-    }
-  }
-  document.getElementById('spotifyForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = document.getElementById('spotifyUrl');
-    const parsed = parseSpotify(input.value);
-    if (!parsed) {
-      document.getElementById('spotifyMsg').textContent = 'Link inválido. Cole um link do Spotify (playlist, álbum, faixa ou artista).';
-      return;
-    }
-    settings.spotifyUrl = input.value.trim();
-    saveSettings();
-    renderSpotify(true);
-  });
-  document.getElementById('spotifyClear').addEventListener('click', () => {
-    settings.spotifyUrl = '';
-    saveSettings();
-    document.getElementById('spotifyMsg').textContent = '';
-    renderSpotify(false);
-  });
-
-
-  // --- Rotação de notas atômicas ---
-  const ROTATION_URL = 'rotation-notes.json';
-  const OBSIDIAN_VAULT = 'SecondBrain';
-  let rotationCatalog = [];
-
-  function hashString(str) {
-    let h = 0;
-    for (const ch of str) { h = ((h << 5) - h + ch.charCodeAt(0)) | 0; }
-    return h;
+  function rerenderAll() {
+    renderGreeting(); renderDecisions(); renderCaptures(); renderTodos(); renderRoutine();
+    renderCare(); renderWater(); renderTraining(); renderRotation(); renderClosing();
+    renderWeek(); renderAreas(); renderHistory(); renderContent(); renderStudy(); renderReading(); renderSyncUI();
   }
 
-  function ensureRotation(force = false) {
-    const rot = state.rotation;
-    const today = todayKey();
-    if (!force && rot.date === today && rot.currentPath) return rot.currentPath;
-    const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 30);
-    const cutoffKey = cutoff.toISOString().slice(0, 10);
-    const recent = new Set(rot.log.filter(e => e.date >= cutoffKey).map(e => e.path));
-    const candidates = rotationCatalog.filter(i => !recent.has(i.path));
-    if (candidates.length === 0) {
-      // relax: every note was used recently; use whole catalog
-      candidates.push(...rotationCatalog);
-    }
-    if (candidates.length === 0) {
-      rot.date = today; rot.currentPath = ''; save(); return '';
-    }
-    const idx = Math.abs(hashString(today + '|' + rotationCatalog.length)) % candidates.length;
-    const picked = candidates[idx];
-    rot.date = today; rot.currentPath = picked.path;
-    rot.log.push({ date: today, path: picked.path });
-    rot.log = rot.log.filter(e => e.date >= cutoffKey);
-    save();
-    return picked.path;
-  }
-
-  function rotationEntry() {
-    return rotationCatalog.find(i => i.path === state.rotation.currentPath) || null;
-  }
-
-  function obsidianUrl(path) {
-    const file = path.replace(/\.md$/, '');
-    const encoded = file.split('/').map(encodeURIComponent).join('/');
-    return `obsidian://open?vault=${encodeURIComponent(OBSIDIAN_VAULT)}&file=${encoded}`;
-  }
-
-  async function loadRotation() {
-    try {
-      const res = await fetch(ROTATION_URL);
-      if (!res.ok) throw new Error('catalog');
-      rotationCatalog = await res.json();
-    } catch (e) {
-      rotationCatalog = [];
-    }
-    ensureRotation();
-    renderRotation();
-  }
-
-  function renderRotation() {
-    const panel = document.getElementById('panel-rotacao');
-    if (!panel) return;
-    const entry = rotationEntry();
-    const card = document.getElementById('rotationCard');
-    const empty = document.getElementById('rotationEmpty');
-    const dash = document.getElementById('dashRotation');
-    const msg = document.getElementById('rotationMsg');
-
-    if (!entry || rotationCatalog.length === 0) {
-      if (card) { card.hidden = true; card.innerHTML = ''; }
-      if (empty) { empty.hidden = false; }
-      if (dash) { dash.textContent = 'Sem nota de rotação hoje.'; dash.hidden = false; }
-      if (msg) msg.textContent = '';
-      renderRotationHistory();
-      return;
-    }
-    if (card) {
-      card.hidden = false;
-      card.innerHTML = `
-        <p class="card-eyebrow">Rotação de hoje</p>
-        <h2 class="card-title">${esc(entry.title)}</h2>
-        <p class="rotation-tags">${esc(entry.area)} · ${(entry.tags || []).join(' · ') || 'sem tags'}</p>
-        <p class="rotation-excerpt">${esc(entry.excerpt || '')}</p>
-        <div class="rotation-actions">
-          <button type="button" id="rotationOpen" class="btn-primary-soft" data-url="${obsidianUrl(entry.path)}">Abrir no Obsidian</button>
-          <button type="button" id="rotationCopy" class="btn-ghost">Copiar [[link]]</button>
-          <button type="button" id="rotationRead" class="btn-ghost">Marcar como lida</button>
-        </div>
-      `;
-    }
-    if (empty) empty.hidden = true;
-    if (dash) { dash.textContent = entry.title; dash.hidden = false; }
-    if (msg) msg.textContent = '';
-    renderRotationHistory();
-    wireRotation();
-  }
-
-  function renderRotationHistory() {
-    const hist = document.getElementById('rotationHistory');
-    if (!hist) return;
-    const entries = (state.rotation.log || []).slice().reverse().slice(0, 10);
-    hist.innerHTML = entries.map(e => {
-      const i = rotationCatalog.find(x => x.path === e.path) || {};
-      const read = (state.rotation.read || []).includes(`${e.date}|${e.path}`);
-      return `<li class="rotation-history-item"><span class="rotation-history-date">${esc(e.date)}</span> <span class="rotation-history-title">${esc(i.title || e.path)}</span> <span class="rotation-history-read">${read ? 'lida' : '—'}</span></li>`;
-    }).join('');
-  }
-
-  function wireRotation() {
-    const open = document.getElementById('rotationOpen');
-    if (open) open.addEventListener('click', () => {
-      const entry = rotationEntry();
-      if (!entry) return;
-      const url = obsidianUrl(entry.path);
-      try { window.open(url, '_blank'); } catch (e) {}
-      copyText(url);
-      const msg = document.getElementById('rotationMsg');
-      if (msg) msg.textContent = 'Link do Obsidian copiado.';
-    });
-    const copy = document.getElementById('rotationCopy');
-    if (copy) copy.addEventListener('click', async () => {
-      const entry = rotationEntry();
-      if (!entry) return;
-      await copyText(`[[${entry.title}]]`);
-      const msg = document.getElementById('rotationMsg');
-      if (msg) msg.textContent = 'Wiki-link copiado.';
-    });
-    const read = document.getElementById('rotationRead');
-    if (read) read.addEventListener('click', () => {
-      const entry = rotationEntry();
-      if (!entry) return;
-      const key = `${todayKey()}|${entry.path}`;
-      if (!(state.rotation.read || []).includes(key)) {
-        if (!state.rotation.read) state.rotation.read = [];
-        state.rotation.read.push(key);
-      }
-      save();
-      renderRotation();
-    });
-  }
-
-
-  // --- v5: sync Supabase (mesma conta do nutriOS) + caixa do Jarvis ---
-  const SYNC_META_KEY = 'lifeos-sync-meta-v1';
+  /* ---------- sync Supabase + caixa do Jarvis ----------
+     Caixa: kinds existentes no SQL são priority/note/idea/calendar/week.
+     Decisão NÃO precisa de SQL novo: Jarvis insere kind='note' (ou 'idea')
+     com payload {type:'decision', title|text, detail, status?}.
+     kind='decision' também é aceito se um dia o check do SQL for ampliado. */
   let syncTimer = null, syncBusy = false, syncQueued = false, applyingRemote = false;
-  function syncMeta() { try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{}'); } catch { return {}; } }
-  function setSyncMeta(patch) { try { localStorage.setItem(SYNC_META_KEY, JSON.stringify({ ...syncMeta(), ...patch })); } catch {} }
+  function syncMeta() { try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{}'); } catch (e) { return {}; } }
+  function setSyncMeta(patch) { try { localStorage.setItem(SYNC_META_KEY, JSON.stringify({ ...syncMeta(), ...patch })); } catch (e) { /* ignore */ } }
   function syncStatus(msg) {
-    const el = document.getElementById('syncStatus');
-    if (el) el.textContent = msg;
+    const el = document.getElementById('syncStatus'); if (el) el.textContent = msg;
+    const hero = document.getElementById('heroSync'); if (hero) hero.textContent = msg;
+    const foot = document.getElementById('syncFoot');
     const dot = document.getElementById('syncDot');
-    if (dot) dot.title = msg;
+    const logged = window.LifeCloud && LifeCloud.isLoggedIn();
+    if (foot) foot.textContent = logged ? 'Conectado' : 'Sem login';
+    if (dot) dot.classList.toggle('off', !logged);
   }
   function renderSyncUI() {
     const logged = window.LifeCloud && LifeCloud.isLoggedIn();
     const user = logged ? LifeCloud.user() : null;
-    const form = document.getElementById('syncLoginForm');
-    const loggedBox = document.getElementById('syncLoggedBox');
-    if (form) form.hidden = !!logged;
-    if (loggedBox) loggedBox.hidden = !logged;
-    const who = document.getElementById('syncWho');
-    if (who) who.textContent = user ? ('Conectado como ' + (user.email || '')) : '';
+    document.getElementById('syncLoginForm').hidden = !!logged;
+    document.getElementById('syncLoggedBox').hidden = !logged;
+    document.getElementById('syncWho').textContent = user ? ('Conectado como ' + (user.email || '')) : '';
     if (!logged) syncStatus('Sem login: dados só neste aparelho. Entre com a mesma conta do nutriOS para ver no iPhone, tablet e notebook.');
     else if (!syncMeta().lastSyncAt) syncStatus('Conectado. Toque em Sincronizar agora.');
-  }
-  function rerenderAll() {
-    applySettings(); syncSettingsUI();
-    renderGreeting(); renderTodos(); renderWater(); renderWeek(); renderCalendar();
-    renderCare(); renderTraining(); renderAreas(); renderSuggestions(); renderDashboard(); renderSpotify();
-    const na = document.getElementById('notesArea'); if (na) na.value = state.notes || '';
+    else syncStatus('Sincronizado ' + new Date(syncMeta().lastSyncAt).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '.');
   }
   function applyInboxItem(item) {
-    const p = (item && item.payload) || {};
-    const text = String(p.text || '').trim().slice(0, 500);
+    const p = isObj(item && item.payload) ? item.payload : {};
+    const text = asText(p.text || p.title, 500).trim();
+    const isDecision = item.kind === 'decision' || p.type === 'decision' || p.decision === true;
+    if (isDecision) {
+      if (!text) return false;
+      const title = asText(p.title || p.text, 200).trim();
+      if (!state.decisions.some(d => d.title === title && d.status === 'aguardando')) {
+        state.decisions.push({
+          id: uid(), title, detail: asText(p.detail, 1000),
+          status: ['aguardando', 'aprovado', 'agendado', 'publicado'].includes(p.status) ? p.status : 'aguardando',
+          source: 'jarvis', createdAt: new Date().toISOString(), decidedAt: null
+        });
+      }
+      return true;
+    }
+    if (p.type === 'study-task' && text) {
+      if (!state.study.tasks.some(t => t.text === text)) state.study.tasks.push({ id: uid(), text: text.slice(0, 140), done: false });
+      return true;
+    }
+    if (p.type === 'book' && text) {
+      if (!allBooks().some(b => b.title.toLowerCase() === text.toLowerCase())) {
+        state.reading.custom.push({ id: 'meu-' + uid(), title: text.slice(0, 120), author: asText(p.author, 80) || 'Autor não informado', shelf: 'meu', status: 'quero', tag: asText(p.tag, 120), cover: '' });
+      }
+      return true;
+    }
     if (!text) return false;
     if (item.kind === 'priority') {
-      if (state.today.date !== todayKey()) state.today = { date: todayKey(), items: [] };
       if (!state.today.items.some(i => i.text === text)) state.today.items.push({ id: uid(), text, done: false });
-    } else if (item.kind === 'note') {
-      const stamp = new Date().toLocaleDateString('pt-BR');
-      state.notes = (state.notes ? state.notes.replace(/\s+$/,'') + '\n\n' : '') + '[' + stamp + ' · Jarvis] ' + text;
-    } else if (item.kind === 'idea') {
-      if (!state.suggestions.some(i => i.text === text)) state.suggestions.unshift({ id: uid(), text, date: todayKey(), name: 'Jarvis' });
-    } else if (item.kind === 'calendar') {
-      const date = /^\d{4}-\d{2}-\d{2}$/.test(p.date || '') ? p.date : todayKey();
-      if (!Array.isArray(state.calendar.byDate[date])) state.calendar.byDate[date] = [];
-      if (!state.calendar.byDate[date].some(i => i.text === text)) state.calendar.byDate[date].push({ id: uid(), text, done: false });
+    } else if (item.kind === 'note' || item.kind === 'idea') {
+      const route = ['prioridade', 'conteudo', 'gasto', 'obsidian'].includes(p.route) ? p.route : (item.kind === 'idea' ? 'conteudo' : 'obsidian');
+      if (!state.captures.some(c => c.text === text)) addCapture(text, route, 'jarvis');
     } else if (item.kind === 'week') {
       const idx = Math.min(6, Math.max(0, Number(p.dayIndex) || 0));
       if (!state.week.days[idx].some(i => i.text === text)) state.week.days[idx].push({ id: uid(), text, done: false });
+    } else if (item.kind === 'calendar') {
+      /* Calendário editável saiu: item de calendário vira captura roteada, sem se perder. */
+      const when = isDateKey(p.date) ? ` (${fmtDate(p.date)})` : '';
+      if (!state.captures.some(c => c.text === text + when)) addCapture(text + when, 'prioridade', 'jarvis-calendario');
     } else return false;
     return true;
   }
@@ -1985,28 +1459,28 @@
     if (syncBusy) { syncQueued = true; return; }
     if (!window.LifeCloud || !LifeCloud.isLoggedIn()) { renderSyncUI(); return; }
     syncBusy = true;
+    /* Marca ANTES do pull: qualquer edição local durante o download muda
+       localEditSeq/updatedAt e é detectada de verdade (bug v8: tautologia). */
+    const seqBeforePull = localEditSeq;
+    const localAtBeforePull = state.updatedAt ? Date.parse(state.updatedAt) : 0;
     try {
       syncStatus('Sincronizando…');
       const remote = await LifeCloud.pullState();
+      const editedDuringPull = localEditSeq !== seqBeforePull ||
+        (state.updatedAt ? Date.parse(state.updatedAt) : 0) !== localAtBeforePull;
       const remoteAt = remote && remote.updated_at ? Date.parse(remote.updated_at) : 0;
-      const localAt = state.updatedAt ? Date.parse(state.updatedAt) : 0;
       const lastSyncAt = syncMeta().lastSyncAt ? Date.parse(syncMeta().lastSyncAt) : 0;
-      // Nuvem mais nova que a última sync e que o local: adota (outro aparelho/Jarvis mexeu).
-      const editedDuringPull = state.updatedAt && Date.parse(state.updatedAt) > localAt;
-      if (remote && remote.state && remoteAt > lastSyncAt && remoteAt >= localAt && !editedDuringPull) {
+      if (remote && isObj(remote.state) && remoteAt > lastSyncAt && remoteAt >= localAtBeforePull && !editedDuringPull) {
         applyingRemote = true;
-        state = remote.state;
-        if (remote.settings && Object.keys(remote.settings).length) {
-          settings = { ...DEFAULT_SETTINGS, ...remote.settings, tabs: { ...DEFAULT_SETTINGS.tabs, ...(remote.settings.tabs || {}) } };
-          if (!THEMES.includes(settings.theme)) settings.theme = 'inicial';
-          localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        state = prepareState(remote.state); /* guardas: estado incompleto não derruba */
+        if (isObj(remote.settings) && Object.keys(remote.settings).length) {
+          settings = normalizeSettings(remote.settings);
+          try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ }
         }
-        migrate();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        persistLocal();
         applyingRemote = false;
-        rerenderAll();
+        applySettings(); syncSettingsUI(); rerenderAll();
       }
-      // Caixa do Jarvis: aplica o que ele mandou da conversa.
       let applied = 0;
       try {
         const inbox = await LifeCloud.pullInbox();
@@ -2014,16 +1488,15 @@
         (inbox || []).forEach(item => { if (applyInboxItem(item)) { applied++; ids.push(item.id); } });
         if (ids.length) {
           state.updatedAt = new Date().toISOString();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          rerenderAll();
+          persistLocal(); rerenderAll();
           await LifeCloud.markInboxApplied(ids);
         }
-      } catch (e) { /* tabela pode ainda não existir; sync principal segue */ }
-      // Empurra o estado atual (upsert confirmado, igual v41 do nutriOS).
+      } catch (e) { /* caixa pode ainda não existir; sync principal segue */ }
       await LifeCloud.pushState(state, settings);
       const now = new Date().toISOString();
       setSyncMeta({ lastSyncAt: now });
-      syncStatus('Sincronizado ' + new Date(now).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + (applied ? (' · ' + applied + ' item(ns) do Jarvis aplicado(s)') : '') + '. Mesmo login no iPhone mostra tudo.');
+      syncStatus('Sincronizado ' + new Date(now).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) +
+        (applied ? ` · ${applied} item(ns) do Jarvis aplicado(s)` : '') + '. Mesmo login no iPhone mostra tudo.');
     } catch (e) {
       syncStatus('Sem sincronizar: ' + (e && e.message ? e.message : 'erro de rede') + ' — dados seguem salvos neste aparelho.');
     } finally {
@@ -2037,10 +1510,6 @@
     syncTimer = setTimeout(() => syncNow('save'), 2500);
   };
   function wireSync() {
-    const loginBtn = document.getElementById('syncLoginBtn');
-    const signupBtn = document.getElementById('syncSignupBtn');
-    const logoutBtn = document.getElementById('syncLogoutBtn');
-    const nowBtn = document.getElementById('syncNowBtn');
     async function doAuth(create) {
       const email = (document.getElementById('syncEmail').value || '').trim();
       const pass = document.getElementById('syncPass').value || '';
@@ -2054,44 +1523,32 @@
         else syncStatus('Conta criada. Se pedir confirmação, confirme o e-mail e entre aqui de novo.');
       } catch (e) { syncStatus('Não entrou: ' + (e && e.message ? e.message : 'erro')); }
     }
-    if (loginBtn) loginBtn.addEventListener('click', () => doAuth(false));
-    if (signupBtn) signupBtn.addEventListener('click', () => doAuth(true));
-    if (logoutBtn) logoutBtn.addEventListener('click', async () => { await LifeCloud.signOut(); renderSyncUI(); });
-    if (nowBtn) nowBtn.addEventListener('click', () => syncNow('manual'));
+    document.getElementById('syncLoginBtn').addEventListener('click', () => doAuth(false));
+    document.getElementById('syncSignupBtn').addEventListener('click', () => doAuth(true));
+    document.getElementById('syncLogoutBtn').addEventListener('click', async () => { await LifeCloud.signOut(); renderSyncUI(); });
+    document.getElementById('syncNowBtn').addEventListener('click', () => syncNow('manual'));
     document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow('visible'); });
     window.addEventListener('online', () => syncNow('online'));
     renderSyncUI();
     if (window.LifeCloud && LifeCloud.isLoggedIn()) syncNow('open');
   }
 
-  // --- Init ---
+  /* ---------- init (sem save(): abrir não finge edição) ---------- */
   applySettings();
-  requestAnimationFrame(() => moveNavPill(false));
-  renderGreeting();
-  renderWelcomeBack();
-  renderTodos();
-  renderWater();
-  renderWeek();
-  renderCalendar();
-  renderCare();
-  renderTraining();
-  renderAreas();
-  renderSuggestions();
+  syncSettingsUI();
+  rerenderAll();
   loadRotation();
-  wireRotation();
-  renderDashboard();
-  renderSpotify();
-  renderTimer();
   wireSync();
   let knownDay = todayKey(), knownHour = new Date().getHours();
   setInterval(() => {
     const day = todayKey(), hour = new Date().getHours();
     if (day !== knownDay) {
       knownDay = day; knownHour = hour;
-      migrate(); save(); rerenderAll();
+      state = prepareState(state); /* virada arquiva antes de zerar */
+      persistLocal(); rerenderAll(); loadRotation();
     } else if (hour !== knownHour) {
       knownHour = hour;
-      renderGreeting(); renderDashboard();
+      renderGreeting(); renderRoutine();
     }
   }, 30000);
 })();

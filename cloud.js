@@ -223,6 +223,19 @@
     return Array.isArray(body) && body.length > 0;
   }
 
+  // v9: apagar tudo apaga também a linha da nuvem (senão o próximo pull ressuscita).
+  async function deleteState() {
+    var s = await ensureSession();
+    if (!s || !s.user) return false;
+    var res = await fetch(URL + "/rest/v1/life_states?user_id=eq." + encodeURIComponent(s.user.id), {
+      method: "DELETE",
+      headers: authHeaders(s, "return=representation")
+    });
+    var body = await readBody(res);
+    if (!res.ok) throw errFrom(body, res.status, "Não foi possível apagar os dados da nuvem.");
+    return true;
+  }
+
   async function testConnection() {
     var results = [];
     results.push({ item: "URL configurada", ok: !!URL, info: URL || "não configurada" });
@@ -259,6 +272,7 @@
     ensureSession: ensureSession,
     pullState: pullState,
     pushState: pushState,
+    deleteState: deleteState,
     pullInbox: pullInbox,
     markInboxApplied: markInboxApplied,
     testConnection: testConnection

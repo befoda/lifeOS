@@ -3,798 +3,453 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#060807" />
+  <meta name="theme-color" content="#e9e9e7" />
   <meta name="color-scheme" content="light dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Seu sistema operacional pessoal: dia, estudos, treino e planos." />
+  <meta name="description" content="Life OS do Bernardo: hoje, semana, conteúdo, estudos, leitura e ajustes." />
   <title>Life OS</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="style.css?v=lifeos-v8" />
-  <link rel="stylesheet" href="themes.css?v=lifeos-v8" />
-  <link rel="stylesheet" href="design.css?v=lifeos-v8" />
+  <link rel="stylesheet" href="themes.css?v=lifeos-v10" />
+  <link rel="stylesheet" href="design.css?v=lifeos-v10" />
 </head>
 <body data-theme="inicial" data-glass="on">
-  <div class="bg-blobs" aria-hidden="true">
-    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
-  </div>
-
-
-  <div class="mobile-bar" id="mobileBar">
-    <button class="mobile-menu" id="menuBtn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="sidebar">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
-    <div class="mobile-brand">
-      <span>Life OS</span>
-      <small id="mobileSection">Dashboard</small>
-    </div>
-    <button class="mobile-settings" id="mobileSettingsBtn" type="button" aria-label="Abrir ajustes" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.1L14.2 3h-4l-.4 2.8a7 7 0 0 0-2 1.1l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.1l.4 2.8h4l.4-2.8a7 7 0 0 0 2-1.1l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/></svg>
-    </button>
-  </div>
-  <div class="drawer-overlay" id="drawerOverlay"></div>
-
-  <aside class="sidebar" id="sidebar" aria-label="Navegação principal" aria-hidden="false">
-    <div class="side-brand">
-      <span class="side-mark" aria-hidden="true">LO</span>
-      <div>
-        <p class="side-title">Life OS</p>
-        <p class="side-sub" id="sideName">Bernardo</p>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="side-brand">
+        <span class="side-mark" aria-hidden="true">LO</span>
+        <div>
+          <p class="side-title">Life OS</p>
+          <p class="side-sub" id="sideName">Bernardo</p>
+        </div>
       </div>
-    </div>
+      <nav class="side-nav" aria-label="Seções" role="tablist">
+        <button class="tab active" type="button" role="tab" data-tab="hoje" aria-selected="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <span class="tab-label">Hoje</span>
+        </button>
+        <button class="tab" type="button" role="tab" data-tab="semana" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+          <span class="tab-label">Semana</span>
+        </button>
+        <button class="tab" type="button" role="tab" data-tab="conteudo" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg>
+          <span class="tab-label">Conteúdo</span>
+        </button>
+        <button class="tab" type="button" role="tab" data-tab="estudos" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+          <span class="tab-label">Estudos</span>
+        </button>
+        <button class="tab" type="button" role="tab" data-tab="leitura" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2Z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7Z"/></svg>
+          <span class="tab-label">Leitura</span>
+        </button>
+        <button class="tab" type="button" role="tab" data-tab="ajustes" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.1L14.2 3h-4l-.4 2.8a7 7 0 0 0-2 1.1l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.1l.4 2.8h4l.4-2.8a7 7 0 0 0 2-1.1l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/></svg>
+          <span class="tab-label">Ajustes</span>
+        </button>
+      </nav>
+      <div class="side-foot"><span class="sync-dot off" id="syncDot" aria-hidden="true"></span><span id="syncFoot">Sem login</span></div>
+    </aside>
 
-    <nav class="side-nav" aria-label="Seções">
-      <p class="nav-label" role="presentation">Visão</p>
-      <button class="tab active" data-tab="dashboard" aria-selected="true">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
-        <span class="tab-label">Dashboard</span>
-      </button>
-      <button class="tab" data-tab="hoje" aria-selected="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        <span class="tab-label">Hoje</span>
-      </button>
-      <button class="tab" data-tab="semana" aria-selected="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
-        <span class="tab-label">Semana</span>
-      </button>
+    <main class="app">
+      <!-- ============ HOJE (dashboard fundido aqui) ============ -->
+      <section class="panel active" id="panel-hoje" role="tabpanel" aria-label="Hoje">
+        <header class="hero">
+          <p class="eyebrow">Hoje</p>
+          <h1 id="greetingLabel">Olá</h1>
+          <p class="hero-date" id="greetingDate"></p>
+          <p class="hero-sync" id="heroSync" aria-live="polite"></p>
+          <p class="hero-quote" id="greetingQuote"></p>
+        </header>
 
-      <p class="nav-label" role="presentation">Vida</p>
-      <button class="tab" data-tab="areas" aria-selected="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4Z"/><path d="m12 7.5 4.5 2.6v5.1L12 17.8l-4.5-2.6V10.1Z"/></svg>
-        <span class="tab-label">Áreas</span>
-      </button>
-      <button class="tab" data-tab="autocuidado" aria-selected="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.8a5.5 5.5 0 0 0-7.8 0L12 6.9l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.4a5.5 5.5 0 0 0 0-7.8Z"/></svg>
-        <span class="tab-label">Cuidados</span>
-      </button>
-      <button class="tab" data-tab="treino" aria-selected="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg>
-        <span class="tab-label">Treino</span>
-      </button>
-
-      <p class="nav-label" role="presentation">Espaço</p>
-      <button class="tab" data-tab="notas" aria-selected="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6Z"/><path d="M14 3v5h5M9 12h6M9 16h6"/></svg>
-        <span class="tab-label">Notas</span>
-      </button>
-      <button class="tab" data-tab="rotacao" aria-selected="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.5 8.5a8 8 0 1 0 .5 6.8"/><path d="M20 4v5h-5"/></svg>
-        <span class="tab-label">Rotação</span>
-      </button>
-      <button class="tab" data-tab="sugestoes" aria-selected="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M8.5 14.5A6 6 0 1 1 15.5 14.5c-.8.6-1.2 1.3-1.3 2.5h-4.4c-.1-1.2-.5-1.9-1.3-2.5Z"/></svg>
-        <span class="tab-label">Ideias</span>
-      </button>
-      <button class="tab" data-tab="spotify" aria-selected="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
-        <span class="tab-label">Spotify</span>
-      </button>
-    </nav>
-
-    <div class="side-foot">
-      <button class="side-settings" id="openSettingsBtn" type="button" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.1L14.2 3h-4l-.4 2.8a7 7 0 0 0-2 1.1l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.1l.4 2.8h4l.4-2.8a7 7 0 0 0 2-1.1l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/></svg>
-        <span>Ajustes</span>
-      </button>
-      <p class="side-note">Life OS · <span id="syncDot" title="Sync">sincroniza entre aparelhos</span></p>
-    </div>
-  </aside>
-
-  <div class="app">
-
-
-    <!-- DASHBOARD (idêntica à do nutriOS v40: saudação, busca, painel preto, progresso, grade) -->
-    <section class="panel active" id="panel-dashboard">
-      <section class="hero-greeting">
-        <div class="hero-date" id="dashDate"></div>
-        <h1 id="dashGreeting">Bernardo</h1>
-        <div class="dash-ask">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" id="dashSearch" placeholder="Buscar seção… (hoje, treino, notas)" aria-label="Busca rápida de seções" autocomplete="off" />
-          <button type="button" class="btn-primary-soft" id="dashNewPriority">+ Nova prioridade</button>
+        <div class="card" id="decisionsCard">
+          <div class="card-head"><h2 class="card-title">Decisões esperando você</h2><span class="count-chip" id="decisionCount">0</span></div>
+          <div id="decisionList"></div>
+          <p class="muted small-note">Aguardando não é agendado, e agendado não é publicado. O status só muda com a sua palavra ou conferência no Instagram.</p>
         </div>
-        <div id="dashSearchResults" class="dash-results" hidden></div>
-        <div class="dash-shortcuts">
-          <button type="button" class="shortcut" data-goto="hoje">Hoje</button>
-          <button type="button" class="shortcut" data-goto="semana">Semana</button>
-          <button type="button" class="shortcut" data-goto="areas">Áreas</button>
-          <button type="button" class="shortcut" data-goto="autocuidado">Cuidados</button>
-          <button type="button" class="shortcut" data-goto="treino">Treino</button>
-          <button type="button" class="shortcut" data-goto="notas">Notas</button>
-          <button type="button" class="shortcut" data-goto="rotacao">Rotação</button>
-          <button type="button" class="shortcut" data-goto="spotify">Spotify</button>
-        </div>
-      </section>
 
-      <section class="dash-shelf" aria-label="Painel geral">
-        <div class="dash-shelf-head">
-          <div>
-            <p class="dash-label">Agora</p>
-            <p class="dash-now-text" id="dashNow">Tudo em dia por aqui.</p>
-          </div>
-          <button class="btn-ghost" data-goto="hoje" type="button">Ir para Hoje</button>
-        </div>
-        <div class="stat-grid">
-          <button type="button" class="stat" data-goto="hoje">
-            <span class="stat-head"><span>Prioridades hoje</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
-            <span class="stat-value" id="dashDone">0<span>/0</span></span>
-            <span class="seg-bar" id="dashBar" role="progressbar" aria-label="Prioridades concluídas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>
-            <span class="stat-foot" id="dashDoneFoot">Toque para ver a lista</span>
-          </button>
-          <button type="button" class="stat" data-goto="hoje">
-            <span class="stat-head"><span>Água</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11Z"/></svg></span>
-            <span class="stat-value" id="dashWater">0<span>/8</span></span>
-            <span class="seg-bar" id="dashWaterBar" role="progressbar" aria-label="Água de hoje" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>
-            <span class="stat-foot" id="dashWaterFoot">copos de hoje</span>
-          </button>
-          <button type="button" class="stat" data-goto="autocuidado">
-            <span class="stat-head"><span>Cuidados</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.8a5.5 5.5 0 0 0-7.8 0L12 6.9l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.4a5.5 5.5 0 0 0 0-7.8Z"/></svg></span>
-            <span class="stat-value" id="dashCare">0<span>/0</span></span>
-            <span class="seg-bar" id="dashCareBar" role="progressbar" aria-label="Cuidados concluídos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>
-            <span class="stat-foot" id="dashCareFoot">hábitos de hoje</span>
-          </button>
-          <button type="button" class="stat" data-goto="semana">
-            <span class="stat-head"><span>Próximos itens</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
-            <span class="stat-value" id="dashNextCount">0</span>
-            <span class="seg-bar" id="dashNextBar" role="progressbar" aria-label="Itens da semana concluídos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>
-            <span class="stat-foot" id="dashNextFoot">calendário e semana</span>
-          </button>
-        </div>
-      </section>
-
-      <section class="idraft-row" aria-label="Progresso">
-        <div class="card idraft-card">
-          <div class="head"><h2>Progresso da semana</h2><span class="meta" id="dashWeekMeta"></span></div>
-          <div class="wk-legend"><span><i class="dot dot-dark"></i>Concluído no dia</span><span><i class="dot dot-amber"></i>Treinou</span></div>
-          <div id="dashWeekChart"></div>
-          <div class="wk-foot">
-            <span>Conclusão média <strong id="dashWeekAvg">—</strong></span>
-            <span>Itens <strong id="dashWeekItems">0/0</strong></span>
-            <span>Treinos <strong id="dashWeekTrain">0</strong></span>
-          </div>
-          <div class="seg-bar" id="dashWeekTicks" role="progressbar" aria-label="Conclusão da semana" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-        </div>
-        <div class="card idraft-card">
-          <div class="head"><h2>Progresso do mês</h2><span class="meta">áreas da vida</span></div>
-          <div class="month-body">
-            <ul class="month-list">
-              <li><i class="dot dot-dark"></i>Áreas média <strong id="dashAreasAvg">—</strong></li>
-              <li><i class="dot dot-amber"></i>Energia <strong id="dashEnergy">média</strong> <small id="dashEnergyHint">ritmo do dia</small></li>
-              <li><i class="dot dot-grey"></i>Treinos registrados <strong id="dashTrainCount">0</strong> <small id="dashTrainFoot"></small></li>
-            </ul>
-            <div class="ring-wrap">
-              <svg class="ring" viewBox="0 0 84 84" role="img" aria-label="Média das áreas">
-                <circle class="ring-bg" cx="42" cy="42" r="34"></circle>
-                <circle class="ring-fg" id="dashMonthRing" cx="42" cy="42" r="34" stroke-dasharray="213.6" stroke-dashoffset="213.6"></circle>
-              </svg>
-              <span class="ring-val" id="dashMonthPct">0%</span>
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Captura única</h2></div>
+          <p class="muted small-note" style="margin-top:0">Joga aqui o que está na cabeça. O Jarvis tria: Obsidian, prioridade, conteúdo ou gasto. Sem aba de notas e sem aba de ideias.</p>
+          <form id="captureForm" autocomplete="off">
+            <label class="field-label" for="captureInput" style="margin-top:0">O que você quer guardar?</label>
+            <div class="inline-form" style="margin-top:0">
+              <input class="input" id="captureInput" type="text" maxlength="500" placeholder="Ex.: ideia de reel sobre aquecimento" />
+              <button class="btn-primary" type="submit">Guardar</button>
             </div>
-          </div>
-          <div class="idraft-actions">
-            <button type="button" class="btn-ghost" data-goto="areas">Áreas</button>
-            <button type="button" class="btn-primary-soft" data-goto="hoje">Hoje</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="dash-cols">
-        <div class="dash-col">
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <p class="card-eyebrow">Datas pontuais</p>
-                <h2 class="card-title">Próximos</h2>
-              </div>
-              <button class="btn-ghost btn-tiny" data-goto="semana" type="button">Ver calendário</button>
+            <div class="chip-row" id="captureRoutes" style="margin-top:10px" role="group" aria-label="Destino da captura">
+              <button class="chip-btn active" type="button" data-route="auto">Automático</button>
+              <button class="chip-btn" type="button" data-route="prioridade">Prioridade de hoje</button>
+              <button class="chip-btn" type="button" data-route="conteudo">Conteúdo</button>
+              <button class="chip-btn" type="button" data-route="gasto">Gasto</button>
+              <button class="chip-btn" type="button" data-route="obsidian">Obsidian</button>
             </div>
-            <ul class="dash-upcoming" id="dashUpcoming"></ul>
-          </div>
+          </form>
+          <p class="muted small-note" id="captureMsg" aria-live="polite"></p>
+          <ul class="capture-list" id="captureList"></ul>
         </div>
-        <div class="dash-col">
-          <div class="card life-card">
-            <div class="card-head">
-              <div>
-                <p class="card-eyebrow">Visão geral</p>
-                <h2 class="card-title">Áreas da vida</h2>
-              </div>
-              <button class="btn-ghost btn-tiny" data-goto="areas" type="button">Abrir áreas</button>
-            </div>
-            <div class="life-wrap">
-              <svg class="life-hex" id="lifeHex" viewBox="0 0 320 300" role="img" aria-label="Hexágono das áreas da vida"></svg>
-              <ul class="life-legend" id="lifeLegend"></ul>
-            </div>
-            <p class="muted small-note" id="lifeUpdated"></p>
-          </div>
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <p class="card-eyebrow">Semana</p>
-                <h2 class="card-title">Ritmo da semana</h2>
-              </div>
-              <span class="pill" id="dashWeekCount">0 itens</span>
-            </div>
-            <div class="dash-week" id="dashWeek"></div>
-          </div>
-        </div>
-      </section>
-    </section>
 
-    <!-- ÁREAS -->
-    <section class="panel" id="panel-areas">
-      <div class="card areas-head">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Vida em equilíbrio</p>
-            <h2 class="card-title">Áreas da vida</h2>
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Prioridades de hoje</h2><span class="count-chip" id="todoCount">0/0</span></div>
+          <div class="chip-row" id="energyRow" role="group" aria-label="Energia de hoje" style="margin-bottom:12px">
+            <button class="chip-btn" type="button" data-energy="baixa">Energia baixa</button>
+            <button class="chip-btn" type="button" data-energy="media">Energia média</button>
+            <button class="chip-btn" type="button" data-energy="alta">Energia alta</button>
           </div>
-          <span class="pill" id="areasWeek">Semana atual</span>
-        </div>
-        <div class="areas-summary">
-          <div>
-            <p class="dash-label">Média geral</p>
-            <p class="areas-average" id="areasAverage">0.0<span>/10</span></p>
-          </div>
-          <p class="muted">As notas vêm das partes concluídas. Treino e alimentação entram automático.</p>
-        </div>
-      </div>
-      <div class="areas-layout">
-        <div class="card areas-rail-card">
-          <div class="areas-rail" id="areasRail"></div>
-        </div>
-        <div class="card area-detail-card">
-          <div id="areaDetail"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- HOJE -->
-    <main>
-    <section class="panel" id="panel-hoje">
-      <div class="greeting-card card">
-        <div class="greeting-top">
-          <div>
-            <p class="greeting-label" id="greetingLabel"></p>
-            <h2 class="greeting-date" id="greetingDate"></h2>
-          </div>
-          <div class="progress-ring-wrap" aria-label="Progresso do dia">
-            <svg class="progress-ring" viewBox="0 0 44 44">
-              <circle class="ring-bg" cx="22" cy="22" r="18"/>
-              <circle class="ring-fill" id="ringFill" cx="22" cy="22" r="18"/>
-            </svg>
-            <span class="ring-text" id="ringText">0%</span>
-          </div>
-        </div>
-        <p class="greeting-quote" id="greetingQuote"></p>
-        <p class="welcome-back" id="welcomeBack" hidden></p>
-      </div>
-
-      <div class="card card-focus" id="focusCard">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Foco</p>
-            <h2 class="card-title">Próxima ação</h2>
-          </div>
-          <span class="pill pill-rose" id="focusStatus">em foco</span>
-        </div>
-        <p class="focus-task" id="focusTask">Escolha uma prioridade abaixo ou capture o que está na cabeça.</p>
-        <div class="focus-timer" aria-label="Temporizador suave">
-          <div class="timer-visual">
-            <svg class="timer-ring" viewBox="0 0 44 44">
-              <circle class="ring-bg" cx="22" cy="22" r="18"/>
-              <circle class="ring-fill timer-fill" id="timerFill" cx="22" cy="22" r="18"/>
-            </svg>
-            <span class="ring-text" id="timerText">10:00</span>
-          </div>
-          <div class="timer-controls">
-            <div class="timer-presets" id="timerPresets">
-              <button type="button" class="chip-btn" data-min="5">5 min</button>
-              <button type="button" class="chip-btn active" data-min="10">10 min</button>
-              <button type="button" class="chip-btn" data-min="15">15 min</button>
-              <button type="button" class="chip-btn" data-min="20">20 min</button>
-            </div>
-            <div class="timer-actions">
-              <button type="button" class="btn-primary-soft" id="timerToggle">Começar</button>
-              <button type="button" class="btn-ghost" id="timerReset">Recomeçar</button>
-            </div>
-          </div>
-        </div>
-        <p class="muted small-note">Tempo é ferramenta, não cobrança. Pause quando precisar.</p>
-      </div>
-
-      <div class="card card-soft">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Energia</p>
-            <h2 class="card-title">Energia do dia</h2>
-          </div>
-          <span class="pill" id="energyLabel">média</span>
-        </div>
-        <p class="muted">A lista se ajusta ao seu nível de energia. Sem cobrança.</p>
-        <div class="energy-row" id="energyRow">
-          <button type="button" class="energy-btn" data-energy="baixa"><span>Baixa</span><small>1 a 2 focos</small></button>
-          <button type="button" class="energy-btn active" data-energy="media"><span>Média</span><small>até 3 focos</small></button>
-          <button type="button" class="energy-btn" data-energy="alta"><span>Alta</span><small>até 5 focos</small></button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Captura</p>
-            <h2 class="card-title">Captura rápida</h2>
-          </div>
-          <span class="pill">alívio</span>
-        </div>
-        <p class="muted">Escreva o que está na cabeça, uma coisa por linha. Vira uma lista acionável.</p>
-        <textarea class="notes-area dump-area" id="dumpArea" placeholder="Ex:&#10;Lavar a louça&#10;Mandar mensagem&#10;Comprar ração dos gatos" rows="4"></textarea>
-        <div class="dump-actions">
-          <button type="button" class="btn-primary-soft" id="dumpBtn">Criar lista</button>
-          <button type="button" class="btn-ghost" id="dumpClearBtn">Limpar</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Prioridades</p>
-            <h2 class="card-title">Minhas prioridades</h2>
-          </div>
-          <span class="pill" id="todoCount">0/0</span>
-        </div>
-        <p class="muted small-note" id="energyHint" style="margin-top:-4px;margin-bottom:10px;"></p>
-        <ul class="todo-list" id="todoList"></ul>
-        <div class="more-tasks" id="moreTasksWrap" hidden>
-          <button type="button" class="btn-ghost btn-more" id="moreTasksBtn">Ver mais</button>
-        </div>
-        <form class="add-row" id="todoForm" autocomplete="off">
-          <input class="input" id="todoInput" type="text" placeholder="Adicionar prioridade..." maxlength="80" />
-          <button class="btn-add" type="submit" aria-label="Adicionar tarefa">+</button>
-        </form>
-      </div>
-
-      <div class="card card-soft">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Hidratação</p>
-            <h2 class="card-title">Água de hoje</h2>
-          </div>
-          <span class="pill pill-rose" id="waterCount">0 copos</span>
-        </div>
-        <div class="water-cups" id="waterCups" aria-label="Copos de água"></div>
-        <p class="muted small-note">Toque nos copos para registrar. Meta: 8 copos.</p>
-      </div>
-    </section>
-
-    <!-- SEMANA -->
-    <section class="panel" id="panel-semana">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Visão geral</p>
-            <h2 class="card-title">Minha semana</h2>
-          </div>
-          <button class="btn-ghost" id="clearWeekBtn" type="button">Limpar</button>
-        </div>
-        <p class="muted">Toque em um dia para planejar. O que você marcar fica salvo.</p>
-        <div class="week-grid" id="weekGrid"></div>
-      </div>
-
-      <div class="card" id="dayEditorCard">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Planejamento</p>
-            <h2 class="card-title" id="dayEditorTitle">Segunda</h2>
-          </div>
-          <span class="pill" id="dayCount">0/0</span>
-        </div>
-        <ul class="todo-list" id="dayList"></ul>
-        <form class="add-row" id="dayForm" autocomplete="off">
-          <input class="input" id="dayInput" type="text" placeholder="Adicionar algo para este dia..." maxlength="80" />
-          <button class="btn-add" type="submit" aria-label="Adicionar">+</button>
-        </form>
-      </div>
-
-      <div class="card" id="calendarCard">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Datas pontuais</p>
-            <h2 class="card-title" id="calendarTitle">Dezembro 2026</h2>
-          </div>
-          <div class="calendar-nav">
-            <button class="btn-ghost btn-tiny" id="calPrev" type="button" aria-label="Mês anterior">‹</button>
-            <button class="btn-ghost btn-tiny" id="calToday" type="button">Hoje</button>
-            <button class="btn-ghost btn-tiny" id="calNext" type="button" aria-label="Próximo mês">›</button>
-          </div>
-        </div>
-        <p class="muted">Consultas, aniversários, lembretes de datas. A rotina da semana fica na grade acima.</p>
-        <div class="calendar-weekdays" aria-hidden="true">
-          <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
-        </div>
-        <div class="calendar-grid" id="calendarGrid"></div>
-        <div class="calendar-day-editor">
-          <div class="card-head" style="margin-top:14px;">
-            <div>
-              <p class="card-eyebrow">Dia escolhido</p>
-              <h3 class="card-title" id="calDayTitle">Hoje</h3>
-            </div>
-            <span class="pill" id="calDayCount">0/0</span>
-          </div>
-          <ul class="todo-list" id="calDayList"></ul>
-          <form class="add-row" id="calForm" autocomplete="off">
-            <input class="input" id="calInput" type="text" placeholder="Adicionar algo para este dia..." maxlength="80" />
-            <button class="btn-add" type="submit" aria-label="Adicionar">+</button>
+          <ul class="todo-list" id="todoList"></ul>
+          <form class="inline-form" id="todoForm" autocomplete="off">
+            <input class="input" id="todoInput" type="text" maxlength="120" placeholder="Nova prioridade" aria-label="Nova prioridade" />
+            <button class="btn-primary-soft" type="submit">Adicionar</button>
           </form>
         </div>
-      </div>
-    </section>
 
-    <!-- AUTOCUIDADO -->
-    <section class="panel" id="panel-autocuidado">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Cuidados essenciais</p>
-            <h2 class="card-title">Meus cuidados</h2>
-          </div>
-          <span class="pill" id="careCount">0/0</span>
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Rotina real de hoje</h2></div>
+          <ul class="routine-list" id="routineList"></ul>
         </div>
-        <p class="muted">Pequenos hábitos que fazem diferença. Marque o que você fez hoje.</p>
-        <div class="care-progress">
-          <div class="care-progress-bar"><div class="care-progress-fill" id="careFill"></div></div>
-          <span class="care-progress-text" id="carePercent">0%</span>
-        </div>
-        <ul class="care-list" id="careList"></ul>
-        <form class="add-row" id="careForm" autocomplete="off">
-          <input class="input" id="careInput" type="text" placeholder="Adicionar um cuidado..." maxlength="60" />
-          <button class="btn-add" type="submit" aria-label="Adicionar cuidado">+</button>
-        </form>
-      </div>
 
-      <div class="card card-soft">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Seu ritmo</p>
-            <h2 class="card-title">Ciclos de cuidado</h2>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">Cuidados</h2><span class="count-chip" id="careCount">0/0</span></div>
+            <div class="care-grid">
+              <div>
+                <p class="care-label">Colírio — 5 horários</p>
+                <div class="chip-row" id="colirioRow"></div>
+              </div>
+              <div>
+                <p class="care-label">O básico</p>
+                <div class="chip-row" id="careRow"></div>
+              </div>
+            </div>
           </div>
-          <span class="pill pill-rose" id="cycleBadge">0 ciclos</span>
-        </div>
-        <p class="muted">Toda vez que você completa todos os cuidados, um ciclo é contado. Sem cobrança, só celebração.</p>
-        <div class="cycle-row">
-          <div class="cycle-hearts" id="cycleHearts" aria-label="Ciclos concluídos"></div>
-          <button class="btn-ghost" id="resetCareBtn" type="button">Recomeçar dia</button>
-        </div>
-      </div>
-    </section>
 
-    <!-- NOTAS -->
-    <section class="panel" id="panel-notas">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Seu espaço</p>
-            <h2 class="card-title">Anotações</h2>
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">Água</h2></div>
+            <div class="water-row">
+              <button class="step-btn" type="button" id="waterMinus" aria-label="Tirar um copo">−</button>
+              <span class="water-big" id="waterCount">0/8</span>
+              <button class="step-btn" type="button" id="waterPlus" aria-label="Adicionar um copo">+</button>
+              <span class="muted" id="waterHint"></span>
+            </div>
+            <div class="bar" aria-hidden="true"><span id="waterBar" style="width:0%"></span></div>
           </div>
-          <span class="pill" id="noteSaved">salvo</span>
         </div>
-        <p class="muted">Escreva o que quiser: listas, lembretes, ideias, sentimentos. Fica salvo só aqui no seu celular.</p>
-        <textarea class="notes-area" id="notesArea" placeholder="Escreva aqui..." rows="12"></textarea>
-      </div>
 
-      <div class="card card-message">
-        <p class="message-eyebrow">um recadinho</p>
-        <p class="message-text">"Constância vence intensidade. O resto é conversa."</p>
-      </div>
-      <div class="card card-soft">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Rotação hoje</p>
-            <h2 class="card-title">Nota atômica do dia</h2>
-          </div>
-          <span class="pill" id="dashRotation"></span>
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Treino de hoje</h2><span class="count-chip" id="trainWeekCount">0 na semana</span></div>
+          <p class="muted small-note" style="margin-top:0">Um toque: treinei + tipo. Detalhe de carga e exercício fica no nutriOS/Logbook, não aqui. Sem XP, sem streak: descanso e viagem não punem.</p>
+          <div class="chip-row" id="trainRow"></div>
+          <p class="muted small-note" id="trainMsg" aria-live="polite"></p>
         </div>
-      </div>
-    </section>
 
-    <!-- ROTAÇÃO -->
-    <section class="panel" id="panel-rotacao">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Leitura diária</p>
-            <h2 class="card-title">Rotação de notas atômicas</h2>
-          </div>
-          <span class="pill" id="rotationDate"></span>
+        <div class="card" id="rotationCardWrap">
+          <div class="card-head"><h2 class="card-title">Rotação do second brain</h2></div>
+          <div id="rotationBody"></div>
+          <p class="muted small-note" id="rotationMsg" aria-live="polite"></p>
         </div>
-        <div id="rotationCard" class="card-soft" hidden></div>
-        <div id="rotationEmpty" class="empty-state">Sem catálogo de rotação disponível ainda.</div>
-        <p id="rotationMsg" class="muted small-note" aria-live="polite"></p>
-        <ul class="rotation-history" id="rotationHistory"></ul>
-      </div>
-    </section>
 
-    <!-- TREINO -->
-    <section class="panel" id="panel-treino">
-      <div class="card train-hero">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Treino</p>
-            <h2 class="card-title">Sua rotina em jogo</h2>
-          </div>
-          <span class="pill" id="trainLevel">Nível 1</span>
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Fechamento do dia</h2><span class="count-chip" id="closeCount">0/5</span></div>
+          <p class="muted small-note" style="margin-top:0">Cinco toques e o dia entra no histórico que alimenta a revisão de domingo. Nada é apagado na virada.</p>
+          <div id="closingRows"></div>
         </div>
-        <div class="train-stats">
-          <div><b id="trainXp">0</b><span>XP total</span></div>
-          <div><b id="trainStreak">0</b><span>dias seguidos</span></div>
-          <div><b id="trainWeek">0/3</b><span>meta da semana</span></div>
-        </div>
-        <div class="train-xpbar"><span id="trainXpBar"></span></div>
-        <p class="muted small-note" id="trainNext"></p>
-        <div class="train-weekbar"><span id="trainWeekBar"></span></div>
-      </div>
+      </section>
 
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Registro rápido</p>
-            <h2 class="card-title">Registrar treino</h2>
-          </div>
-        </div>
-        <form class="train-form" id="trainForm" autocomplete="off">
-          <select class="input" id="trainType" aria-label="Tipo de treino">
-            <option>Musculação</option>
-            <option>Futsal</option>
-            <option>Cardio</option>
-            <option>Mobilidade</option>
-            <option>Outro</option>
-          </select>
-          <input class="input" id="trainDate" type="date" aria-label="Data do treino" />
-          <input class="input" id="trainMinutes" type="number" min="5" max="300" step="5" placeholder="Minutos" aria-label="Duração em minutos" />
-          <select class="input" id="trainIntensity" aria-label="Intensidade">
-            <option value="leve">Leve</option>
-            <option value="media" selected>Média</option>
-            <option value="forte">Forte</option>
-          </select>
-          <button class="btn-primary-soft" type="submit">Registrar +XP</button>
-        </form>
-        <p class="muted small-note" id="trainMsg" aria-live="polite"></p>
-      </div>
+      <!-- ============ SEMANA / PLACAR ============ -->
+      <section class="panel" id="panel-semana" role="tabpanel" aria-label="Semana e placar" hidden>
+        <header class="hero">
+          <p class="eyebrow">Semana / Placar</p>
+          <h1 id="weekTitle">Sua semana</h1>
+          <p class="hero-date" id="weekRange"></p>
+          <p class="hero-quote" id="weekSummary"></p>
+        </header>
 
-      <div class="card card-soft">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Conquistas</p>
-            <h2 class="card-title">Marcos</h2>
-          </div>
-          <span class="pill" id="trainBadgeCount">0/6</span>
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Intenções da semana</h2><span class="count-chip" id="dayCount">0/0</span></div>
+          <p class="muted small-note" style="margin-top:0">Intenção, não agenda: a verdade do horário é o Google Agenda. Aqui é o que você quer que aconteça em cada dia.</p>
+          <div class="week-grid" id="weekGrid"></div>
+          <h3 id="dayEditorTitle" style="margin:0 0 10px"></h3>
+          <ul class="todo-list" id="dayList"></ul>
+          <form class="inline-form" id="dayForm" autocomplete="off">
+            <input class="input" id="dayInput" type="text" maxlength="120" placeholder="Intenção para este dia" aria-label="Intenção para este dia" />
+            <button class="btn-primary-soft" type="submit">Adicionar</button>
+          </form>
         </div>
-        <div class="badge-grid" id="trainBadges"></div>
-      </div>
 
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Histórico</p>
-            <h2 class="card-title">Últimos treinos</h2>
-          </div>
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Revisão das áreas</h2><span class="count-chip" id="areasAverage">—</span></div>
+          <p class="muted small-note" style="margin-top:0">Card de revisão da semana (domingo). Na virada, a semana é arquivada no histórico antes de zerar — placar não se apaga.</p>
+          <div id="areasBody"></div>
         </div>
-        <ul class="train-history" id="trainHistory"></ul>
-      </div>
-    </section>
 
-    <!-- SUGESTÕES -->
-    <section class="panel" id="panel-sugestoes">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Feedback</p>
-            <h2 class="card-title">Suas ideias para o Life OS</h2>
-          </div>
-          <span class="pill pill-rose">ideias</span>
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Histórico arquivado</h2></div>
+          <div id="historyBody"></div>
         </div>
-        <p class="muted">Escreva o que faria o Life OS ficar mais a sua cara. A ideia fica guardada aqui, só pra você.</p>
-        <textarea class="notes-area" id="suggestionText" placeholder="Ex: queria um espaço para os meus estudos...&#10;ou um lembrete do remédio..." rows="4"></textarea>
-        <div class="suggestion-actions">
-          <button type="button" class="btn-primary-soft" id="suggestionSave">Guardar ideia</button>
-          <button type="button" class="btn-ghost" id="suggestionCopy">Copiar</button>
-        </div>
-        <p class="muted small-note" id="suggestionMsg" aria-live="polite"></p>
-      </div>
+      </section>
 
-      <div class="card card-soft">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Guardadas</p>
-            <h2 class="card-title">Ideias guardadas</h2>
-          </div>
-          <span class="pill" id="suggestionCount">0</span>
-        </div>
-        <p class="muted">Ficam salvas aqui para você lembrar. Ficam só aqui.</p>
-        <ul class="suggestion-list" id="suggestionList"></ul>
-      </div>
-    </section>
+      <!-- ============ CONTEÚDO ============ -->
+      <section class="panel" id="panel-conteudo" role="tabpanel" aria-label="Conteúdo" hidden>
+        <header class="hero">
+          <p class="eyebrow">Conteúdo · @besuzart_nut_edf</p>
+          <h1>Placar de conteúdo</h1>
+          <p class="hero-quote">Número editável por você, sem invenção: o que estiver zerado está zerado até você preencher.</p>
+        </header>
 
-    <!-- SPOTIFY -->
-    <section class="panel" id="panel-spotify">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Trilha sonora</p>
-            <h2 class="card-title">Spotify</h2>
-          </div>
-          <span class="pill">embed</span>
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Seguidores rumo a 10 mil</h2></div>
+          <p class="score-big" id="followersBig">— <small>preencha abaixo</small></p>
+          <div class="bar" aria-hidden="true"><span id="followersBar" style="width:0%"></span></div>
+          <p class="muted small-note" id="followersHint"></p>
+          <form class="edit-row" id="followersForm" autocomplete="off">
+            <input class="input" id="followersInput" type="number" min="0" step="1" inputmode="numeric" placeholder="Seguidores hoje (ex.: 4352)" aria-label="Seguidores hoje" />
+            <button class="btn-primary-soft" type="submit">Atualizar placar</button>
+          </form>
         </div>
-        <p class="muted">Cole o link de uma playlist, álbum, faixa ou artista. O player toca aqui dentro, sem precisar de conta.</p>
-        <form class="spotify-form" id="spotifyForm" autocomplete="off">
-          <input class="input" id="spotifyUrl" type="url" placeholder="https://open.spotify.com/playlist/..." />
-          <button class="btn-primary-soft" type="submit">Carregar</button>
-        </form>
-        <p class="muted small-note" id="spotifyMsg" aria-live="polite"></p>
-        <div class="spotify-actions" id="spotifyActions" hidden>
-          <a class="btn-ghost" id="spotifyOpen" href="#" target="_blank" rel="noopener">Abrir no Spotify</a>
-          <button class="btn-ghost" id="spotifyClear" type="button">Remover</button>
-        </div>
-      </div>
 
-      <div class="card card-soft">
-        <div class="card-head">
-          <div>
-            <p class="card-eyebrow">Player</p>
-            <h2 class="card-title" id="spotifyTitle">Nada carregado</h2>
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Cupom Alpha SUZARTB</h2></div>
+          <p class="score-big" id="couponBig">— <small>preencha abaixo</small></p>
+          <div class="bar" aria-hidden="true"><span id="couponBar" style="width:0%"></span></div>
+          <p class="muted small-note" id="couponHint">Meta: primeiro saque de R$ 100 (= R$ 1.000 em vendas líquidas, comissão de 10%).</p>
+          <form class="edit-row" id="couponForm" autocomplete="off">
+            <input class="input" id="couponInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Comissão acumulada em R$" aria-label="Comissão acumulada em reais" />
+            <button class="btn-primary-soft" type="submit">Atualizar saldo</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Limites duros</h2></div>
+          <div id="countersBody"></div>
+          <p class="muted small-note">Novelinha: máximo 2 por semana, nem pedindo a terceira. Carrossel: teste de 1 por dia às 19h30 até 12/01/2027; decisão do ritmo em 13/01/2027.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Post atual</h2></div>
+          <form id="postForm" autocomplete="off">
+            <label class="field-label" for="postTitle" style="margin-top:0">Título do post</label>
+            <input class="input" id="postTitle" type="text" maxlength="120" placeholder="Ex.: WHEY ou PLANTA?" />
+            <label class="field-label" for="postStatus">Status verdadeiro</label>
+            <select class="input" id="postStatus">
+              <option value="">Sem post no momento</option>
+              <option value="aguardando">Aguardando sua aprovação</option>
+              <option value="aprovado">Aprovado por você</option>
+              <option value="agendado">Agendado</option>
+              <option value="publicado">Publicado (conferido no Instagram)</option>
+            </select>
+            <div class="data-actions"><button class="btn-primary-soft" type="submit">Salvar post</button></div>
+          </form>
+          <p class="muted small-note" id="postMsg" aria-live="polite"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Fila de conteúdo</h2><span class="count-chip" id="contentQueueCount">0</span></div>
+          <p class="muted small-note" style="margin-top:0">Capturas roteadas para conteúdo e notas da rotação que você mandou virar conteúdo.</p>
+          <ul class="capture-list" id="contentQueue"></ul>
+        </div>
+      </section>
+
+
+      <!-- ============ ESTUDOS ============ -->
+      <section class="panel" id="panel-estudos" role="tabpanel" aria-label="Estudos" hidden>
+        <header class="hero">
+          <p class="eyebrow">Estudos · Nutrição + Educação Física</p>
+          <h1>Mente afiada, corpo afiado</h1>
+          <p class="hero-quote">UNEX Itabuna e Anhanguera semipresencial. Sessão registrada aqui vira placar da semana e alimenta a revisão de domingo — sem streak, sem culpa.</p>
+        </header>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Placar de estudo</h2><span class="count-chip" id="studyWeekChip">0 min na semana</span></div>
+          <p class="score-big" id="studyTodayBig">0 min <small>hoje</small></p>
+          <div class="ticks" id="studyTicks" aria-hidden="true"></div>
+          <p class="muted small-note" id="studyHint"></p>
+          <form class="edit-row" id="studyGoalForm" autocomplete="off">
+            <input class="input" id="studyGoalInput" type="number" min="0" step="10" inputmode="numeric" placeholder="Meta da semana em minutos (ex.: 300)" aria-label="Meta de estudo da semana em minutos" />
+            <button class="btn-primary-soft" type="submit">Salvar meta</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Sessão de foco</h2></div>
+          <p class="timer-big" id="studyTimer">25:00</p>
+          <div class="chip-row" id="studyDurations" role="group" aria-label="Duração da sessão">
+            <button type="button" class="chip-btn" data-min="15">15 min</button>
+            <button type="button" class="chip-btn active" data-min="25">25 min</button>
+            <button type="button" class="chip-btn" data-min="50">50 min</button>
+          </div>
+          <label class="field-label" for="studySubject">Matéria / assunto</label>
+          <input class="input" id="studySubject" type="text" maxlength="80" list="studySubjectList" placeholder="Ex.: Morfofisiologia, cinesiologia, estatística" />
+          <datalist id="studySubjectList">
+            <option value="Nutrição — UNEX"></option><option value="Educação Física — Anhanguera"></option>
+            <option value="Morfofisiologia"></option><option value="Cinesiologia"></option>
+            <option value="Estatística"></option><option value="Second brain / Obsidian"></option>
+          </datalist>
+          <div class="data-actions">
+            <button type="button" class="btn-primary" id="studyTimerBtn">Começar</button>
+            <button type="button" class="btn-ghost" id="studyTimerReset">Zerar</button>
+            <button type="button" class="btn-primary-soft" id="studyLogBtn">Registrar sessão</button>
+          </div>
+          <p class="muted small-note" id="studyMsg" aria-live="polite"></p>
+          <ul class="history-list" id="studyHistory"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Próximos passos</h2><span class="count-chip" id="studyTaskCount">0</span></div>
+          <ul class="todo-list" id="studyTaskList"></ul>
+          <form class="inline-form" id="studyTaskForm" autocomplete="off">
+            <input class="input" id="studyTaskInput" type="text" maxlength="140" placeholder="Nova tarefa de estudo" aria-label="Nova tarefa de estudo" />
+            <button class="btn-primary-soft" type="submit">Adicionar</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Prazos UNEX 2027.1</h2></div>
+          <ul class="routine-list">
+            <li class="routine-item"><span class="routine-time">05/01</span><span class="routine-what">Escolher as matérias, às 10h<small>Depois da academia. Rematrícula já paga.</small></span></li>
+            <li class="routine-item"><span class="routine-time">11/01</span><span class="routine-what">Fim do recesso do atendimento UNEX</span></li>
+            <li class="routine-item"><span class="routine-time">18/01</span><span class="routine-what">Atualidades em Foco para veteranos<small>Online, até 4 pontos de OATs. Prazo final: 31/05/2027.</small></span></li>
+            <li class="routine-item"><span class="routine-time">17/05</span><span class="routine-what">APA presencial, 17 a 21/05/2027<small>Até 16 pontos.</small></span></li>
+          </ul>
+          <p class="muted small-note">Avaliação: VA1, VA2, OATs e final. Horário do escritório de contabilidade continua a confirmar — não inventado aqui.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Capturar para o second brain</h2></div>
+          <p class="muted small-note" style="margin-top:0">Ideia, conceito ou dúvida de aula: cai na captura única roteada para o Obsidian e o Jarvis tria.</p>
+          <form class="inline-form" id="studyCaptureForm" autocomplete="off">
+            <input class="input" id="studyCaptureInput" type="text" maxlength="300" placeholder="Ex.: conceito de aula que vira conteúdo" aria-label="Captura de estudo" />
+            <button class="btn-primary-soft" type="submit">Guardar</button>
+          </form>
+          <p class="muted small-note" id="studyCaptureMsg" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- ============ LEITURA ============ -->
+      <section class="panel" id="panel-leitura" role="tabpanel" aria-label="Leitura" hidden>
+        <header class="hero">
+          <p class="eyebrow">Leitura · Kindle</p>
+          <h1>Sua biblioteca</h1>
+          <p class="hero-quote" id="readingSummary">Os livros que você já tem, os enviados para conferir e a fila de repertório — com capa, progresso e um toque para registrar.</p>
+        </header>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Lendo agora</h2><span class="count-chip" id="readingNowCount">0</span></div>
+          <div class="shelf" id="readingNow"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Estante</h2><span class="count-chip" id="bookCount">0</span></div>
+          <input class="input" id="bookSearch" type="search" placeholder="Buscar título ou autor" aria-label="Buscar livro" />
+          <div class="chip-row" id="bookFilters" style="margin-top:12px" role="group" aria-label="Filtrar livros">
+            <button type="button" class="chip-btn active" data-filter="todos">Todos</button>
+            <button type="button" class="chip-btn" data-filter="lendo">Lendo</button>
+            <button type="button" class="chip-btn" data-filter="kindle">No Kindle</button>
+            <button type="button" class="chip-btn" data-filter="conferir">Conferir chegada</button>
+            <button type="button" class="chip-btn" data-filter="fila">Fila</button>
+            <button type="button" class="chip-btn" data-filter="lido">Lidos</button>
+          </div>
+          <p class="muted small-note">“Conferir chegada” = enviado ao Kindle sem confirmação de que caiu na biblioteca. Toque no status para mudar: Quero ler → Lendo → Lido.</p>
+          <div class="book-grid" id="bookGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Adicionar livro</h2></div>
+          <form id="bookForm" autocomplete="off">
+            <label class="field-label" for="bookTitle" style="margin-top:0">Título</label>
+            <input class="input" id="bookTitle" type="text" maxlength="120" placeholder="Título do livro" />
+            <label class="field-label" for="bookAuthor">Autor</label>
+            <input class="input" id="bookAuthor" type="text" maxlength="80" placeholder="Autor" />
+            <div class="data-actions"><button class="btn-primary-soft" type="submit">Adicionar à estante</button></div>
+          </form>
+          <p class="muted small-note" id="bookMsg" aria-live="polite"></p>
+          <p class="muted small-note">Regra do thesauros: terminou um livro, ele entra com 5 conceitos nomeados. Anote os conceitos no campo de cada livro.</p>
+        </div>
+      </section>
+
+      <!-- ============ AJUSTES ============ -->
+      <section class="panel" id="panel-ajustes" role="tabpanel" aria-label="Ajustes" hidden>
+        <header class="hero">
+          <p class="eyebrow">Ajustes</p>
+          <h1>Conta, aparência e dados</h1>
+        </header>
+
+        <div class="card">
+          <div class="setting-group">
+            <p class="setting-label">Conta e sincronização</p>
+            <p class="muted small-note">Mesma conta do nutriOS. No iPhone: abra no Safari, entre com a mesma conta e toque em Compartilhar → Adicionar à Tela de Início.</p>
+            <div id="syncLoginForm">
+              <input class="input" id="syncEmail" type="email" autocomplete="email" placeholder="Seu e-mail" aria-label="Seu e-mail" />
+              <input class="input" id="syncPass" type="password" autocomplete="current-password" placeholder="Sua senha" aria-label="Sua senha" style="margin-top:8px" />
+              <div class="data-actions">
+                <button type="button" class="btn-primary" id="syncLoginBtn">Entrar e sincronizar</button>
+                <button type="button" class="btn-ghost" id="syncSignupBtn">Criar conta</button>
+              </div>
+            </div>
+            <div id="syncLoggedBox" hidden>
+              <p class="muted" id="syncWho"></p>
+              <div class="data-actions">
+                <button type="button" class="btn-primary-soft" id="syncNowBtn">Sincronizar agora</button>
+                <button type="button" class="btn-ghost" id="syncLogoutBtn">Sair</button>
+              </div>
+            </div>
+            <p class="muted small-note" id="syncStatus" aria-live="polite"></p>
+          </div>
+
+          <div class="setting-group">
+            <p class="setting-label">Tema</p>
+            <p class="muted small-note">Três temas na opção B. Se o seu tema antigo saiu, ele migrou para o Inicial sem apagar o resto dos ajustes.</p>
+            <div class="choice-row" id="themeChoices">
+              <button type="button" class="choice-btn" data-theme="inicial" style="--dot:#111111"><span class="theme-dot"></span>Inicial (claro)</button>
+              <button type="button" class="choice-btn" data-theme="noite-laranja" style="--dot:#ff7a1a"><span class="theme-dot"></span>Noite Laranja (escuro)</button>
+              <button type="button" class="choice-btn" data-theme="dropify" style="--dot:#5a4bd1"><span class="theme-dot"></span>Dropify</button>
+            </div>
+            <label class="field-label" for="setName">Seu nome</label>
+            <input class="input" id="setName" type="text" maxlength="24" placeholder="Bernardo" />
+            <p class="setting-label" style="margin-top:16px">Tamanho da fonte</p>
+            <div class="choice-row" id="fontChoices">
+              <button type="button" class="choice-btn" data-font="normal">Normal</button>
+              <button type="button" class="choice-btn" data-font="grande">Grande</button>
+              <button type="button" class="choice-btn" data-font="maior">Maior</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <p class="setting-label">Acessibilidade</p>
+            <label class="toggle-row"><span>Leitura confortável</span><input type="checkbox" class="toggle-input" id="setDyslexia" /></label>
+            <label class="toggle-row"><span>Reduzir movimento</span><input type="checkbox" class="toggle-input" id="setMotion" /></label>
+            <label class="toggle-row"><span>Contraste alto</span><input type="checkbox" class="toggle-input" id="setContrast" /></label>
+            <label class="toggle-row"><span>Vidro fosco (translúcido)</span><input type="checkbox" class="toggle-input" id="setGlass" /></label>
+          </div>
+
+          <div class="setting-group">
+            <p class="setting-label">Seus dados</p>
+            <div class="data-actions">
+              <button type="button" class="btn-ghost" id="exportBtn">Guardar cópia (baixar)</button>
+              <label class="btn-ghost" for="importInput" style="min-height:44px">Trazer cópia</label>
+              <input id="importInput" type="file" accept="application/json" hidden />
+              <button type="button" class="btn-ghost" id="installBtn" hidden>Instalar aplicativo</button>
+            </div>
+            <p class="muted small-note">A cópia guarda estado e ajustes neste arquivo. Importar estado incompleto não derruba o app: o que faltar é completado com padrão.</p>
+            <p class="muted small-note" id="settingsMsg" aria-live="polite"></p>
+          </div>
+
+          <div class="setting-group">
+            <p class="setting-label">Recomeçar</p>
+            <p class="muted small-note">Apaga deste aparelho <strong>e da nuvem</strong> (se estiver logado), sai da conta e limpa a sessão — para não ressuscitar no próximo login.</p>
+            <button type="button" class="btn-danger" id="resetAllBtn">Apagar tudo</button>
           </div>
         </div>
-        <div class="spotify-player" id="spotifyPlayer">
-          <div class="spotify-placeholder">
-            <p>Cole um link acima para começar.</p>
-            <p class="muted small-note">Precisa de internet para tocar. Offline, o player não carrega.</p>
-          </div>
-        </div>
-        <p class="muted small-note">O embed não exige login para conteúdo público. Alguns álbuns podem tocar só prévia de 30s sem conta.</p>
-      </div>
-    </section>
+        <p class="footer" id="footerText">Life OS · Bernardo</p>
+      </section>
     </main>
-
-    <footer class="footer">
-      <p id="footerText">Life OS · feito para Bernardo</p>
-      <button class="btn-ghost btn-tiny" id="installBtn" type="button" hidden>Instalar app</button>
-    </footer>
   </div>
 
-  <div class="settings-overlay" id="settingsOverlay" aria-hidden="true">
-    <div class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-      <div class="settings-head">
-        <div>
-          <p class="card-eyebrow">Do seu jeitinho</p>
-          <h2 class="card-title" id="settingsTitle">Ajustes do Life OS</h2>
-        </div>
-        <button class="btn-ghost" id="closeSettingsBtn" type="button">Fechar</button>
-      </div>
-      <p class="muted" style="margin-bottom:14px;">Você manda aqui. Com login, sincroniza entre iPhone, tablet e notebook — e o Jarvis consegue jogar prioridade, nota, ideia e data aqui da conversa.</p>
-
-
-      <div class="setting-group">
-        <p class="setting-label">Conta e sincronização (Jarvis + iPhone)</p>
-        <p class="muted small-note" style="margin-top:-2px;margin-bottom:10px;">Mesma conta do nutriOS. No iPhone: abra este link no Safari, entre com a mesma conta e toque em Compartilhar → Adicionar à Tela de Início. Vira aplicativo.</p>
-        <div id="syncLoginForm">
-          <input class="input" id="syncEmail" type="email" autocomplete="email" placeholder="Seu e-mail" />
-          <input class="input" id="syncPass" type="password" autocomplete="current-password" placeholder="Sua senha" style="margin-top:8px;" />
-          <div class="data-actions" style="margin-top:10px;">
-            <button type="button" class="btn-primary-soft" id="syncLoginBtn">Entrar e sincronizar</button>
-            <button type="button" class="btn-ghost" id="syncSignupBtn">Criar conta</button>
-          </div>
-        </div>
-        <div id="syncLoggedBox" hidden>
-          <p class="muted small-note" id="syncWho"></p>
-          <div class="data-actions" style="margin-top:8px;">
-            <button type="button" class="btn-primary-soft" id="syncNowBtn">Sincronizar agora</button>
-            <button type="button" class="btn-ghost" id="syncLogoutBtn">Sair</button>
-          </div>
-        </div>
-        <p class="muted small-note" id="syncStatus" aria-live="polite" style="margin-top:8px;"></p>
-      </div>
-
-      <div class="setting-group">
-        <p class="setting-label">Seu nome</p>
-        <input class="input" id="setName" type="text" maxlength="24" placeholder="Seu nome" />
-      </div>
-
-      <div class="setting-group">
-        <p class="setting-label">Tema</p>
-        <p class="muted small-note" style="margin-top:-2px;margin-bottom:10px;">Dez temas, um sistema: fundo, cards, navegação e botões mudam junto.</p>
-        <div class="choice-row theme-grid" id="themeChoices">
-          <button type="button" class="choice-btn" data-theme="inicial" style="--dot:#111111"><span class="theme-dot"></span>Inicial</button>
-          <button type="button" class="choice-btn" data-theme="finexy" style="--dot:#d63c14"><span class="theme-dot"></span>Finexy</button>
-          <button type="button" class="choice-btn" data-theme="noite-laranja" style="--dot:#ff7a1a"><span class="theme-dot"></span>Noite Laranja</button>
-          <button type="button" class="choice-btn" data-theme="dropify" style="--dot:#6d5df0"><span class="theme-dot"></span>Dropify</button>
-          <button type="button" class="choice-btn" data-theme="wise" style="--dot:#f5e663"><span class="theme-dot"></span>Wise</button>
-          <button type="button" class="choice-btn" data-theme="skillset" style="--dot:#2f2f2f"><span class="theme-dot"></span>Skillset</button>
-          <button type="button" class="choice-btn" data-theme="webdesign" style="--dot:#000000"><span class="theme-dot"></span>Web Design</button>
-          <button type="button" class="choice-btn" data-theme="anjey" style="--dot:#3b2418"><span class="theme-dot"></span>Anjey</button>
-          <button type="button" class="choice-btn" data-theme="pulsetrack" style="--dot:#65a30d"><span class="theme-dot"></span>PulseTrack</button>
-          <button type="button" class="choice-btn" data-theme="fusion" style="--dot:#e65300"><span class="theme-dot"></span>Fusion</button>
-        </div>
-      </div>
-
-      <div class="setting-group">
-        <p class="setting-label">Translúcido</p>
-        <label class="toggle-row"><span>Vidro fosco nos cards e na navegação</span><input type="checkbox" id="setGlass" class="toggle-input" checked /></label>
-      </div>
-
-      <div class="setting-group">
-        <p class="setting-label">Tamanho da letra</p>
-        <div class="choice-row" id="fontChoices">
-          <button type="button" class="choice-btn" data-font="normal">Normal</button>
-          <button type="button" class="choice-btn" data-font="grande">Grande</button>
-          <button type="button" class="choice-btn" data-font="maior">Maior</button>
-        </div>
-      </div>
-
-      <div class="setting-group">
-        <p class="setting-label">Leitura confortável</p>
-        <label class="toggle-row"><span>Texto mais espaçado e fácil de ler</span><input type="checkbox" id="setDyslexia" class="toggle-input" /></label>
-        <label class="toggle-row"><span>Menos movimento/animações</span><input type="checkbox" id="setMotion" class="toggle-input" /></label>
-        <label class="toggle-row"><span>Contraste mais forte</span><input type="checkbox" id="setContrast" class="toggle-input" /></label>
-      </div>
-
-      <div class="setting-group">
-        <p class="setting-label">Abas para mostrar</p>
-        <p class="muted small-note" style="margin-top:-2px;margin-bottom:10px;">Esconda o que você não usa. Dá para ligar de novo quando quiser.</p>
-        <div class="toggle-grid">
-          <label class="toggle-row"><span>Dashboard</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="dashboard" /></label>
-          <label class="toggle-row"><span>Hoje</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="hoje" checked disabled /></label>
-          <label class="toggle-row"><span>Semana</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="semana" /></label>
-          <label class="toggle-row"><span>Áreas</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="areas" /></label>
-          <label class="toggle-row"><span>Cuidados</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="autocuidado" /></label>
-          <label class="toggle-row"><span>Notas</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="notas" /></label>
-          <label class="toggle-row"><span>Rotação</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="rotacao" /></label>
-          <label class="toggle-row"><span>Treino</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="treino" /></label>
-          <label class="toggle-row"><span>Ideias</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="sugestoes" /></label>
-          <label class="toggle-row"><span>Spotify</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="spotify" /></label>
-        </div>
-      </div>
-
-      <div class="setting-group">
-        <p class="setting-label">Sua conta (seus dados)</p>
-        <div class="data-actions">
-          <button type="button" class="btn-ghost" id="exportBtn">Guardar cópia (baixar)</button>
-          <label class="btn-ghost btn-photo" for="importInput">Trazer cópia</label>
-          <input id="importInput" type="file" accept="application/json" hidden />
-        </div>
-        <p class="muted small-note">A cópia guarda suas tarefas, notas e fotos neste arquivo. Nada vai para a internet.</p>
-        <p class="muted small-note" id="settingsMsg" aria-live="polite"></p>
-      </div>
-
-      <div class="setting-group setting-danger">
-        <p class="setting-label">Recomeçar</p>
-        <button type="button" class="btn-ghost btn-danger" id="resetAllBtn">Apagar tudo deste aparelho</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="config.js?v=lifeos-v8"></script>
-  <script src="cloud.js?v=lifeos-v8"></script>
-  <script src="app.js?v=lifeos-v8"></script>
+  <script src="config.js?v=lifeos-v10"></script>
+  <script src="cloud.js?v=lifeos-v10"></script>
+  <script src="app.js?v=lifeos-v10"></script>
 </body>
 </html>
