@@ -1,26 +1,38 @@
 {
-  "name": "Life OS",
-  "short_name": "Life OS",
-  "description": "Seu sistema operacional pessoal: dia, estudos, treino e planos.",
+  "name": "lifeOS",
+  "short_name": "lifeOS",
+  "description": "lifeOS do Bernardo: hoje, semana, conteúdo, estudos e leitura.",
+  "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#060807",
-  "theme_color": "#060807",
-  "orientation": "portrait-primary",
+  "background_color": "#e9e9e7",
+  "theme_color": "#e9e9e7",
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "icons/lifeos-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/lifeos-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icons/lifeos-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/lifeos-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

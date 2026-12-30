@@ -1,17 +1,20 @@
-const CACHE_NAME = 'life-os-v15-logo';
+const CACHE_NAME = 'life-os-v16-manifest';
 const ASSETS = [
   './',
   './index.html',
-  './themes.css?v=lifeos-v15',
-  './design.css?v=lifeos-v15',
-  './app.js?v=lifeos-v15',
-  './config.js?v=lifeos-v15',
-  './cloud.js?v=lifeos-v15',
-  './manifest.json',
+  './themes.css?v=lifeos-v16',
+  './design.css?v=lifeos-v16',
+  './app.js?v=lifeos-v16',
+  './config.js?v=lifeos-v16',
+  './cloud.js?v=lifeos-v16',
+  './manifest.json?v=lifeos-v16',
   './rotation-notes.json',
-  './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/lifeos-icon.svg',
+  './icons/lifeos-icon-180.png',
+  './icons/lifeos-icon-192.png',
+  './icons/lifeos-icon-512.png',
+  './icons/lifeos-maskable-192.png',
+  './icons/lifeos-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
