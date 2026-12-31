@@ -1374,5 +1374,93 @@
     "excerpt": "Nota atômica criada a partir da transcrição (documentário/dramatização sobre a evolução da saúde pública brasileira, do início do século XX até o SUS pós-Pacto pela Saúde). As datas em negrito são conhecimento geral consolidado; o restante ",
     "path": "Resources/Nutrição/Notas Atômicas/História da saúde pública no Brasil.md",
     "wiki": "[[História da saúde pública no Brasil]]"
+  },
+  {
+    "id": "areas-criacao-de-conteudo-controle-de-gravacao-md",
+    "title": "Controle de Gravação",
+    "area": "Criação de Conteúdo",
+    "tags": [
+      "conteúdo"
+    ],
+    "excerpt": "Controle de Gravação Painei de gravação dos roteiros de vídeo. Acompanha cada conteúdo do roteiro pronto até a publicação. Ciclo: 🎬 gravar → ✂️ editar → ✅ revisar → 📤 publicar → 📊 acompanhar --- Fila de gravação | | Conteúdo | Roteiro | Duração | Status | Data marcada | Publicado",
+    "path": "Areas/Criação de Conteúdo/Controle de Gravação.md",
+    "wiki": "[[Controle de Gravação]]"
+  },
+  {
+    "id": "areas-criacao-de-conteudo-moneyprinterv2-md",
+    "title": "MoneyPrinterV2",
+    "area": "Criação de Conteúdo",
+    "tags": [
+      "conteúdo"
+    ],
+    "excerpt": "MoneyPrinterV2 (MoneyPrinterTurbo) !info O que é MoneyPrinterTurbo (repositório oficial: harry0703/MoneyPrinterTurbo) é uma ferramenta open-source de automação de Shorts/Reels. Ela gera o vídeo curto a partir de um roteiro de texto fornecido por você, combinando: - LLM (roteiro/l",
+    "path": "Areas/Criação de Conteúdo/MoneyPrinterV2.md",
+    "wiki": "[[MoneyPrinterV2]]"
+  },
+  {
+    "id": "areas-criacao-de-conteudo-pool-de-ideias-md",
+    "title": "Pool de Ideias",
+    "area": "Criação de Conteúdo",
+    "tags": [
+      "conteúdo"
+    ],
+    "excerpt": "Pool de Ideias Backlog de ideias de conteúdo para o Calendário de Conteúdo. Pode ser alimentado pelo comando /conteudo (geração com ângulo único) ou manualmente a qualquer momento. Status: 📥 ideia bruta → 🔍 desenvolvendo → ✅ pronto p/ gravar → 🎬 publicado · 📦 arquivado Idéias em ",
+    "path": "Areas/Criação de Conteúdo/Pool de Ideias.md",
+    "wiki": "[[Pool de Ideias]]"
+  },
+  {
+    "id": "areas-criacao-de-conteudo-roteiros-roteiro-1-janela-anabolica-md",
+    "title": "Roteiro 1 - Janela Anabólica",
+    "area": "Criação de Conteúdo",
+    "tags": [
+      "conteúdo"
+    ],
+    "excerpt": "Roteiro 1 - Janela Anabólica Estratégia de origem Estratégias de Vídeo1. Desmistificar Mitos Informações gerais - Pilar: 🥗 Nutrição - Formato: Short / Reel (vertical, 9:16) - Duração: ~45s - Público-alvo: jovens que treinam musculação, tomam whey e se preocupam em \"perder o ganho",
+    "path": "Areas/Criação de Conteúdo/Roteiros/Roteiro 1 - Janela Anabólica.md",
+    "wiki": "[[Roteiro 1 - Janela Anabólica]]"
+  },
+  {
+    "id": "areas-criacao-de-conteudo-roteiros-roteiro-10-treinar-ate-a-falha-md",
+    "title": "Roteiro 10 - Treinar Até a Falha",
+    "area": "Criação de Conteúdo",
+    "tags": [
+      "conteúdo"
+    ],
+    "excerpt": "Roteiro 10 - Treinar Até a Falha Estratégia de origem Correção de mito comum na academia (falha x desistência) — ver Estratégias de Vídeo. Formato de contraste: \"você faz X, o certo é Y\". Informações gerais - Pilar: 🏋️ Educação Física / Treino - Formato: Short / Reel (vertical, 9",
+    "path": "Areas/Criação de Conteúdo/Roteiros/Roteiro 10 - Treinar Até a Falha.md",
+    "wiki": "[[Roteiro 10 - Treinar Até a Falha]]"
+  },
+  {
+    "id": "areas-criacao-de-conteudo-roteiros-roteiro-2-treino-curto-e-forca-md",
+    "title": "Roteiro 2 - Treino Curto e Força",
+    "area": "Criação de Conteúdo",
+    "tags": [
+      "conteúdo"
+    ],
+    "excerpt": "Roteiro 2 - Treino Curto e Força Estratégia de origem Estratégias de Vídeo7. Reagir a Pesquisa (Científica) Informações gerais - Pilar: 🏋️ Educação Física / Treino - Formato: Short / Reel (vertical, 9:16) - Duração: ~50s - Público-alvo: quem treina musculação mas tem pouco tempo ",
+    "path": "Areas/Criação de Conteúdo/Roteiros/Roteiro 2 - Treino Curto e Força.md",
+    "wiki": "[[Roteiro 2 - Treino Curto e Força]]"
+  },
+  {
+    "id": "areas-criacao-de-conteudo-roteiros-roteiro-4-cutting-leve-e-sustentavel-md",
+    "title": "Roteiro 4 - Cutting Leve e Sustentável",
+    "area": "Criação de Conteúdo",
+    "tags": [
+      "conteúdo"
+    ],
+    "excerpt": "Roteiro 4 - Cutting Leve e Sustentável (sem destruir a rotina) Estratégia de origem Estratégias de Vídeo1. Desmistificar Mitos / Estratégias de Vídeo7. Reagir a Pesquisa (Científica) Informações gerais - Pilar: 🥗 Nutrição - Formato: Short / Reel (vertical, 9:16) - Duração: ~50s -",
+    "path": "Areas/Criação de Conteúdo/Roteiros/Roteiro 4 - Cutting Leve e Sustentável.md",
+    "wiki": "[[Roteiro 4 - Cutting Leve e Sustentável]]"
+  },
+  {
+    "id": "areas-criacao-de-conteudo-roteiros-roteiro-5-sono-anabolizante-natural-md",
+    "title": "Roteiro 5 - Sono Anabolizante Natural",
+    "area": "Criação de Conteúdo",
+    "tags": [
+      "conteúdo"
+    ],
+    "excerpt": "Roteiro 5 - Sono é seu Anabolizante Natural Estratégia de origem Estratégias de Vídeo1. Desmistificar Mitos / Estratégias de Vídeo8. Insights (Pessoais) Informações gerais - Pilar: 🥗 Nutrição / 🧬 Saúde & Recuperação - Formato: Short / Reel (vertical, 9:16) - Duração: ~45s - Públi",
+    "path": "Areas/Criação de Conteúdo/Roteiros/Roteiro 5 - Sono Anabolizante Natural.md",
+    "wiki": "[[Roteiro 5 - Sono Anabolizante Natural]]"
   }
 ]
