@@ -874,3 +874,4 @@ body[data-mode=dark] .muted,body[data-mode=dark] small,body[data-mode=dark] p{co
 .lg-widget-panel label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}
 .lg-extra-widget{border:1px solid var(--line,rgba(0,0,0,.12));border-radius:18px;padding:14px;margin:10px 0;background:var(--card-bg,#fff);color:var(--ink,#111)}
 [data-lg-hidden="1"]{display:none!important}
+body[data-mode=dark] h1,body[data-mode=dark] h2,body[data-mode=dark] h3,body[data-mode=dark] h4,.lg-extra-widget h3,.lg-widget-panel strong{color:var(--ink)!important}
