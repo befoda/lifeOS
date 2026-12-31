@@ -35,6 +35,8 @@
         <span class="side-mark" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="128" fill="#111"/><circle cx="256" cy="256" r="132" fill="none" stroke="#fff" stroke-width="52" stroke-linecap="round" stroke-dasharray="700 130" transform="rotate(-55 256 256)"/><circle cx="372" cy="150" r="34" fill="#f5a623"/></svg></span>
         <div>
 
+<script>/*lifeos-v30 extras*/setInterval(()=>{let p={};try{p=JSON.parse(localStorage.getItem('lifeos-widgets')||'{}')}catch(e){}document.querySelectorAll('.lg-extra-widget').forEach(el=>{const t=el.textContent;const id=/Atalhos/.test(t)?'extra-atalhos':/Resumo/.test(t)?'extra-resumo':el.dataset.lgId;el.style.display=p[id]===false?'none':''})},600);</script>
+
 <script>/*lifeos-v30 salva widgets*/document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-lg-toggle]');if(!c)return;let p={};try{p=JSON.parse(localStorage.getItem('lifeos-widgets')||'{}')}catch(x){}p[c.dataset.lgToggle]=c.checked;localStorage.setItem('lifeos-widgets',JSON.stringify(p))});</script>
 
 <script>/*lifeos-v30 barra ajustes*/(()=>{function sync(){const tab=document.querySelector('[role="tab"][aria-selected="true"]');const set=!!(tab&&/Ajustes/.test(tab.textContent));document.body.classList.toggle('lg-in-settings',set);if(!set){const p=document.querySelector('.lg-widget-panel');if(p)p.hidden=true}}setInterval(sync,500);sync()})();</script>
