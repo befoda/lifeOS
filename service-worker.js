@@ -3,7 +3,7 @@ const ASSETS = [
   './',
   './index.html',
   './themes.css?v=lifeos-v27',
-  './design.css?v=lifeos-v30',
+  './design.css?v=lifeos-v31',
   './app.js?v=lifeos-v27',
   './config.js?v=lifeos-v27',
   './cloud.js?v=lifeos-v27',
