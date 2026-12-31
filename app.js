@@ -597,7 +597,7 @@
       <div class="decision-item" data-id="${esc(d.id)}">
         <p class="decision-status">${esc(DECISION_STATUS[d.status] || d.status)}</p>
         <h3>${esc(d.title)}</h3>
-        ${d.detail ? `<p class="muted" style="margin:0 0 10px">${esc(d.detail)}</p>` : ''}
+        ${d.detail ? `<p class="muted" style="margin:0 0 8px">${esc(d.detail)}</p>` : ''}
         ${d.status === 'aguardando' ? `<div class="chip-row">
           <button class="btn-primary" type="button" data-decision="aprovado">Aprovar</button>
           <button class="btn-ghost" type="button" data-decision="ajustar">Pedir ajuste</button>
@@ -823,9 +823,9 @@
     }
     const read = state.rotation.read.includes(`${todayKey()}|${entry.path}`);
     body.innerHTML = `
-      <h3 style="margin:0 0 4px">${esc(entry.title)}</h3>
+      <h3 style="margin:0 0 8px">${esc(entry.title)}</h3>
       <p class="muted small-note" style="margin:0 0 8px">${esc(entry.area || '')}${entry.tags && entry.tags.length ? ' · ' + esc(entry.tags.join(' · ')) : ''}</p>
-      <p style="margin:0 0 14px">${esc(entry.excerpt || '')}</p>
+      <p style="margin:0 0 16px">${esc(entry.excerpt || '')}</p>
       <div class="chip-row">
         <button class="btn-primary-soft" type="button" id="rotationContent">Virar conteúdo</button>
         <button class="btn-ghost" type="button" id="rotationOpen">Abrir no Obsidian</button>
@@ -973,7 +973,7 @@
     }
     let html = '';
     if (dayKeys.length) {
-      html += '<h3 style="margin:0 0 6px">Dias fechados</h3><ul class="history-list">' + dayKeys.map(k => {
+      html += '<h3 style="margin:0 0 8px">Dias fechados</h3><ul class="history-list">' + dayKeys.map(k => {
         const d = state.history.days[k] || {};
         const extra = [
           d.priorities ? `prioridades ${d.priorities.done}/${d.priorities.total}` : null,
@@ -984,7 +984,7 @@
       }).join('') + '</ul>';
     }
     if (weekKeys.length) {
-      html += '<h3 style="margin:16px 0 6px">Semanas arquivadas</h3><ul class="history-list">' + weekKeys.map(k => {
+      html += '<h3 style="margin:16px 0 8px">Semanas arquivadas</h3><ul class="history-list">' + weekKeys.map(k => {
         const w = state.history.weeks[k] || {};
         const areas = Array.isArray(w.areas) ? w.areas.map(a => `${a.name} ${String(a.score).replace('.', ',')}`).join(' · ') : '';
         return `<li class="history-item"><strong>Semana de ${esc(fmtDate(k))}</strong>${w.novelinha != null ? ` · novelinha ${w.novelinha}/2` : ''}${areas ? `<small>${esc(areas)}</small>` : ''}</li>`;
@@ -1714,4 +1714,25 @@
       renderGreeting(); renderRoutine();
     }
   }, 30000);
+})();
+
+/* v26 luz ambiente: data-ambient pela hora local (madrugada/manha/tarde/
+   noite), atualiza a cada 15 min e ao voltar para a aba. Só muda o tint da
+   aurora no CSS — o tema manual (data-theme) não é tocado. */
+;(function () {
+  'use strict';
+  function periodo(hora) {
+    if (hora < 5) return 'madrugada';
+    if (hora < 12) return 'manha';
+    if (hora < 18) return 'tarde';
+    return 'noite';
+  }
+  function aplicar() {
+    document.body.setAttribute('data-ambient', periodo(new Date().getHours()));
+  }
+  aplicar();
+  setInterval(aplicar, 15 * 60 * 1000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) aplicar();
+  });
 })();

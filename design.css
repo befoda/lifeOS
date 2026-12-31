@@ -650,3 +650,186 @@ body[data-glass="on"] .card,body[data-glass="on"] .sidebar,body[data-glass="on"]
   .sidebar{transition:transform 440ms cubic-bezier(.22,1.15,.36,1)!important;visibility:visible}
   body.drawer-open .sidebar{transform:translateX(0)!important}
 }
+
+/* ===== v26: tirar a cara de IA (camada final, design.css é o último CSS) =====
+   1) Hierarquia: número-herói 32, título 20, corpo 16, legenda 12.
+   2) Grade 8pt: --s1..--s6 = 8/16/24/32/48/64; respiro maior entre seções.
+   3) Só 4 tamanhos de fonte na UI, via tokens --fs-*. O !important existe
+      porque as camadas v9–v24 têm especificidades e media queries variadas;
+      esta camada normaliza tudo de uma vez. Exceção de acessibilidade já
+      existente e preservada: Ajustes > Tamanho da fonte (grande/maior)
+      escala os 4 tokens juntos — continua sendo 4 tamanhos, maiores.
+      Capas tipográficas de livro mapeadas para 20/32. Ícone não conta.
+   4) Aurora ponta a ponta em body::before fixo, atrás de tudo (z-index:-1,
+      pointer-events:none, sem transform/filter em body/.layout — a gaveta
+      e seu contexto de empilhamento ficam intocados). O mesh sai de
+      .bg-blobs (que segue só com os blobs no desktop/iPhone); no tablet o
+      fundo continua camada fixa estática, sem blur/animação/repintura.
+   5) Vidro em camadas por sombra/borda/luz de topo — NENHUM backdrop-filter
+      novo. Faux glass do tablet (v20) preservado: lá as regras !important
+      antigas vencem esta camada de propósito.
+   6) Luz ambiente: body[data-ambient] (JS no fim do app.js) muda só o
+      tint/opacidade da aurora. Tema manual (data-theme) intocado. */
+
+body {
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 48px; --s6: 64px;
+  --fs-legenda: 12px; --fs-corpo: 16px; --fs-titulo: 20px; --fs-display: 32px;
+  --ambient-a: .24; --ambient-b: .26; --ambient-opacity: 1;
+  font-size: var(--fs-corpo);
+}
+body[data-font="grande"] { --fs-legenda: 14px; --fs-corpo: 18px; --fs-titulo: 22px; --fs-display: 36px; }
+body[data-font="maior"] { --fs-legenda: 16px; --fs-corpo: 20px; --fs-titulo: 24px; --fs-display: 40px; }
+
+/* --- 1+3) tipografia: 4 tamanhos, número que importa primeiro --- */
+.score-big, .timer-big, .water-big {
+  font-size: var(--fs-display) !important; line-height: 1.1; letter-spacing: -.02em;
+}
+.hero h1, .card-title, h1, h2, .counter-value, .side-title,
+.mobile-brand .mobile-word, .mobile-brand span, .step-btn, .del-btn,
+.cover-fallback strong { font-size: var(--fs-titulo) !important; }
+.book-cover.big .cover-fallback strong { font-size: var(--fs-display) !important; }
+body, button, input, select, textarea, h3, .tab, .side-settings, .chip-btn,
+.choice-btn, .btn-primary, .btn-primary-soft, .btn-ghost, .btn-danger,
+.hero-date, .hero-quote, .setting-label, .field-label, .care-label,
+.close-name, .counter-name, .area-head h3, .decision-item h3,
+.book-meta h3, .shelf-book h3, .routine-time, .area-score, .book-pct,
+.check-btn, .link-btn, .day-chip { font-size: var(--fs-corpo) !important; }
+small, .eyebrow, .nav-label, .side-sub, .side-note, .small-note, .hero-sync,
+.footer, .count-chip, .decision-status, .shelf-badge, .book-author,
+.book-tag, .shelf-book p, .book-progress-row, .tab-label,
+.mobile-brand small, .score-big small, .cover-fallback small,
+.routine-what small, .capture-item .todo-text small, .history-item small,
+.counter-name small, .day-chip small { font-size: var(--fs-legenda) !important; }
+/* chips/nav quebram de linha em vez de estourar; alvo >= 44px preservado */
+.chip-row, .choice-row, .data-actions, .book-badges, .book-actions { flex-wrap: wrap; }
+.chip-btn, .choice-btn { white-space: normal; }
+.link-btn { min-height: 44px; padding: var(--s1); }
+.book-note summary { min-height: 44px; }
+
+/* --- 2) grade 8pt: .app, hero, cards e seções com mais respiro --- */
+.app { padding: var(--s5) var(--s4) calc(var(--s6) + env(safe-area-inset-bottom)); }
+.hero { padding: var(--s4); margin-bottom: var(--s3); }
+.card { padding: var(--s4); margin-bottom: var(--s3); }
+.grid-2 { gap: var(--s3); }
+.grid-2 > .card { margin-bottom: var(--s3); }
+.card-head { gap: var(--s2); margin-bottom: var(--s2); }
+.eyebrow { margin: 0 0 var(--s1); }
+.hero-date { margin: var(--s1) 0 0; }
+.hero-quote { margin: var(--s2) 0 0; padding-top: var(--s2); }
+.hero-sync { margin: var(--s1) 0 0; }
+.setting-group { padding: var(--s3) 0 var(--s1); }
+.area-block { padding: var(--s2) 0 var(--s1); }
+.area-head { gap: var(--s1); margin-bottom: var(--s1); }
+.decision-item { padding: var(--s2); margin-bottom: var(--s2); }
+.todo-list, .capture-list, .chip-row, .choice-row, .data-actions, .book-actions { gap: var(--s1); }
+.capture-list { margin: var(--s2) 0 0; }
+.inline-form, .edit-row { gap: var(--s1); margin-top: var(--s2); }
+.data-actions, .choice-row { margin-top: var(--s2); }
+.field-label { margin: var(--s2) 0 var(--s1); }
+.routine-item, .history-item { padding: var(--s1) 0; }
+.counter-row { gap: var(--s2); padding: var(--s2) 0; }
+.close-row { gap: var(--s1); padding: var(--s1) 0; }
+.toggle-row { gap: var(--s2); padding: var(--s1) 0; }
+.care-grid { gap: var(--s2); }
+.care-label { margin: 0 0 var(--s1); }
+.water-row { gap: var(--s2); }
+.bar { margin-top: var(--s2); }
+.ticks { margin-top: var(--s2); }
+.timer-big { margin: var(--s1) 0 var(--s2); }
+.week-grid { gap: var(--s1); margin-bottom: var(--s2); }
+.book-grid { gap: var(--s2); margin-top: var(--s2); }
+.book-card { gap: var(--s2); padding: var(--s2); }
+.shelf { gap: var(--s2); padding: var(--s1) 0 var(--s2); }
+.shelf-book h3 { margin: var(--s1) 0 0; }
+.book-badges { gap: var(--s1); margin: var(--s1) 0 0; }
+.book-progress { gap: var(--s1); margin-top: var(--s2); }
+.book-progress-row { gap: var(--s1); margin: var(--s1) 0 0; }
+.book-note { margin-top: var(--s1); }
+.footer { padding: var(--s2) 0 var(--s1); }
+@media (min-width: 901px) and (max-width: 1240px) {
+  .app { padding: var(--s4) var(--s4) calc(var(--s5) + env(safe-area-inset-bottom)); }
+  .grid-2 { gap: var(--s2); }
+}
+@media (max-width: 900px) {
+  /* barra superior fixa continua; 88px = altura dela + respiro (múltiplo de 8) */
+  .app { padding: calc(88px + env(safe-area-inset-top)) var(--s2) calc(var(--s4) + env(safe-area-inset-bottom)); }
+  .hero, .card { padding: var(--s3) var(--s2); }
+  .hero { margin-bottom: var(--s2); }
+  .card { margin-bottom: var(--s2); }
+  .grid-2 > .card { margin-bottom: var(--s2); }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  /* tablet retrato: trilho de ícones, sem barra superior */
+  .app { padding: var(--s4) var(--s3) calc(var(--s5) + env(safe-area-inset-bottom)); }
+  .book-grid { gap: var(--s2); }
+  .book-card { padding: var(--s2); gap: var(--s2); }
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  .grid-2 { gap: var(--s2); }
+}
+@media (max-width: 760px) { .grid-2 { gap: 0; } }
+@media (min-width: 901px) and (max-height: 820px) {
+  /* tablet deitado baixo: compacto, ainda na grade */
+  .hero { padding: var(--s3); margin-bottom: var(--s2); }
+  .hero-quote { margin-top: var(--s1); padding-top: var(--s1); }
+  .card { margin-bottom: var(--s2); }
+}
+
+/* --- 4+6) aurora ponta a ponta + luz ambiente (só tint/opacidade) --- */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  opacity: var(--ambient-opacity);
+  background:
+    radial-gradient(58rem 34rem at 10% -8%, rgba(var(--accent-rgb), var(--ambient-a)), transparent 62%),
+    radial-gradient(52rem 32rem at 104% 10%, rgba(var(--sage-rgb), var(--ambient-b)), transparent 60%),
+    radial-gradient(46rem 30rem at 80% 110%, rgba(var(--accent-rgb), calc(var(--ambient-a) * .6)), transparent 62%),
+    linear-gradient(155deg, var(--blush) 0%, var(--cream) 58%, var(--blush) 100%);
+  transition: opacity .6s ease;
+}
+.bg-blobs { background: none; }
+body[data-ambient="madrugada"] { --ambient-a: .14; --ambient-b: .12; --ambient-opacity: .55; }
+body[data-ambient="manha"] { --ambient-a: .26; --ambient-b: .30; --ambient-opacity: 1; }
+body[data-ambient="tarde"] { --ambient-a: .24; --ambient-b: .22; --ambient-opacity: .9; }
+body[data-ambient="noite"] { --ambient-a: .30; --ambient-b: .14; --ambient-opacity: .7; }
+body[data-glass="off"]::before { opacity: calc(var(--ambient-opacity) * .35); }
+@media (hover: none) and (pointer: coarse) and (min-width: 600px) and (min-height: 600px) {
+  /* tablet: aurora estática na camada fixa do body::before (pintada 1x,
+     sem blob/blur/animação); o mesh antigo de .bg-blobs sai de cena */
+  .bg-blobs { background: none !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body::before { opacity: .25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before { transition: none; }
+}
+body[data-motion="reduced"]::before { transition: none; }
+
+/* --- 5) vidro em camadas: fundo -> card -> interno, sem blur novo --- */
+.card {
+  box-shadow: 0 24px 48px -24px rgba(0,0,0,.28), 0 8px 16px -8px rgba(0,0,0,.12),
+    inset 0 1px 0 rgba(255,255,255,.45);
+}
+.hero {
+  box-shadow: 0 32px 64px -32px rgba(0,0,0,.32), 0 8px 16px -8px rgba(0,0,0,.12),
+    inset 0 1px 0 rgba(255,255,255,.55);
+}
+.book-card, .todo-item, .decision-item, .capture-item, .day-chip, .settings-sheet {
+  box-shadow: 0 8px 16px -12px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.input, select.input, textarea.input {
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.05), inset 0 1px 0 rgba(255,255,255,.3);
+}
+@media (hover: none) and (pointer: coarse) and (max-width: 599px),
+       (hover: none) and (pointer: coarse) and (max-height: 599px) {
+  /* iPhone FULL (v20): devolve a sombra em camadas que o cap v19 tirou;
+     blur continua sendo só o que já existia, nada novo */
+  body[data-glass="on"] .card {
+    box-shadow: 0 24px 48px -24px rgba(0,0,0,.28), 0 8px 16px -8px rgba(0,0,0,.12),
+      inset 0 1px 0 rgba(255,255,255,.45) !important;
+  }
+  body[data-glass="on"] .hero {
+    box-shadow: 0 32px 64px -32px rgba(0,0,0,.32), 0 8px 16px -8px rgba(0,0,0,.12),
+      inset 0 1px 0 rgba(255,255,255,.55) !important;
+  }
+}

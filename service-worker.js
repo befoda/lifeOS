@@ -1,13 +1,13 @@
-const CACHE_NAME = 'life-os-v25-corrigir';
+const CACHE_NAME = 'life-os-v26-design';
 const ASSETS = [
   './',
   './index.html',
-  './themes.css?v=lifeos-v25',
-  './design.css?v=lifeos-v25',
-  './app.js?v=lifeos-v25',
-  './config.js?v=lifeos-v25',
-  './cloud.js?v=lifeos-v25',
-  './manifest.json?v=lifeos-v25',
+  './themes.css?v=lifeos-v26',
+  './design.css?v=lifeos-v26',
+  './app.js?v=lifeos-v26',
+  './config.js?v=lifeos-v26',
+  './cloud.js?v=lifeos-v26',
+  './manifest.json?v=lifeos-v26',
   './rotation-notes.json',
   './lifeos-icon.svg',
   './lifeos-icon-180.png',
