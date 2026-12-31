@@ -3,7 +3,7 @@ const ASSETS = [
   './',
   './index.html',
   './themes.css?v=lifeos-v27',
-  './design.css?v=lifeos-v31',
+  './design.css?v=lifeos-v32',
   './app.js?v=lifeos-v27',
   './config.js?v=lifeos-v27',
   './cloud.js?v=lifeos-v27',
@@ -37,7 +37,7 @@ self.addEventListener('activate', (event) => {
 /* Network-first para HTML/CSS/JS: versão nova aparece sem ficar presa no cache.
    Cache só como reserva offline. */
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  if (event.request.method !== 'GET') return; { const u = new URL(event.request.url); if (u.origin !== self.location.origin) return; if ([...u.searchParams.keys()].some((k) => /token|code|invite|password|apikey/i.test(k))) return; if (event.request.headers.has('authorization') || event.request.headers.has('apikey')) return; }
   if (event.request.url.includes('supabase.co')) return;
   if (event.request.destination === 'image' && !event.request.url.startsWith(self.location.origin)) return;
   /* v17: cache primeiro (abre na hora), rede atualiza por trás */
