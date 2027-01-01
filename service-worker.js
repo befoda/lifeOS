@@ -1,10 +1,10 @@
-const CACHE_NAME = 'lifeos-v32';
+const CACHE_NAME = 'lifeos-v33';
 const ASSETS = [
   './',
   './index.html',
   './themes.css?v=lifeos-v27',
-  './design.css?v=lifeos-v32',
-  './app.js?v=lifeos-v27',
+  './design.css?v=lifeos-v33', './dash.css?v=lifeos-v33',
+  './app.js?v=lifeos-v27', './dash.js?v=lifeos-v33',
   './config.js?v=lifeos-v27',
   './cloud.js?v=lifeos-v27',
   './manifest.json?v=lifeos-v27',
