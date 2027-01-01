@@ -95,3 +95,22 @@ body[data-mode="dark"] .side-nav .tab.active{background:#f5f5f5!important;color:
 /* dark-per-theme-v41 dash */
 body[data-mode="dark"][data-theme] .side-nav .tab.active{background:var(--bz-accent,var(--rose))!important;color:var(--bz-on-accent,var(--accent-ink))!important}
 body[data-mode="dark"][data-theme] :is(.side-nav .tab,.side-settings){color:var(--bz-ink,var(--ink))!important}
+
+/* lifeos-v42 enxuto: home compacta estilo video */
+.lk42{padding:14px!important}
+.lk42 h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin:14px 0 6px;color:#fff}
+.lk42 .lk-day{font-size:34px}
+.lk42 .lk-streak b{font-size:26px}
+.lk42 .lk-streak{gap:2px;font-size:12px;color:#cbd5e1}
+.lk42 .lk-bar{height:6px;margin:8px 0}
+.lk42 .rings{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.lk42 .ring span{width:58px;height:58px;font-size:13px;margin-bottom:3px}
+.lk42 .ring small{font-size:11px}
+.lk42 .lk-cols{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}
+.lk42 .lk-bottle{height:92px;width:64px}
+.lk42 .lk-timer{font-size:34px}
+.lk42 input{max-width:100%}
+.lk42 #lk-aguagoal{width:52px}
+.lk42 .row input{flex:1;min-width:0}
+.lk42 .lk-week div{padding:6px 1px}
+@media(max-width:380px){.lk42 .ring span{width:50px;height:50px;font-size:12px}}
