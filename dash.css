@@ -109,3 +109,14 @@ input,select,textarea{font-size:16px}
 :is(html[data-mode="dark"],body[data-mode="dark"]) .bz-logo-ring{stroke:#f4f1ea}
 :is(html[data-mode="dark"],body[data-mode="dark"]) .bz-logo-txt{fill:#f4f1ea}
 :is(html[data-mode="dark"],body[data-mode="dark"]) .bz-logo-dot{fill:#e0313f}
+
+/* v53: prioridade concluída anima e some (check -> risca -> desliza/colapsa) */
+.todo-item.bz-completing{overflow:hidden;pointer-events:none;transition:height .45s cubic-bezier(.6,0,.2,1),opacity .35s ease,transform .45s cubic-bezier(.6,0,.2,1),padding .45s cubic-bezier(.6,0,.2,1),margin .45s cubic-bezier(.6,0,.2,1),border-width .45s ease}
+.todo-item.bz-completing .check-btn{animation:bzCheckPop .32s cubic-bezier(.2,1.6,.4,1) both}
+.todo-item.bz-completing .todo-text{text-decoration:line-through;opacity:.55;transition:opacity .25s ease}
+.todo-item.bz-gone{opacity:0;transform:translateX(28px) scale(.98);height:0!important;padding-top:0!important;padding-bottom:0!important;margin-bottom:-8px;border-width:0!important}
+@keyframes bzCheckPop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.bz-undo-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translate(-50%,16px);opacity:0;z-index:9998;display:flex;align-items:center;gap:14px;background:#111;color:#f4f1ea;border-radius:999px;padding:8px 8px 8px 18px;font:600 15px system-ui,-apple-system,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.28);transition:opacity .28s ease,transform .28s cubic-bezier(.2,.8,.2,1)}
+.bz-undo-toast.show{opacity:1;transform:translate(-50%,0)}
+.bz-undo-toast button{min-height:44px;border:0;border-radius:999px;padding:0 18px;background:#f4f1ea;color:#111;font:700 15px system-ui,-apple-system,sans-serif;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.todo-item.bz-completing,.todo-item.bz-completing .check-btn,.bz-undo-toast{animation:none!important;transition:none!important}}

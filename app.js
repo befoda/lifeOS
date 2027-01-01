@@ -676,21 +676,59 @@
     const done = items.filter(i => i.done).length;
     document.getElementById('todoCount').textContent = `${done}/${items.length}`;
     document.querySelectorAll('#energyRow .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.energy === state.energy.level));
-    document.getElementById('todoList').innerHTML = items.length ? items.map(i => `
-      <li class="todo-item ${i.done ? 'done' : ''}" data-id="${esc(i.id)}">
-        <button class="check-btn" type="button" data-action="toggle" aria-label="${i.done ? 'Desmarcar' : 'Concluir'}: ${esc(i.text)}">${i.done ? '✓' : ''}</button>
+    /* Concluída some da lista (fica no placar done/total e no histórico do dia). */
+    const pending = items.filter(i => !i.done);
+    document.getElementById('todoList').innerHTML = pending.length ? pending.map(i => `
+      <li class="todo-item" data-id="${esc(i.id)}">
+        <button class="check-btn" type="button" data-action="toggle" aria-label="Concluir: ${esc(i.text)}"></button>
         <span class="todo-text">${esc(i.text)}</span>
         <button class="del-btn" type="button" data-action="delete" aria-label="Remover prioridade">×</button>
       </li>`).join('')
-      : '<li class="empty-state">Sem prioridade ainda. Capture uma acima ou adicione aqui.</li>';
+      : (items.length
+        ? '<li class="empty-state">Tudo concluído por hoje. 1% feito.</li>'
+        : '<li class="empty-state">Sem prioridade ainda. Capture uma acima ou adicione aqui.</li>');
+  }
+  let undoToastTimer = null;
+  function showUndoToast(item) {
+    document.querySelector('.bz-undo-toast')?.remove();
+    clearTimeout(undoToastTimer);
+    const toast = document.createElement('div');
+    toast.className = 'bz-undo-toast';
+    toast.setAttribute('role', 'status');
+    toast.innerHTML = '<span>Concluída ✓</span><button type="button">Desfazer</button>';
+    toast.querySelector('button').addEventListener('click', () => {
+      item.done = false; save(); renderTodos(); toast.remove();
+    });
+    document.body.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('show'));
+    undoToastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 300);
+    }, 4000);
   }
   document.getElementById('todoList').addEventListener('click', e => {
     const btn = e.target.closest('button[data-action]'); if (!btn) return;
-    const li = btn.closest('[data-id]'); if (!li) return;
+    const li = btn.closest('[data-id]'); if (!li || li.classList.contains('bz-completing')) return;
     const item = state.today.items.find(i => i.id === li.dataset.id); if (!item) return;
-    if (btn.dataset.action === 'toggle') item.done = !item.done;
-    if (btn.dataset.action === 'delete') state.today.items = state.today.items.filter(i => i.id !== item.id);
-    save(); renderTodos();
+    if (btn.dataset.action === 'delete') {
+      state.today.items = state.today.items.filter(i => i.id !== item.id);
+      save(); renderTodos();
+      return;
+    }
+    if (btn.dataset.action !== 'toggle' || item.done) return;
+    item.done = true; save();
+    const items = state.today.items;
+    document.getElementById('todoCount').textContent = `${items.filter(i => i.done).length}/${items.length}`;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      renderTodos(); showUndoToast(item); return;
+    }
+    /* Animaçãozinha: check estoura, texto risca, item desliza e colapsa até sumir. */
+    li.style.height = `${li.offsetHeight}px`;
+    li.classList.add('done', 'bz-completing');
+    li.querySelector('.check-btn').textContent = '✓';
+    li.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    setTimeout(() => li.classList.add('bz-gone'), 220);
+    setTimeout(() => { renderTodos(); showUndoToast(item); }, 720);
   });
   document.getElementById('todoForm').addEventListener('submit', e => {
     e.preventDefault();
