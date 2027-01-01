@@ -1,22 +1,22 @@
-const CACHE_NAME = 'lifeos-v55';
+const CACHE_NAME = 'lifeos-v56';
 const ASSETS = [
   './',
   './index.html',
-  './themes.css?v=lifeos-v55',
-  './design.css?v=lifeos-v55',
-  './dash.css?v=lifeos-v55',
-  './dash.js?v=lifeos-v55',
-  './app.js?v=lifeos-v55',
-  './config.js?v=lifeos-v55',
-  './cloud.js?v=lifeos-v55',
-  './manifest.json?v=lifeos-v55',
+  './themes.css?v=lifeos-v56',
+  './design.css?v=lifeos-v56',
+  './dash.css?v=lifeos-v56',
+  './dash.js?v=lifeos-v56',
+  './app.js?v=lifeos-v56',
+  './config.js?v=lifeos-v56',
+  './cloud.js?v=lifeos-v56',
+  './manifest.json?v=lifeos-v56',
   './rotation-notes.json',
-  './lifeos-icon.svg?v=lifeos-v55',
-  './lifeos-icon-180.png?v=lifeos-v55',
-  './lifeos-icon-192.png?v=lifeos-v55',
-  './lifeos-icon-512.png?v=lifeos-v55',
-  './lifeos-maskable-192.png?v=lifeos-v55',
-  './lifeos-maskable-512.png?v=lifeos-v55'
+  './lifeos-icon.svg?v=lifeos-v56',
+  './lifeos-icon-180.png?v=lifeos-v56',
+  './lifeos-icon-192.png?v=lifeos-v56',
+  './lifeos-icon-512.png?v=lifeos-v56',
+  './lifeos-maskable-192.png?v=lifeos-v56',
+  './lifeos-maskable-512.png?v=lifeos-v56'
 ];
 
 self.addEventListener('install', (event) => {
@@ -36,7 +36,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-/* v55: rede primeiro para página/código/dados (versão nova entra na hora,
+/* v56: rede primeiro para página/código/dados (versão nova entra na hora,
    sem ficar uma abertura atrás); cache só como reserva offline.
    Imagem/ícone: cache primeiro. Resposta de erro nunca entra no cache. */
 self.addEventListener('fetch', (event) => {

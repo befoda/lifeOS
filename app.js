@@ -259,7 +259,7 @@
       id: asText(c.id, 40) || uid(), text: asText(c.text, 2000),
       route: ['prioridade', 'conteudo', 'gasto', 'obsidian', 'arquivo'].includes(c.route) ? c.route : 'obsidian',
       status: asText(c.status, 30) || 'pendente', date: isDateKey(c.date) ? c.date : todayKey(),
-      source: asText(c.source, 30) || 'app', hash: asText(c.hash, 30) || undefined
+      source: asText(c.source, 30) || 'app', hash: asText(c.hash, 30) || undefined, result: asText(c.result, 200) || undefined
     })).filter(c => c.text);
     out.decisions = asArray(s.decisions).filter(isObj).map(d => ({
       id: asText(d.id, 40) || uid(), title: asText(d.title, 200), detail: asText(d.detail, 1000),
@@ -636,7 +636,7 @@
   }
   function captureItemHtml(c) {
     return `<li class="capture-item" data-id="${esc(c.id)}">
-      <span class="todo-text">${esc(c.text.length > 220 ? c.text.slice(0, 220) + '…' : c.text)}<small>${esc(ROUTE_LABEL[c.route] || c.route)} · ${esc(fmtDate(c.date))} · ${esc(c.status)}</small></span>
+      <span class="todo-text">${esc(c.text.length > 220 ? c.text.slice(0, 220) + '…' : c.text)}<small>${esc(ROUTE_LABEL[c.route] || c.route)} · ${esc(fmtDate(c.date))} · ${esc(c.status)}${c.result ? ' · ' + esc(c.result) : ''}</small></span>
       <button class="del-btn" type="button" data-action="del-capture" aria-label="Remover captura">×</button>
     </li>`;
   }
@@ -1578,6 +1578,14 @@
         });
       }
       return true;
+    }
+    if (p.type === 'capture-processed' && Array.isArray(p.items)) {
+      let changed = false;
+      p.items.forEach(it => {
+        const c = state.captures.find(x => x.id === asText(it && it.id, 40));
+        if (c && c.status !== 'processado') { c.status = 'processado'; c.result = asText(it.result, 200); changed = true; }
+      });
+      return changed;
     }
     if (p.type === 'metrics' || p.type === 'content-metrics') {
       const capturedAt = typeof p.capturedAt === 'string' && !Number.isNaN(Date.parse(p.capturedAt))
