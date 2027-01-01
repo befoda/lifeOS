@@ -1,4 +1,4 @@
-/* lifeos-v46 home limpa: sem dashboard Dia/quests/agua/foco/habitos */
+/* lifeos-v47 nav acompanha a pagina (sticky) + home limpa: sem dashboard Dia/quests/agua/foco/habitos */
 
 /* v36 contraste + nav plana */
 
@@ -45,7 +45,7 @@ body[data-mode="dark"][data-theme] :is(.side-nav .tab,.side-settings){color:var(
 }
 
 /* pente-fino home: hierarquia, toque, overflow, foco */
-html{overflow-x:hidden}body{overflow-x:hidden;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+html{overflow-x:clip}body{overflow-x:clip;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 *,*::before,*::after{box-sizing:border-box}
 img,svg,video{max-width:100%}
 button,input,select,textarea{min-height:44px}
@@ -54,3 +54,12 @@ input,select,textarea{font-size:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 /* lifeos-v45 secoes organizadas */
+
+/* lifeos-v47: navegacao acompanha a rolagem (tablet paisagem/retrato e desktop).
+   Causa do defeito: overflow-x:hidden em html/body cria contêiner de rolagem
+   e quebra position:sticky — trocado por clip acima (não cria contêiner).
+   align-self:flex-start impede a sidebar de esticar pra altura da página. */
+@media(min-width:601px){
+ .layout{align-items:flex-start!important}
+ .sidebar{position:sticky!important;top:0!important;align-self:flex-start!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain}
+}
