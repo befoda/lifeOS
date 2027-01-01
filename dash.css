@@ -114,3 +114,40 @@ body[data-mode="dark"][data-theme] :is(.side-nav .tab,.side-settings){color:var(
 .lk42 .row input{flex:1;min-width:0}
 .lk42 .lk-week div{padding:6px 1px}
 @media(max-width:380px){.lk42 .ring span{width:50px;height:50px;font-size:12px}}
+
+/* lifeos-v43 harmonia iPhone: respiro unico, topo sem invadir, toque confortavel */
+@media(max-width:560px){
+ html,body{overflow-x:clip!important;max-width:100%}
+ body{-webkit-text-size-adjust:100%}
+ .mobile-bar{left:10px!important;right:10px!important;top:calc(env(safe-area-inset-top,0px) + 8px)!important;height:60px!important;min-height:60px!important;border-radius:20px!important;padding:6px 8px!important;align-items:center!important;box-sizing:border-box!important}
+ .mobile-menu,.mobile-settings{width:44px!important;height:44px!important;min-width:44px!important;border-radius:14px!important;flex:0 0 44px!important}
+ .mobile-brand{gap:0!important;line-height:1.05!important;min-width:0}
+ .mobile-brand small{font-size:11px!important;opacity:.72}
+ main.app{padding:calc(env(safe-area-inset-top,0px) + 84px) 14px calc(env(safe-area-inset-bottom,0px) + 28px)!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important}
+ .panel{gap:12px!important}
+ .panel .hero{padding:2px 2px 0!important;margin:0 0 2px!important}
+ .panel .hero h1{font-size:28px!important;line-height:1.08!important;margin:2px 0!important;letter-spacing:-.02em}
+ .panel .card,.lk42{border-radius:20px!important;padding:16px!important;margin:0 0 12px!important;box-sizing:border-box!important;max-width:100%!important}
+ .lk42 .lk-head{align-items:flex-start!important;flex-wrap:nowrap!important}
+ .lk42 .lk-day{font-size:36px!important;letter-spacing:-.02em}
+ .lk42 .lk-streak{text-align:right!important;align-items:end}
+ .lk42 .rings{gap:4px!important;margin:10px 0 2px!important}
+ .lk42 .ring span{width:62px!important;height:62px!important;font-size:13px!important}
+ .lk42 .ring small{font-size:10.5px!important;white-space:nowrap}
+ .lk42 h3{margin:16px 0 8px!important}
+ .lk42 h3:first-of-type{margin-top:12px!important}
+ .lk42 .lk-cols{gap:10px!important}
+ .lk42 .lk-bottle{margin-inline:auto}
+ .lk42 .lk-timer{font-size:32px!important;text-align:center}
+ .lk42 .row{gap:6px!important}
+ .lk42 button,.lk42 input{min-height:44px!important;font-size:16px!important;border-radius:12px!important}
+ .lk42 .lk-list li{padding:10px 12px!important;border-radius:14px!important}
+ .lk42 .lk-week{gap:4px!important}
+ .lk42 .lk-week div{border-radius:12px!important;padding:7px 1px!important;font-size:10px!important}
+ .card .input,.card input,.card button{font-size:16px!important}
+}
+@media(max-width:380px){
+ main.app{padding-left:12px!important;padding-right:12px!important}
+ .lk42 .ring span{width:56px!important;height:56px!important}
+ .lk42 .lk-day{font-size:32px!important}
+}

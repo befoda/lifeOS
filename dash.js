@@ -1,4 +1,4 @@
-/* lifeos-v42 locked in enxuto */
+/* lifeos-v43 locked in enxuto + harmonia iPhone */
 (()=>{const TZ='America/Bahia',K='lifeos-locked-v1';
 const fmt=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(d),today=()=>fmt(new Date());
 const shift=(ds,n)=>{const d=new Date(ds+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
