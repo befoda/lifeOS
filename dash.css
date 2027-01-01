@@ -43,3 +43,12 @@
 .bz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
 .bz-grid label{font-size:12px;color:#cbd5e1;display:grid;gap:6px}
 .bz-grid input,.bz-grid select{font:inherit;padding:9px;border-radius:10px;border:1px solid rgba(125,211,252,.35);background:#0f2438;color:#fff}
+
+/* v37 mobile fix */
+.bz-dash{box-sizing:border-box;max-width:100%;overflow:hidden}
+.bz-dash *, .bz-dash *::before, .bz-dash *::after{box-sizing:border-box}
+.bz-hero-num{font-size:32px;font-weight:800;line-height:1.05;color:#fff;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:4px 0!important;width:auto!important;min-width:0!important;border-radius:0!important}
+.bz-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.bz-grid label{min-width:0}
+.bz-grid input,.bz-grid select{width:100%!important;max-width:100%!important;min-width:0!important}
+@media(max-width:380px){.bz-grid{grid-template-columns:minmax(0,1fr)!important}}
