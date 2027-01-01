@@ -1,22 +1,22 @@
-const CACHE_NAME = 'lifeos-v56';
+const CACHE_NAME = 'lifeos-v57';
 const ASSETS = [
   './',
   './index.html',
-  './themes.css?v=lifeos-v56',
-  './design.css?v=lifeos-v56',
-  './dash.css?v=lifeos-v56',
-  './dash.js?v=lifeos-v56',
-  './app.js?v=lifeos-v56',
-  './config.js?v=lifeos-v56',
-  './cloud.js?v=lifeos-v56',
-  './manifest.json?v=lifeos-v56',
+  './themes.css?v=lifeos-v57',
+  './design.css?v=lifeos-v57',
+  './dash.css?v=lifeos-v57',
+  './dash.js?v=lifeos-v57',
+  './app.js?v=lifeos-v57',
+  './config.js?v=lifeos-v57',
+  './cloud.js?v=lifeos-v57',
+  './manifest.json?v=lifeos-v57',
   './rotation-notes.json',
-  './lifeos-icon.svg?v=lifeos-v56',
-  './lifeos-icon-180.png?v=lifeos-v56',
-  './lifeos-icon-192.png?v=lifeos-v56',
-  './lifeos-icon-512.png?v=lifeos-v56',
-  './lifeos-maskable-192.png?v=lifeos-v56',
-  './lifeos-maskable-512.png?v=lifeos-v56'
+  './lifeos-icon.svg?v=lifeos-v57',
+  './lifeos-icon-180.png?v=lifeos-v57',
+  './lifeos-icon-192.png?v=lifeos-v57',
+  './lifeos-icon-512.png?v=lifeos-v57',
+  './lifeos-maskable-192.png?v=lifeos-v57',
+  './lifeos-maskable-512.png?v=lifeos-v57'
 ];
 
 self.addEventListener('install', (event) => {
