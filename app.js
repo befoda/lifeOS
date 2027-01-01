@@ -195,7 +195,7 @@
       training: { sessions: [] },
       life: { week: weekStartKey(), areas: normAreas(null) },
       nutrition: { byDate: {} },
-      energy: { date: todayKey(), level: 'media' },
+      energy: { date: todayKey(), level: '' },
       rotation: { date: null, currentPath: '', log: [], read: [] },
       captures: [], decisions: [],
       study: { goalMin: 0, sessions: [], tasks: STUDY_SEED_TASKS.map(t => ({ id: uid(), text: t, done: false })) },
@@ -213,7 +213,7 @@
   function normalizeState(raw) {
     const s = isObj(raw) ? raw : {};
     const out = freshState();
-    out.version = 10;
+    out.version = 11;
     out.updatedAt = typeof s.updatedAt === 'string' ? s.updatedAt : null;
     if (isObj(s.today)) out.today = { date: isDateKey(s.today.date) ? s.today.date : todayKey(), items: normItems(s.today.items, 200) };
     if (isObj(s.water)) out.water = { date: isDateKey(s.water.date) ? s.water.date : todayKey(), cups: Math.max(0, Math.min(WATER_GOAL, Math.floor(Number(s.water.cups) || 0))) };
@@ -248,7 +248,7 @@
     }
     if (isObj(s.life)) out.life = { week: isDateKey(s.life.week) ? s.life.week : weekStartKey(), areas: normAreas(s.life.areas) };
     if (isObj(s.nutrition) && isObj(s.nutrition.byDate)) out.nutrition = { byDate: s.nutrition.byDate };
-    if (isObj(s.energy)) out.energy = { date: isDateKey(s.energy.date) ? s.energy.date : todayKey(), level: ['baixa', 'media', 'alta'].includes(s.energy.level) ? s.energy.level : 'media' };
+    if (isObj(s.energy)) out.energy = { date: isDateKey(s.energy.date) ? s.energy.date : todayKey(), level: ['baixa', 'media', 'alta'].includes(s.energy.level) ? s.energy.level : '' };
     if (isObj(s.rotation)) out.rotation = {
       date: isDateKey(s.rotation.date) ? s.rotation.date : null,
       currentPath: asText(s.rotation.currentPath, 300),
@@ -380,7 +380,7 @@
     if (state.today.date !== today) { archiveDay(state, state.today.date); state.today = { date: today, items: state.today.items.map(i => ({ ...i, done: false })) }; }
     if (state.water.date !== today) { archiveDay(state, state.water.date); state.water = { date: today, cups: 0 }; }
     if (state.care.date !== today) { archiveDay(state, state.care.date); state.care = { ...state.care, date: today, colirio: {}, basics: {} }; }
-    if (state.energy.date !== today) state.energy = { date: today, level: state.energy.level };
+    if (state.energy.date !== today) state.energy = { date: today, level: '' };
     if (state.counters.carrossel.date !== today) state.counters.carrossel = { date: today, count: 0 };
     if (state.week.start !== ws) { archiveWeek(state, state.week.start); state.week = { start: ws, selected: todayWeekIndex(), days: Array.from({ length: 7 }, () => []) }; }
     if (state.life.week !== ws) {
@@ -470,8 +470,8 @@
   }
   function syncSettingsUI() {
     const nameInput = document.getElementById('setName'); if (nameInput) nameInput.value = settings.name || '';
-    document.querySelectorAll('#themeChoices .choice-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === settings.theme));
-    document.querySelectorAll('#fontChoices .choice-btn').forEach(b => b.classList.toggle('active', b.dataset.font === settings.font));
+    document.querySelectorAll('#themeChoices .choice-btn').forEach(b => { const on=b.dataset.theme===settings.theme; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+    document.querySelectorAll('#fontChoices .choice-btn').forEach(b => { const on=b.dataset.font===settings.font; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false'); });
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
     set('setDyslexia', settings.reading);
     set('setMotion', settings.reduceMotion === null ? systemPrefersReducedMotion() : settings.reduceMotion);
@@ -494,12 +494,14 @@
     navPill.style.opacity = '1';
     if (animate === false) requestAnimationFrame(() => { navPill.style.transition = ''; });
   }
-  function closeDrawer() {
+  function closeDrawer(returnFocus) {
+    const wasOpen = document.body.classList.contains('drawer-open');
     document.body.classList.remove('drawer-open');
+    if (returnFocus && wasOpen) { const mb = document.getElementById('menuBtn'); if (mb) mb.focus(); }
     const btn = document.getElementById('menuBtn');
     if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-label', 'Abrir menu'); }
   }
-  function selectTab(target) {
+  function selectTab(target, opts) {
     tabs.forEach(t => {
       const on = t.dataset.tab === target;
       t.classList.toggle('active', on);
@@ -511,7 +513,8 @@
     if (ms) ms.textContent = SECTION_NAMES[target] || 'lifeOS';
     activePanel=target; if(typeof PANEL_RENDER!=='undefined'&&PANEL_RENDER[target]) PANEL_RENDER[target]();
     movePill(true);
-    closeDrawer();
+    try { sessionStorage.setItem('lifeos-tab', target); } catch (e) {}
+    if (!(opts && opts.keepDrawer)) closeDrawer(!!(opts && opts.returnFocus));
     window.scrollTo({ top: 0 });
   }
   const menuBtn = document.getElementById('menuBtn');
@@ -522,15 +525,15 @@
     if (open) requestAnimationFrame(() => movePill(false));
   });
   const drawerOverlay = document.getElementById('drawerOverlay');
-  if (drawerOverlay) drawerOverlay.addEventListener('click', closeDrawer);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+  if (drawerOverlay) drawerOverlay.addEventListener('click', () => closeDrawer(true));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(true); });
   const mobileSettingsBtn = document.getElementById('mobileSettingsBtn');
   if (mobileSettingsBtn) mobileSettingsBtn.addEventListener('click', () => selectTab('ajustes'));
   let resizeRaf=0; window.addEventListener('resize', () => { if(resizeRaf) return; resizeRaf=requestAnimationFrame(()=>{resizeRaf=0; movePill(false);}); });
   requestAnimationFrame(() => movePill(false));
   tabs.forEach((tab, idx) => {
     tab.tabIndex = tab.classList.contains('active') ? 0 : -1;
-    tab.addEventListener('click', () => selectTab(tab.dataset.tab));
+    tab.addEventListener('click', () => selectTab(tab.dataset.tab, { returnFocus: window.innerWidth <= 600 }));
     tab.addEventListener('keydown', e => {
       const keys = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'];
       if (!keys.includes(e.key)) return;
@@ -540,7 +543,7 @@
       if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + tabs.length) % tabs.length;
       if (e.key === 'Home') next = 0;
       if (e.key === 'End') next = tabs.length - 1;
-      selectTab(tabs[next].dataset.tab); tabs[next].focus();
+      selectTab(tabs[next].dataset.tab, { keepDrawer: true }); tabs[next].focus();
     });
   });
 
@@ -651,7 +654,7 @@
   document.getElementById('captureRoutes').addEventListener('click', e => {
     const btn = e.target.closest('button[data-route]'); if (!btn) return;
     captureRoute = btn.dataset.route;
-    document.querySelectorAll('#captureRoutes .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('#captureRoutes .chip-btn').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', b===btn?'true':'false'); });
   });
   document.getElementById('captureForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -675,7 +678,7 @@
     const items = state.today.items;
     const done = items.filter(i => i.done).length;
     document.getElementById('todoCount').textContent = `${done}/${items.length}`;
-    document.querySelectorAll('#energyRow .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.energy === state.energy.level));
+    document.querySelectorAll('#energyRow .chip-btn').forEach(b => { const on=b.dataset.energy===state.energy.level; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false'); });
     /* Concluída some da lista (fica no placar done/total e no histórico do dia). */
     const pending = items.filter(i => !i.done);
     document.getElementById('todoList').innerHTML = pending.length ? pending.map(i => `
@@ -719,7 +722,7 @@
     item.done = true; save();
     const items = state.today.items;
     document.getElementById('todoCount').textContent = `${items.filter(i => i.done).length}/${items.length}`;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.dataset.motion === 'reduced') {
       renderTodos(); showUndoToast(item); return;
     }
     /* Animaçãozinha: check estoura, texto risca, item desliza e colapsa até sumir. */
@@ -815,7 +818,7 @@
     if (existing) state.training.sessions = state.training.sessions.filter(s => s.id !== existing.id);
     else state.training.sessions.push({ id: uid(), date: today, type, created: Date.now() });
     const closing = ensureClosing(today);
-    if (!closing.treino) closing.treino = state.training.sessions.some(s => s.date === today) ? 'sim' : null;
+    closing.treino = state.training.sessions.some(s => s.date === today) ? 'sim' : null;
     save(); renderTraining(); renderAreas(); renderClosing(); renderWeekSummary();
   });
 
@@ -867,7 +870,7 @@
       <div class="chip-row">
         <button class="btn-primary-soft" type="button" id="rotationContent">Virar conteúdo</button>
         <button class="btn-ghost" type="button" id="rotationOpen">Abrir no Obsidian</button>
-        <button class="btn-ghost" type="button" id="rotationRead">${read ? '✓ Lida' : 'Marcar como lida'}</button>
+        <button class="btn-ghost" type="button" id="rotationRead">${read ? '✓ Lida (desmarcar)' : 'Marcar como lida'}</button>
       </div>`;
     document.getElementById('rotationContent').addEventListener('click', () => {
       addCapture(`Virar conteúdo: ${entry.title} [[${entry.title}]]`, 'conteudo', 'rotacao');
@@ -875,11 +878,13 @@
       document.getElementById('rotationMsg').textContent = 'Foi para a fila de conteúdo. O Jarvis monta a pauta a partir da nota.';
     });
     document.getElementById('rotationOpen').addEventListener('click', () => {
-      try { window.open(obsidianUrl(entry.path), '_blank'); } catch (e) { /* ignore */ }
+      try { window.location.href = obsidianUrl(entry.path); } catch (e) { /* ignore */ }
     });
     document.getElementById('rotationRead').addEventListener('click', () => {
       const key = `${todayKey()}|${entry.path}`;
-      if (!state.rotation.read.includes(key)) state.rotation.read.push(key);
+      state.rotation.read = state.rotation.read.includes(key)
+        ? state.rotation.read.filter(k => k !== key)
+        : state.rotation.read.concat(key);
       save(); renderRotation();
     });
   }
@@ -974,8 +979,8 @@
         <div class="area-head"><h3>${esc(area.name)}</h3><span class="area-score">${String(areaScore(state, area)).replace('.', ',')}/10</span></div>
         <div class="chip-row">
           ${area.parts.map(part => {
-            if (part.type === 'training') return `<span class="chip-btn" aria-label="Automático pelo treino">${esc(part.text)} · ${Math.min(trainWeekCount(), part.target)}/${part.target}</span>`;
-            if (part.type === 'nutrition') return `<span class="chip-btn" aria-label="Automático pelos cuidados">${esc(part.text)} · ${Math.min(nutritionWeekDays(), part.target)}/${part.target}</span>`;
+            if (part.type === 'training') return `<span class="chip-btn chip-static" title="Automático pelo treino">${esc(part.text)} · ${Math.min(trainWeekCount(), part.target)}/${part.target}</span>`;
+            if (part.type === 'nutrition') return `<span class="chip-btn chip-static" title="Automático pelos cuidados">${esc(part.text)} · ${Math.min(nutritionWeekDays(), part.target)}/${part.target}</span>`;
             return `<button class="chip-btn ${part.done ? 'active' : ''}" type="button" data-area-part="${esc(part.id)}" aria-pressed="${!!part.done}">${part.done ? '✓ ' : ''}${esc(part.text)}</button>`;
           }).join('')}
         </div>
@@ -1058,7 +1063,7 @@
       const prev = log.length > 1 ? log[log.length - 2] : null;
       const delta = prev ? c.followers - Number(prev.value || 0) : null;
       document.getElementById('followersHint').textContent =
-        `Faltam ${(c.followersGoal - c.followers).toLocaleString('pt-BR')}.` +
+        (c.followers >= c.followersGoal ? 'Meta de 10 mil batida.' : `Faltam ${(c.followersGoal - c.followers).toLocaleString('pt-BR')}.`) +
         (delta != null ? ` Desde ${fmtDate(prev.date)}: ${delta >= 0 ? '+' : ''}${delta}.` : '') +
         metricStamp(c.followersUpdatedAt, c.followersSource || 'Instagram');
     }
@@ -1077,8 +1082,9 @@
         metricStamp(c.couponUpdatedAt, c.couponSource || 'Inbazz');
     }
     renderCounters();
-    document.getElementById('postTitle').value = c.postTitle || '';
-    document.getElementById('postStatus').value = c.postStatus || '';
+    const pt = document.getElementById('postTitle'), ps = document.getElementById('postStatus');
+    if (document.activeElement !== pt) pt.value = c.postTitle || '';
+    if (document.activeElement !== ps) ps.value = c.postStatus || '';
     renderCaptures();
   }
   function counterRow(id, name, note, value, limit) {
@@ -1166,7 +1172,7 @@
     document.getElementById('studyTaskCount').textContent = `${tasks.filter(t => t.done).length}/${tasks.length}`;
     document.getElementById('studyTaskList').innerHTML = tasks.length ? tasks.map(t => `
       <li class="todo-item ${t.done ? 'done' : ''}" data-id="${esc(t.id)}">
-        <button class="check-btn ${t.done ? 'done' : ''}" type="button" data-action="toggle-study-task" aria-label="Marcar tarefa de estudo">${t.done ? '✓' : ''}</button>
+        <button class="check-btn ${t.done ? 'done' : ''}" type="button" data-action="toggle-study-task" aria-label="${t.done ? 'Desmarcar' : 'Concluir'}: ${esc(t.text)}" aria-pressed="${!!t.done}">${t.done ? '✓' : ''}</button>
         <span class="todo-text">${esc(t.text)}</span>
         <button class="del-btn" type="button" data-action="del-study-task" aria-label="Remover tarefa">×</button>
       </li>`).join('') : '<li class="empty-state">Nenhuma tarefa. Adicione a próxima abaixo.</li>';
@@ -1177,39 +1183,47 @@
         <small>${esc(fmtDate(x.date))} <button class="link-btn" type="button" data-action="del-study-session">apagar</button></small></li>`).join('')
       : '<li class="history-item"><small>Nenhuma sessão registrada ainda. A primeira conta igual.</small></li>';
   }
-  let studyDuration = 25, timerLeft = 25 * 60, timerId = null;
+  let studyDuration = 25, timerLeft = 25 * 60, timerId = null, timerEndsAt = 0;
   function paintTimer() {
     document.getElementById('studyTimer').textContent = `${pad2(Math.floor(timerLeft / 60))}:${pad2(timerLeft % 60)}`;
     document.getElementById('studyTimerBtn').textContent = timerId ? 'Pausar' : (timerLeft < studyDuration * 60 && timerLeft > 0 ? 'Continuar' : 'Começar');
   }
-  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } paintTimer(); }
+  function stopTimer() {
+    if (timerId) { clearInterval(timerId); timerId = null; timerLeft = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000)); }
+    paintTimer();
+  }
   document.getElementById('studyDurations').addEventListener('click', e => {
     const btn = e.target.closest('[data-min]'); if (!btn) return;
     studyDuration = Number(btn.dataset.min) || 25;
-    document.querySelectorAll('#studyDurations .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('#studyDurations .chip-btn').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', b===btn?'true':'false'); });
     stopTimer(); timerLeft = studyDuration * 60; paintTimer();
   });
   document.getElementById('studyTimerBtn').addEventListener('click', () => {
     if (timerId) { stopTimer(); return; }
     if (timerLeft <= 0) timerLeft = studyDuration * 60;
+    timerEndsAt = Date.now() + timerLeft * 1000;
     timerId = setInterval(() => {
-      timerLeft--;
+      timerLeft = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
       if (timerLeft <= 0) {
-        timerLeft = 0; stopTimer();
+        stopTimer();
         document.getElementById('studyMsg').textContent = 'Sessão completa. Toque em “Registrar sessão” para entrar no placar.';
         if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
       }
       paintTimer();
-    }, 1000);
+    }, 500);
     paintTimer();
   });
   document.getElementById('studyTimerReset').addEventListener('click', () => { stopTimer(); timerLeft = studyDuration * 60; paintTimer(); });
   document.getElementById('studyLogBtn').addEventListener('click', () => {
-    const elapsed = Math.round((studyDuration * 60 - timerLeft) / 60);
-    const minutes = elapsed >= 1 ? elapsed : studyDuration;
+    if (timerId) stopTimer();
+    const minutes = Math.round((studyDuration * 60 - timerLeft) / 60);
+    if (minutes < 1) {
+      document.getElementById('studyMsg').textContent = 'Nada para registrar ainda: toque em Começar e estude pelo menos 1 minuto. Placar não se inventa.';
+      return;
+    }
     const subject = document.getElementById('studySubject').value.trim();
     state.study.sessions.push({ id: uid(), date: todayKey(), minutes, subject });
-    save(); stopTimer(); timerLeft = studyDuration * 60; paintTimer(); renderStudy(); renderAreas();
+    save(); timerLeft = studyDuration * 60; paintTimer(); renderStudy(); renderAreas();
     document.getElementById('studyMsg').textContent = `${fmtMin(minutes)} registrados${subject ? ' em ' + subject : ''}. Semana: ${fmtMin(studyMinutesWeek())}.`;
   });
   document.getElementById('studyGoalForm').addEventListener('submit', e => {
@@ -1277,7 +1291,7 @@
           <span class="book-pct">${st.progress}%</span>
         </div>
         <div class="book-actions">
-          <button type="button" class="chip-btn status-btn status-${esc(st.status)}" data-action="book-status">${esc(BOOK_STATUS[st.status])}</button>
+          <button type="button" class="chip-btn status-btn status-${esc(st.status)}" data-action="book-status" aria-label="Status de ${esc(book.title)}: ${esc(BOOK_STATUS[st.status])}. Toque para mudar">${esc(BOOK_STATUS[st.status])}</button>
           <button type="button" class="chip-btn book-plus5" data-action="book-plus5" ${st.progress >= 100 ? 'disabled' : ''} aria-label="Adicionar 5% ao progresso de ${esc(book.title)}">+5%</button>
           <button type="button" class="chip-btn" data-action="book-plus10">+10 min</button>
         </div>
@@ -1328,7 +1342,8 @@
     save(); renderReading();
   }
   function logReading(id, minutes) {
-    const st = bookState(allBooks().find(b => b.id === id));
+    const book = allBooks().find(b => b.id === id); if (!book) return;
+    const st = bookState(book);
     setBookState(id, {
       status: st.status === 'lido' ? 'lido' : 'lendo',
       minutes: st.minutes + minutes, lastRead: todayKey()
@@ -1339,7 +1354,7 @@
   document.getElementById('bookFilters').addEventListener('click', e => {
     const btn = e.target.closest('[data-filter]'); if (!btn) return;
     bookFilter = btn.dataset.filter;
-    document.querySelectorAll('#bookFilters .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('#bookFilters .chip-btn').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', b===btn?'true':'false'); });
     renderReading();
   });
   let bookSearchT=0; document.getElementById('bookSearch').addEventListener('input', e => { bookQuery=e.target.value; clearTimeout(bookSearchT); bookSearchT=setTimeout(renderReading,120); });
@@ -1350,7 +1365,7 @@
     if (btn.dataset.action === 'book-status') {
       const order = ['quero', 'lendo', 'lido'];
       const next = order[(order.indexOf(bookState(book).status) + 1) % order.length];
-      setBookState(id, { status: next, progress: next === 'lido' ? 100 : bookState(book).progress });
+      setBookState(id, { status: next, progress: next === 'lido' ? 100 : next === 'quero' ? 0 : Math.min(bookState(book).progress, 95) });
       save(); renderReading();
     }
     if (btn.dataset.action === 'book-plus5') addBookProgress(id);
@@ -1365,14 +1380,23 @@
       const today = todayKey();
       const atual = state.reading.sessions.filter(x => x.bookId === card.dataset.id && x.date === today).reduce((t, x) => t + x.minutes, 0);
       const resp = window.prompt('Minutos de leitura de hoje neste livro:', String(atual));
-      if (resp === null) return;
-      const mins = Math.max(0, Math.min(600, Math.floor(Number(String(resp).replace(',', '.')) || 0)));
+      if (resp === null || String(resp).trim() === '') return;
+      const parsed = Number(String(resp).replace(',', '.'));
+      if (!Number.isFinite(parsed) || parsed < 0) return;
+      const mins = Math.min(600, Math.floor(parsed));
       state.reading.sessions = state.reading.sessions.filter(x => !(x.bookId === card.dataset.id && x.date === today));
       if (mins > 0) state.reading.sessions.push({ id: uid(), date: today, bookId: card.dataset.id, minutes: mins });
       const total = state.reading.sessions.filter(x => x.bookId === card.dataset.id).reduce((t, x) => t + x.minutes, 0);
       setBookState(card.dataset.id, { minutes: total, lastRead: mins > 0 ? today : bookState(allBooks().find(b => b.id === card.dataset.id)).lastRead });
       save(); renderReading();
     }
+  });
+  let bookNoteT = 0;
+  document.getElementById('bookGrid').addEventListener('input', e => {
+    const el = e.target.closest('[data-action="book-note"]'); if (!el) return;
+    const card = el.closest('[data-id]'); if (!card) return;
+    clearTimeout(bookNoteT);
+    bookNoteT = setTimeout(() => { setBookState(card.dataset.id, { note: el.value.slice(0, 1000) }); persistLocal(); }, 400);
   });
   document.getElementById('bookGrid').addEventListener('change', e => {
     const el = e.target.closest('[data-action]'); if (!el) return;
@@ -1418,7 +1442,8 @@
   function setSettingsMsg(msg) { const el = document.getElementById('settingsMsg'); if (el) el.textContent = msg || ''; }
   document.getElementById('exportBtn').addEventListener('click', () => {
     try {
-      const payload = { app: 'lifeos', version: 11, exportedAt: new Date().toISOString(), settings, state };
+      const payload = { app: 'lifeos', version: 11, exportedAt: new Date().toISOString(), settings, state,
+        prefs: { mode: localStorage.getItem('lifeos-mode') || 'light', widgets: (() => { try { return JSON.parse(localStorage.getItem('lifeos-widgets') || '{}'); } catch (e) { return {}; } })() } };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1445,6 +1470,14 @@
       /* Estado incompleto não derruba: normaliza com guardas antes de gravar. */
       state = prepareState(incomingState);
       if (isObj(data.settings)) settings = normalizeSettings(data.settings);
+      if (isObj(data.prefs)) {
+        if (data.prefs.mode === 'dark' || data.prefs.mode === 'light') {
+          localStorage.setItem('lifeos-mode', data.prefs.mode);
+          document.documentElement.dataset.mode = data.prefs.mode;
+          document.body.dataset.mode = data.prefs.mode;
+        }
+        if (isObj(data.prefs.widgets)) localStorage.setItem('lifeos-widgets', JSON.stringify(data.prefs.widgets));
+      }
       save(); saveSettings();
       applySettings(); syncSettingsUI(); rerenderAll();
       setSettingsMsg('Cópia importada e conferida. O que faltava foi completado com padrão.');
@@ -1471,6 +1504,10 @@
       localStorage.removeItem(SYNC_META_KEY);
       localStorage.removeItem(BACKUP_KEY);
       localStorage.removeItem('lifeos_session_v1');
+      localStorage.removeItem('lifeos-mode');
+      localStorage.removeItem('lifeos-widgets');
+      localStorage.removeItem('lifeos-widgets-cards');
+      try { sessionStorage.removeItem('lifeos-tab'); sessionStorage.removeItem('lifeos-entered'); } catch (e) {}
     } catch (err) { /* ignore */ }
     window.location.reload();
   });
@@ -1486,7 +1523,7 @@
   });
   window.addEventListener('appinstalled', () => { installBtn.hidden = true; });
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => { navigator.serviceWorker.register('./service-worker.js').catch(() => {}); });
+    window.addEventListener('load', () => { navigator.serviceWorker.register('./service-worker.js').then(r => r.update()).catch(() => {}); });
   }
 
   const PANEL_RENDER={hoje:()=>{renderGreeting();renderDecisions();renderCaptures();renderTodos();renderRoutine();renderCare();renderWater();renderTraining();renderRotation();renderClosing();},
@@ -1515,12 +1552,13 @@
     if (foot) foot.textContent = logged ? 'Conectado' : 'Sem login';
     if (dot) dot.classList.toggle('off', !logged);
   }
-  function renderSyncUI() {
+  function renderSyncUI(keepMsg) {
     const logged = window.LifeCloud && LifeCloud.isLoggedIn();
     const user = logged ? LifeCloud.user() : null;
     document.getElementById('syncLoginForm').hidden = !!logged;
     document.getElementById('syncLoggedBox').hidden = !logged;
     document.getElementById('syncWho').textContent = user ? ('Conectado como ' + (user.email || '')) : '';
+    if (keepMsg) { syncStatus(document.getElementById('syncStatus').textContent); return; }
     if (!logged) syncStatus('Sem login: dados só neste aparelho. Entre com a mesma conta do nutriOS para ver no iPhone, tablet e notebook.');
     else if (!syncMeta().lastSyncAt) syncStatus('Conectado. Toque em Sincronizar agora.');
     else syncStatus('Sincronizado ' + new Date(syncMeta().lastSyncAt).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '.');
@@ -1632,7 +1670,8 @@
           await LifeCloud.markInboxApplied(ids);
         }
       } catch (e) { /* caixa pode ainda não existir; sync principal segue */ }
-      await LifeCloud.pushState(state, settings);
+      const pushed = await LifeCloud.pushState(state, settings);
+      if (!pushed) throw new Error('sessão expirada — saia e entre de novo para sincronizar');
       const now = new Date().toISOString();
       setSyncMeta({ lastSyncAt: now });
       syncStatus('Sincronizado ' + new Date(now).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) +
@@ -1640,7 +1679,7 @@
     } catch (e) {
       syncStatus('Sem sincronizar: ' + (e && e.message ? e.message : 'erro de rede') + ' — dados seguem salvos neste aparelho.');
     } finally {
-      syncBusy = false; renderSyncUI();
+      syncBusy = false; renderSyncUI(true);
       if (syncQueued) { syncQueued = false; syncNow('queued'); }
     }
   }
@@ -1680,6 +1719,8 @@
       } catch (e) { syncStatus(friendlyAuthError(e, create)); }
     }
     document.getElementById('syncLoginBtn').addEventListener('click', () => doAuth(false));
+    ['syncEmail', 'syncPass'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doAuth(false); } }));
+    document.getElementById('syncNewPass').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('syncResetBtn').click(); } });
     document.getElementById('syncSignupBtn').addEventListener('click', () => doAuth(true));
     document.getElementById('syncLogoutBtn').addEventListener('click', async () => { await LifeCloud.signOut(); renderSyncUI(); });
     document.getElementById('syncForgotBtn').addEventListener('click', async () => {
@@ -1721,7 +1762,9 @@
   /* ---------- init (sem save(): abrir não finge edição) ---------- */
   applySettings();
   syncSettingsUI();
-  rerenderAll();
+  let savedTab = 'hoje';
+  try { savedTab = sessionStorage.getItem('lifeos-tab') || 'hoje'; } catch (e) {}
+  if (SECTION_NAMES[savedTab] && savedTab !== 'hoje') selectTab(savedTab); else rerenderAll();
   loadRotation();
   wireSync();
   let knownDay = todayKey(), knownHour = new Date().getHours();

@@ -1,28 +1,28 @@
-const CACHE_NAME = 'lifeos-v54';
+const CACHE_NAME = 'lifeos-v55';
 const ASSETS = [
   './',
   './index.html',
-  './themes.css?v=lifeos-v54',
-  './design.css?v=lifeos-v54',
-  './dash.css?v=lifeos-v54',
-  './dash.js?v=lifeos-v54',
-  './app.js?v=lifeos-v54',
-  './config.js?v=lifeos-v27',
-  './cloud.js?v=lifeos-v27',
-  './manifest.json?v=lifeos-v54',
+  './themes.css?v=lifeos-v55',
+  './design.css?v=lifeos-v55',
+  './dash.css?v=lifeos-v55',
+  './dash.js?v=lifeos-v55',
+  './app.js?v=lifeos-v55',
+  './config.js?v=lifeos-v55',
+  './cloud.js?v=lifeos-v55',
+  './manifest.json?v=lifeos-v55',
   './rotation-notes.json',
-  './lifeos-icon.svg?v=lifeos-v54',
-  './lifeos-icon-180.png?v=lifeos-v54',
-  './lifeos-icon-192.png?v=lifeos-v54',
-  './lifeos-icon-512.png?v=lifeos-v54',
-  './lifeos-maskable-192.png?v=lifeos-v54',
-  './lifeos-maskable-512.png?v=lifeos-v54'
+  './lifeos-icon.svg?v=lifeos-v55',
+  './lifeos-icon-180.png?v=lifeos-v55',
+  './lifeos-icon-192.png?v=lifeos-v55',
+  './lifeos-icon-512.png?v=lifeos-v55',
+  './lifeos-maskable-192.png?v=lifeos-v55',
+  './lifeos-maskable-512.png?v=lifeos-v55'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      /* Um asset faltando (ex.: rotation-notes.json) não derruba a instalação inteira. */
+      /* Um asset faltando não derruba a instalação inteira. */
       .then((cache) => Promise.allSettled(ASSETS.map((asset) => cache.add(asset))))
       .then(() => self.skipWaiting())
   );
@@ -36,21 +36,37 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-/* Network-first para HTML/CSS/JS: versão nova aparece sem ficar presa no cache.
-   Cache só como reserva offline. */
+/* v55: rede primeiro para página/código/dados (versão nova entra na hora,
+   sem ficar uma abertura atrás); cache só como reserva offline.
+   Imagem/ícone: cache primeiro. Resposta de erro nunca entra no cache. */
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return; { const u = new URL(event.request.url); if (u.origin !== self.location.origin) return; if ([...u.searchParams.keys()].some((k) => /token|code|invite|password|apikey/i.test(k))) return; if (event.request.headers.has('authorization') || event.request.headers.has('apikey')) return; }
-  if (event.request.url.includes('supabase.co')) return;
-  if (event.request.destination === 'image' && !event.request.url.startsWith(self.location.origin)) return;
-  /* v17: cache primeiro (abre na hora), rede atualiza por trás */
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const net = fetch(event.request).then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
-        return response;
-      }).catch(() => cached || caches.match('./index.html'));
-      return cached || net;
-    })
-  );
+  if (event.request.method !== 'GET') return;
+  const u = new URL(event.request.url);
+  if (u.origin !== self.location.origin) return;
+  if ([...u.searchParams.keys()].some((k) => /token|code|invite|password|apikey/i.test(k))) return;
+  if (event.request.headers.has('authorization') || event.request.headers.has('apikey')) return;
+
+  const cacheFirst = event.request.destination === 'image';
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    if (cacheFirst) {
+      const hit = await cache.match(event.request);
+      if (hit) return hit;
+    }
+    try {
+      const response = await fetch(event.request);
+      if (response.ok && response.type === 'basic') {
+        cache.put(event.request, response.clone()).catch(() => {});
+      }
+      return response;
+    } catch (e) {
+      const cached = await cache.match(event.request);
+      if (cached) return cached;
+      if (event.request.mode === 'navigate') {
+        const shell = await cache.match('./index.html');
+        if (shell) return shell;
+      }
+      throw e;
+    }
+  })());
 });

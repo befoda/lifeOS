@@ -126,3 +126,34 @@ input,select,textarea{font-size:16px}
 .chip-btn.book-plus5{background:#111!important;border-color:#111!important;color:#f4f1ea!important;font-weight:800;min-width:76px}
 :is(html[data-mode="dark"],body[data-mode="dark"]) .chip-btn.book-plus5{background:#f4f1ea!important;border-color:#f4f1ea!important;color:#111!important}
 .chip-btn.book-plus5:disabled{opacity:.45;pointer-events:none}
+
+/* v55 auditoria: toque, overflow, gaveta fora do foco, widgets limpos */
+.counter-row .step-btn{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px!important}
+.counter-name{min-width:0!important}
+.book-grid{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))!important}
+details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.bz-tipo-date{color:#5f5a52!important}
+.chip-static{cursor:default;opacity:.85}
+body[data-mode="dark"] .btn-danger{color:#ffb4ab!important;border-color:rgba(255,180,171,.5)!important}
+body[data-mode="dark"] .counter-value.over{color:#ffb4ab!important}
+.lg-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.lg-tools-title{font-weight:800;margin-right:auto}
+.lg-widget-panel{border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px;background:var(--card-bg);color:var(--ink)}
+.lg-widget-panel h3{margin:0 0 4px}
+.lg-widget-row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:6px 2px;border-top:1px solid var(--line);cursor:pointer;font-weight:600}
+.lg-widget-row input{width:26px;height:26px;min-height:26px;accent-color:var(--rose);flex:0 0 auto}
+[data-lg-hidden="1"]{display:none!important}
+@media(max-width:600px){
+  /* gaveta fechada fora da tela, do teclado e do leitor de tela */
+  .sidebar{visibility:hidden;transition:transform 440ms cubic-bezier(.22,1.15,.36,1),visibility 0s linear 440ms!important}
+  body.drawer-open .sidebar{visibility:visible;transition:transform 440ms cubic-bezier(.22,1.15,.36,1)!important}
+  /* liquid glass só na barra superior; header/nav sem blur pesado no iPhone */
+  header,nav,.tab-bar,.bottom-nav,.topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .mobile-bar{backdrop-filter:blur(12px) saturate(140%)!important;-webkit-backdrop-filter:blur(12px) saturate(140%)!important}
+  button::after,.btn::after{content:none!important}
+  button,.btn{overflow:visible!important}
+  .inline-form .btn-primary,.inline-form .btn-primary-soft{flex:0 0 auto}
+  .shelf-book{flex-basis:min(168px,72vw)}
+  .book-cover.big{width:min(168px,72vw);flex-basis:auto}
+}
+@media (prefers-reduced-motion:reduce){.sidebar{transition:none!important}}
