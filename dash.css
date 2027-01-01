@@ -165,3 +165,10 @@ input,select,textarea{font-size:16px}
 .bz-dash button{border-radius:12px;padding:10px 14px}
 .bz-dash input,.bz-dash select{border-radius:12px;padding:10px 12px;min-width:0;width:100%}
 @media(max-width:480px){.bz-dash{padding:14px;border-radius:18px}.bz-dash .hero,.bz-hero-num{font-size:32px}}
+
+/* lifeos-v45 secoes organizadas */
+.bz-sec{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:12px 14px 14px;margin-top:12px}
+.bz-sec>h3{margin-top:2px!important}
+.bz-sec .lk-cols h3{margin-top:2px!important}
+.lk42 .label{color:#a7f3d0!important}
+@media(max-width:560px){.bz-sec{padding:12px;border-radius:16px}}
