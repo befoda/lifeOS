@@ -259,7 +259,7 @@
       id: asText(c.id, 40) || uid(), text: asText(c.text, 2000),
       route: ['prioridade', 'conteudo', 'gasto', 'obsidian', 'arquivo'].includes(c.route) ? c.route : 'obsidian',
       status: asText(c.status, 30) || 'pendente', date: isDateKey(c.date) ? c.date : todayKey(),
-      source: asText(c.source, 30) || 'app', hash: asText(c.hash, 30) || undefined, result: asText(c.result, 200) || undefined
+      source: asText(c.source, 30) || 'app', hash: asText(c.hash, 30) || undefined, result: asText(c.result, 200) || undefined, processedAt: asText(c.processedAt, 40) || undefined
     })).filter(c => c.text);
     out.decisions = asArray(s.decisions).filter(isObj).map(d => ({
       id: asText(d.id, 40) || uid(), title: asText(d.title, 200), detail: asText(d.detail, 1000),
@@ -641,11 +641,11 @@
     </li>`;
   }
   function renderCaptures() {
-    const recent = state.captures.slice(0, 6);
+    const recent = state.captures.filter(c => c.status !== 'processado' && c.status !== 'arquivado').slice(0, 6);
     document.getElementById('captureList').innerHTML = recent.length
       ? recent.map(captureItemHtml).join('')
-      : '<li class="empty-state">Nada capturado ainda.</li>';
-    const queue = state.captures.filter(c => c.route === 'conteudo' && c.status !== 'arquivado');
+      : '<li class="empty-state">Nada pendente. Captura processada pelo Jarvis some daqui e fica no histórico.</li>';
+    const queue = state.captures.filter(c => c.route === 'conteudo' && c.status !== 'arquivado' && c.status !== 'processado');
     document.getElementById('contentQueueCount').textContent = queue.length;
     document.getElementById('contentQueue').innerHTML = queue.length
       ? queue.map(captureItemHtml).join('')
@@ -1010,7 +1010,8 @@
     const dayKeys = Object.keys(state.history.days).sort().reverse().slice(0, 7);
     const weekKeys = Object.keys(state.history.weeks).sort().reverse().slice(0, 8);
     const body = document.getElementById('historyBody');
-    if (!dayKeys.length && !weekKeys.length) {
+    const processed = state.captures.filter(c => c.status === 'processado');
+    if (!dayKeys.length && !weekKeys.length && !processed.length) {
       body.innerHTML = '<p class="empty-state">Nada arquivado ainda. O fechamento de hoje e a virada da semana alimentam este histórico — sem apagar nada.</p>';
       return;
     }
@@ -1032,6 +1033,10 @@
         const areas = Array.isArray(w.areas) ? w.areas.map(a => `${a.name} ${String(a.score).replace('.', ',')}`).join(' · ') : '';
         return `<li class="history-item"><strong>Semana de ${esc(fmtDate(k))}</strong>${w.novelinha != null ? ` · novelinha ${w.novelinha}/2` : ''}${areas ? `<small>${esc(areas)}</small>` : ''}</li>`;
       }).join('') + '</ul>';
+    }
+    if (processed.length) {
+      html += '<h3 style="margin:16px 0 8px">Capturas processadas pelo Jarvis · ' + processed.length + '</h3><ul class="history-list">' +
+        processed.slice(-8).reverse().map(c => `<li class="history-item"><strong>${esc(c.text.length > 120 ? c.text.slice(0, 120) + '…' : c.text)}</strong>${c.result ? `<small>${esc(c.result)}</small>` : ''}</li>`).join('') + '</ul>';
     }
     body.innerHTML = html;
   }
@@ -1583,7 +1588,10 @@
       let changed = false;
       p.items.forEach(it => {
         const c = state.captures.find(x => x.id === asText(it && it.id, 40));
-        if (c && c.status !== 'processado') { c.status = 'processado'; c.result = asText(it.result, 200); changed = true; }
+        if (c && c.status !== 'processado') {
+          c.status = 'processado'; c.result = asText(it.result, 200); c.processedAt = new Date().toISOString(); changed = true;
+          document.querySelectorAll('.capture-item[data-id="' + c.id + '"]').forEach(el => el.classList.add('capture-done-out'));
+        }
       });
       return changed;
     }
@@ -1674,7 +1682,8 @@
         (inbox || []).forEach(item => { if (applyInboxItem(item)) { applied++; ids.push(item.id); } });
         if (ids.length) {
           state.updatedAt = new Date().toISOString();
-          persistLocal(); rerenderAll();
+          persistLocal();
+          if (document.querySelector('.capture-done-out')) setTimeout(rerenderAll, 650); else rerenderAll();
           await LifeCloud.markInboxApplied(ids);
         }
       } catch (e) { /* caixa pode ainda não existir; sync principal segue */ }

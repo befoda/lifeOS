@@ -959,3 +959,8 @@ table th,table td{padding:6px 8px}
  button,[role="button"],.chip-btn,.treino-chip,.modal,.settings-sheet,.treino-ex-card.is-shifted{transition:none!important;animation:none!important}
  button:active,[role="button"]:active{transform:none}
 }
+
+/* captura processada: some com animação, fica no histórico */
+.capture-item{transition:opacity .55s ease,transform .55s cubic-bezier(.22,1.36,.36,1),max-height .55s ease,margin .55s ease,padding .55s ease;max-height:160px;overflow:hidden}
+.capture-item.capture-done-out{opacity:0;transform:translateX(36px) scale(.97);max-height:0;margin:0;padding-top:0;padding-bottom:0;border-width:0}
+@media (prefers-reduced-motion:reduce){.capture-item{transition:none}}
