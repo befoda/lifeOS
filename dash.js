@@ -1,5 +1,5 @@
 
-/* dash-entrada lifeos-v35 */
+/* dash-entrada lifeos-v36 */
 (()=>{const APP="lifeos";const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function nums(){let out=[];
  if(APP==='nutrios'){document.querySelectorAll('.stat').forEach(s=>{const l=s.querySelector('.stat-head span')?.textContent.trim();const v=parseFloat((s.querySelector('.stat-value')?.textContent||'').replace(',','.'));if(l&&isFinite(v))out.push([l,v])})}
@@ -40,3 +40,22 @@ function entry(){if(sessionStorage.getItem(APP+'-entered'))return;sessionStorage
  document.body.appendChild(e);setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),500)},reduced?300:1400)}
 entry();render();new MutationObserver(()=>render()).observe(document.documentElement,{childList:true,subtree:true});
 })();
+/* v36 health: relógio Bahia, check-in manual, Apple Health snapshot real 2027-01-01 */
+(()=>{const TZ='America/Bahia';const day=()=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date());
+const K='lifeos-checkin-'+day();const load=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}};
+function build(){const host=document.querySelector('.bz-dash');if(!host||host.querySelector('.bz-check'))return;const s=load();
+const el=document.createElement('div');el.className='bz-check';
+el.innerHTML=`<div class="label">Relógio · America/Bahia</div><div class="bz-clock" aria-live="off">--:--:--</div>
+<div class="label">Check-in de hoje · meta 90 kg · sono 6–7h</div>
+<div class="bz-grid">
+<label>Água (copos)<input type="number" min="0" data-k="agua" value="${s.agua??''}" placeholder="—"></label>
+<label>Proteína (g)<input type="number" min="0" data-k="proteina" value="${s.proteina??''}" placeholder="—"></label>
+<label>Creatina/suplemento<select data-k="creatina"><option value="">—</option><option ${s.creatina==='sim'?'selected':''}>sim</option><option ${s.creatina==='não'?'selected':''}>não</option></select></label>
+<label>Energia (1–5)<input type="number" min="1" max="5" data-k="energia" value="${s.energia??''}" placeholder="—"></label>
+<label>Hora de dormir<input type="time" data-k="dormir" value="${s.dormir||''}"></label>
+<label>Sono ontem (h)<input type="number" min="0" step="0.5" data-k="sono" value="${s.sono??''}" placeholder="—"></label></div>
+<p class="hnote">Apple Watch/Health (último sync conferido 01/01/2027): passos 31/12: 5.028 · treinos registrados até 29/12 · HRV 57 ms e FC repouso 78 bpm em 29/12. Sono: sem registro sincronizado — fica em branco, não é zero. Readiness: sem score até haver sono/HRV recentes reais.</p>`;
+host.appendChild(el);
+const tick=()=>{const c=el.querySelector('.bz-clock');if(c)c.textContent=new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date())};tick();setInterval(tick,1000);
+el.querySelectorAll('[data-k]').forEach(i=>i.addEventListener('change',()=>{const o=load();o[i.dataset.k]=i.value;localStorage.setItem(K,JSON.stringify(o))}));}
+build();new MutationObserver(build).observe(document.documentElement,{childList:true,subtree:true});})();

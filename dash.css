@@ -1,5 +1,5 @@
 
-/* dash-entrada v35: denso, sem blur, transform/opacity */
+/* dash-entrada v36: denso, sem blur, transform/opacity */
 .bz-entry{position:fixed;inset:0;z-index:9999;background:#07090c;color:#f4f6f8;display:grid;place-items:center;text-align:center;transition:opacity .45s ease;font-family:system-ui,sans-serif}
 .bz-entry.out{opacity:0;pointer-events:none}
 .bz-entry .logo{width:44px;height:44px;margin:0 auto 14px;border-radius:12px;background:var(--accent,#2563eb);display:grid;place-items:center;font-weight:800;font-size:20px}
@@ -22,7 +22,7 @@
 .bz-dash .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.bz-dash li{margin:6px 0}
 @media (prefers-reduced-motion:reduce){.bz-dash .bars i{animation:none}.bz-entry{transition:none}}
 
-/* v35 contraste + nav plana */
+/* v36 contraste + nav plana */
 .bz-dash{color:#f8fafc!important}
 .bz-dash .hero{background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:4px 0!important;color:#ffffff!important;min-height:0!important}
 .bz-dash .hero::after{display:none!important;content:none!important}
@@ -38,3 +38,8 @@
 .bz-dash .ring span{width:72px;height:72px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:radial-gradient(circle,#0b0e13 58%,transparent 59%),conic-gradient(var(--accent,#3b82f6) calc(var(--p)*1%),rgba(255,255,255,.14) 0)}
 .bz-dash .ring small{color:#cbd5e1;line-height:1.35;display:block}
 .bz-dash .hnote{color:#cbd5e1;font-size:12px;margin:10px 0 0}
+.bz-check{margin-top:14px;border-top:1px solid rgba(255,255,255,.12);padding-top:12px;color:#f8fafc}
+.bz-clock{font-size:32px;font-weight:300;letter-spacing:.02em;margin:4px 0 12px;color:#fff}
+.bz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.bz-grid label{font-size:12px;color:#cbd5e1;display:grid;gap:6px}
+.bz-grid input,.bz-grid select{font:inherit;padding:9px;border-radius:10px;border:1px solid rgba(125,211,252,.35);background:#0f2438;color:#fff}

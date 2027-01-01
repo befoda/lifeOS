@@ -9,7 +9,7 @@
   const SETTINGS_KEY = 'meu-cantinho-bernardo-settings-v1';
   const SYNC_META_KEY = 'lifeos-sync-meta-v1';
   const BACKUP_KEY = 'meu-cantinho-bernardo-backup-before-import';
-  const THEMES = ['inicial','finexy','noite-laranja','dropify','wise','skillset','webdesign','anjey','pulsetrack','fusion']; /* v13: todos os temas do nutriOS de volta */
+  const THEMES = ['inicial','finexy','noite-laranja','dropify','wise','skillset','webdesign','anjey','pulsetrack','fusion','saude-azul']; /* v13: todos os temas do nutriOS de volta */
   const WATER_GOAL = 8;
   const COLIRIO_TIMES = ['11h', '14h', '17h', '20h', '23h'];
   const CARE_BASICS = [
