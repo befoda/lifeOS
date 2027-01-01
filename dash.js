@@ -1,5 +1,5 @@
 
-/* dash-entrada lifeos-v37 */
+/* dash-entrada lifeos-v39 */
 (()=>{const APP="lifeos";const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function nums(){let out=[];
  if(APP==='nutrios'){document.querySelectorAll('.stat').forEach(s=>{const l=s.querySelector('.stat-head span')?.textContent.trim();const v=parseFloat((s.querySelector('.stat-value')?.textContent||'').replace(',','.'));if(l&&isFinite(v))out.push([l,v])})}
