@@ -1273,11 +1273,12 @@
         <p class="book-badges"><span class="shelf-badge shelf-${esc(book.shelf)}">${esc(BOOK_SHELF[book.shelf] || book.shelf)}</span>
         ${st.minutes ? `<span class="shelf-badge">${esc(fmtMin(st.minutes))} lidos</span>` : ''}</p>
         <div class="book-progress">
-          <input type="range" min="0" max="100" step="1" value="${st.progress}" data-action="book-progress" aria-label="Progresso de ${esc(book.title)}" />
+          <div class="bar" aria-hidden="true"><span style="width:${st.progress}%"></span></div>
           <span class="book-pct">${st.progress}%</span>
         </div>
         <div class="book-actions">
           <button type="button" class="chip-btn status-btn status-${esc(st.status)}" data-action="book-status">${esc(BOOK_STATUS[st.status])}</button>
+          <button type="button" class="chip-btn book-plus5" data-action="book-plus5" ${st.progress >= 100 ? 'disabled' : ''} aria-label="Adicionar 5% ao progresso de ${esc(book.title)}">+5%</button>
           <button type="button" class="chip-btn" data-action="book-plus10">+10 min</button>
         </div>
         <details class="book-note">
@@ -1303,8 +1304,7 @@
         <div class="bar" aria-hidden="true"><span style="width:${st.progress}%"></span></div>
         <p class="muted small-note">${st.progress}%${st.lastRead ? ' · última leitura ' + esc(fmtDate(st.lastRead)) : ''}</p>
         <p class="muted small-note">${esc(fmtMin(state.reading.sessions.filter(x => x.bookId === b.id && x.date === today).reduce((t, x) => t + x.minutes, 0)))} hoje · ${esc(fmtMin(st.minutes))} no total</p>
-        <label class="book-progress-row"><span>Progresso</span><input type="range" min="0" max="100" step="1" value="${st.progress}" data-action="book-progress-now" aria-label="Progresso de ${esc(b.title)}"><strong class="book-pct">${st.progress}%</strong></label>
-        <button type="button" class="chip-btn" data-action="book-plus10">+10 min hoje</button> <button type="button" class="chip-btn" data-action="book-fix-min">corrigir minutos</button></article>`;
+        <button type="button" class="chip-btn book-plus5" data-action="book-plus5" ${st.progress >= 100 ? 'disabled' : ''} aria-label="Adicionar 5% ao progresso de ${esc(b.title)}">+5%</button> <button type="button" class="chip-btn" data-action="book-plus10">+10 min hoje</button> <button type="button" class="chip-btn" data-action="book-fix-min">corrigir minutos</button></article>`;
     }).join('') : '<p class="empty-state">Nada em leitura agora. Escolha um na estante e toque em “Quero ler” para virar “Lendo”.</p>';
     const q = bookQuery.trim().toLowerCase();
     const visible = books.filter(b => {
@@ -1319,6 +1319,13 @@
     document.getElementById('bookGrid').innerHTML = visible.length
       ? visible.map(bookCardHtml).join('')
       : '<p class="empty-state">Nenhum livro neste filtro.</p>';
+  }
+  function addBookProgress(id) {
+    const book = allBooks().find(b => b.id === id); if (!book) return;
+    const st = bookState(book);
+    const pct = Math.min(100, (Number(st.progress) || 0) + 5);
+    setBookState(id, { progress: pct, status: pct >= 100 ? 'lido' : 'lendo', lastRead: todayKey() });
+    save(); renderReading();
   }
   function logReading(id, minutes) {
     const st = bookState(allBooks().find(b => b.id === id));
@@ -1346,11 +1353,13 @@
       setBookState(id, { status: next, progress: next === 'lido' ? 100 : bookState(book).progress });
       save(); renderReading();
     }
+    if (btn.dataset.action === 'book-plus5') addBookProgress(id);
     if (btn.dataset.action === 'book-plus10') logReading(id, 10);
   });
   document.getElementById('readingNow').addEventListener('click', e => {
     const btn = e.target.closest('[data-action]'); if (!btn) return;
     const card = btn.closest('[data-id]'); if (!card) return;
+    if (btn.dataset.action === 'book-plus5') addBookProgress(card.dataset.id);
     if (btn.dataset.action === 'book-plus10') logReading(card.dataset.id, 10);
     if (btn.dataset.action === 'book-fix-min') {
       const today = todayKey();
@@ -1365,34 +1374,9 @@
       save(); renderReading();
     }
   });
-  document.getElementById('readingNow').addEventListener('input', e => {
-    const el = e.target.closest('[data-action="book-progress-now"]'); if (!el) return;
-    const card = el.closest('[data-id]'); if (!card) return;
-    const pct = Math.max(0, Math.min(100, Number(el.value) || 0));
-    const book = allBooks().find(b => b.id === card.dataset.id); if (!book) return;
-    setBookState(card.dataset.id, { progress: pct, status: pct >= 100 ? 'lido' : 'lendo' });
-    const bar = card.querySelector('.bar > span'); if (bar) bar.style.width = pct + '%';
-    card.querySelectorAll('.book-pct').forEach(x => x.textContent = pct + '%');
-    save();
-  });
-  document.getElementById('readingNow').addEventListener('change', e => {
-    if (e.target.closest('[data-action="book-progress-now"]')) renderReading();
-  });
-  document.getElementById('bookGrid').addEventListener('input', e => {
-    const el = e.target.closest('[data-action]'); if (!el) return;
-    const card = el.closest('[data-id]'); if (!card) return;
-    if (el.dataset.action === 'book-progress') {
-      const pct = Math.max(0, Math.min(100, Number(el.value) || 0));
-      const book = allBooks().find(b => b.id === card.dataset.id);
-      setBookState(card.dataset.id, { progress: pct, status: pct >= 100 ? 'lido' : (pct > 0 && bookState(book).status === 'quero' ? 'lendo' : bookState(book).status) });
-      const label = card.querySelector('.book-pct'); if (label) label.textContent = pct + '%';
-      save();
-    }
-  });
   document.getElementById('bookGrid').addEventListener('change', e => {
     const el = e.target.closest('[data-action]'); if (!el) return;
     const card = el.closest('[data-id]'); if (!card) return;
-    if (el.dataset.action === 'book-progress') renderReading();
     if (el.dataset.action === 'book-note') { setBookState(card.dataset.id, { note: el.value.slice(0, 1000) }); save(); }
   });
   document.getElementById('bookForm').addEventListener('submit', e => {

@@ -120,3 +120,9 @@ input,select,textarea{font-size:16px}
 .bz-undo-toast.show{opacity:1;transform:translate(-50%,0)}
 .bz-undo-toast button{min-height:44px;border:0;border-radius:999px;padding:0 18px;background:#f4f1ea;color:#111;font:700 15px system-ui,-apple-system,sans-serif;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.todo-item.bz-completing,.todo-item.bz-completing .check-btn,.bz-undo-toast{animation:none!important;transition:none!important}}
+
+/* v54: Leitura sem slider — botão +5% (progresso só sobe de 5 em 5) */
+.book-progress .bar{flex:1;min-width:0;margin-top:0}
+.chip-btn.book-plus5{background:#111!important;border-color:#111!important;color:#f4f1ea!important;font-weight:800;min-width:76px}
+:is(html[data-mode="dark"],body[data-mode="dark"]) .chip-btn.book-plus5{background:#f4f1ea!important;border-color:#f4f1ea!important;color:#111!important}
+.chip-btn.book-plus5:disabled{opacity:.45;pointer-events:none}
