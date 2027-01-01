@@ -91,3 +91,7 @@ body[data-mode="dark"] .side-nav .tab.active{background:#f5f5f5!important;color:
 .lk-week div{display:grid;gap:2px;text-align:center;background:#151a22;border-radius:10px;padding:8px 2px;font-size:11px;color:#cbd5e1}
 .lk-week div.today{outline:2px solid var(--accent,#14b8a6);color:#fff}
 @media(prefers-reduced-motion:reduce){.lk-bar i,.lk-bottle i{transition:none}}
+
+/* dark-per-theme-v41 dash */
+body[data-mode="dark"][data-theme] .side-nav .tab.active{background:var(--bz-accent,var(--rose))!important;color:var(--bz-on-accent,var(--accent-ink))!important}
+body[data-mode="dark"][data-theme] :is(.side-nav .tab,.side-settings){color:var(--bz-ink,var(--ink))!important}
