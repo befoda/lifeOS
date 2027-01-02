@@ -1742,7 +1742,7 @@
     document.getElementById('syncLogoutBtn').addEventListener('click', async () => { await LifeCloud.signOut(); renderSyncUI(); });
     document.getElementById('syncForgotBtn').addEventListener('click', async () => {
       const email = (document.getElementById('syncEmail').value || '').trim();
-      if (!email) { syncStatus('Digite seu e-mail no campo acima e toque de novo em Esqueci minha senha.'); document.getElementById('syncEmail').focus(); return; }
+      if (!email) { syncStatus('Digite seu e-mail no campo acima e toque de novo em Esqueci minha senha.'); return; }
       try {
         syncStatus('Enviando link de recuperação…');
         await LifeCloud.requestPasswordReset(email);

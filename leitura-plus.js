@@ -111,7 +111,6 @@
     if (timer) { clearInterval(timer); timer = null; }
     card.querySelector('#lpWrap').hidden = false;
     card.querySelector('#lpMsg').textContent = elapsedMin() + ' min de foco. Registra páginas e o insight pra não esquecer.';
-    card.querySelector('#lpInsight').focus();
   }
   card.querySelector('#lpFinish').addEventListener('click', finish);
   card.querySelector('#lpSave').addEventListener('click', function () {
