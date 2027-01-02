@@ -11,25 +11,25 @@
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "lifeos-icon-192.png?v=lifeos-v52",
+      "src": "lifeos-eclipse-192-v62.png?v=lifeos-v62",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "lifeos-icon-512.png?v=lifeos-v52",
+      "src": "lifeos-eclipse-512-v62.png?v=lifeos-v62",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "lifeos-maskable-192.png?v=lifeos-v52",
+      "src": "lifeos-eclipse-maskable-192-v62.png?v=lifeos-v62",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "lifeos-maskable-512.png?v=lifeos-v52",
+      "src": "lifeos-eclipse-maskable-512-v62.png?v=lifeos-v62",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

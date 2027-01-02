@@ -202,11 +202,27 @@
       reading: { books: {}, custom: [], sessions: [] },
       history: { days: {}, weeks: {} },
       counters: { novelinha: { week: weekStartKey(), count: 0 }, carrossel: { date: todayKey(), count: 0 } },
-      content: { followers: null, followersGoal: 10000, followersLog: [], followersUpdatedAt: null, followersSource: '', couponBalance: null, couponGoal: 100, couponLog: [], couponUpdatedAt: null, couponSource: '', postTitle: '', postStatus: '' },
+      content: { followers: null, followersGoal: 10000, followersLog: [], followersUpdatedAt: null, followersSource: '', couponBalance: null, couponGoal: 100, couponLog: [], couponUpdatedAt: null, couponSource: '', postTitle: '', postStatus: '', queue: [], queueSeeded: false },
       notes: '', suggestions: [], calendar: { byDate: {} },
       ui: { lastVisit: todayKey() },
       updatedAt: null
     };
+  }
+
+  /* Fila de conteúdo: carrosséis da lista (pedido 02/01/2027). Semeia uma
+     vez em estado antigo; depois quem manda é a fila salva + inbox do Jarvis. */
+  const CONTENT_QUEUE_SEED = [
+    { id: 'carrossel-2027-01-01-dois-dias', title: '2 dias bem feitos vencem 6 dias largados', kind: 'Carrossel', date: '2027-01-01', time: '19:30', status: 'publicado', detail: 'Story de apoio publicado 19h45', url: 'https://www.instagram.com/p/Dhne0Uhj03V/' },
+    { id: 'carrossel-2027-01-02-creatina', title: 'Creatina não seca', kind: 'Carrossel', date: '2027-01-02', time: '19:30', status: 'agendado', detail: 'Story de apoio 19h32', url: '' },
+    { id: 'carrossel-2027-01-03-whey', title: 'WHEY ou PLANTA? A USP testou', kind: 'Carrossel', date: '2027-01-03', time: '19:30', status: 'agendado', detail: 'Story de apoio 19h32', url: '' }
+  ];
+  function normQueueItem(x) {
+    if (!isObj(x)) return null;
+    const title = asText(x.title || x.text, 160).trim(); if (!title) return null;
+    return { id: asText(x.id, 60) || uid(), title, kind: asText(x.kind, 30) || 'Conteúdo',
+      date: isDateKey(x.date) ? x.date : '', time: /^\d{2}:\d{2}$/.test(x.time || '') ? x.time : '',
+      status: ['ideia','aguardando','aprovado','agendado','publicado'].includes(x.status) ? x.status : 'ideia',
+      detail: asText(x.detail, 200), url: /^https:\/\//.test(x.url || '') ? asText(x.url, 300) : '' };
   }
   /* Normaliza qualquer estado (v8, nuvem parcial, import) para o formato v9.
      Nunca lança: campo errado vira padrão, dado válido é preservado. */
@@ -288,7 +304,9 @@
         couponUpdatedAt: typeof c.couponUpdatedAt === 'string' ? c.couponUpdatedAt : null,
         couponSource: asText(c.couponSource, 80),
         postTitle: asText(c.postTitle, 120),
-        postStatus: ['aguardando', 'aprovado', 'agendado', 'publicado'].includes(c.postStatus) ? c.postStatus : ''
+        postStatus: ['aguardando', 'aprovado', 'agendado', 'publicado'].includes(c.postStatus) ? c.postStatus : '',
+        queue: Array.isArray(c.queue) ? c.queue.map(normQueueItem).filter(Boolean) : CONTENT_QUEUE_SEED.map(normQueueItem),
+        queueSeeded: true
       };
     }
 
@@ -645,11 +663,15 @@
     document.getElementById('captureList').innerHTML = recent.length
       ? recent.map(captureItemHtml).join('')
       : '<li class="empty-state">Nada pendente. Captura processada pelo Jarvis some daqui e fica no histórico.</li>';
-    const queue = state.captures.filter(c => c.route === 'conteudo' && c.status !== 'arquivado' && c.status !== 'processado');
-    document.getElementById('contentQueueCount').textContent = queue.length;
-    document.getElementById('contentQueue').innerHTML = queue.length
-      ? queue.map(captureItemHtml).join('')
-      : '<li class="empty-state">Fila vazia. Capture uma ideia no Hoje ou mande uma nota da rotação virar conteúdo.</li>';
+    const ideas = state.captures.filter(c => c.route === 'conteudo' && c.status !== 'arquivado' && c.status !== 'processado');
+    const queue = [...(state.content.queue || [])].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    document.getElementById('contentQueueCount').textContent = queue.length + ideas.length;
+    const queueHtml = queue.map(q => `<li class="capture-item" data-queue-id="${esc(q.id)}">
+      <span class="todo-text">${q.url ? `<a href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.title)}</a>` : esc(q.title)}<small>${esc(q.kind)}${q.date ? ' · ' + esc(fmtDate(q.date)) : ''}${q.time ? ' às ' + esc(q.time) : ''} · ${esc(DECISION_STATUS[q.status] || q.status)}${q.detail ? ' · ' + esc(q.detail) : ''}</small></span>
+      <button class="del-btn" type="button" data-action="del-queue" aria-label="Remover da fila">×</button>
+    </li>`).join('');
+    document.getElementById('contentQueue').innerHTML = (queueHtml + ideas.map(captureItemHtml).join('')) ||
+      '<li class="empty-state">Fila vazia. Joga uma ideia na caixa acima, de qualquer jeito.</li>';
   }
   document.getElementById('captureRoutes').addEventListener('click', e => {
     const btn = e.target.closest('button[data-route]'); if (!btn) return;
@@ -666,7 +688,24 @@
     document.getElementById('captureMsg').textContent = `Guardado → ${ROUTE_LABEL[route]}. O Jarvis lê na sincronização.`;
     renderCaptures(); renderTodos();
   });
+  const ideaForm = document.getElementById('ideaBoxForm');
+  if (ideaForm) ideaForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const input = document.getElementById('ideaBoxInput');
+    const text = input.value.trim(); if (!text) return;
+    addCapture(text, 'conteudo', 'caixa-ideias');
+    save(); input.value = '';
+    document.getElementById('ideaBoxMsg').textContent = 'Na caixa. O Jarvis lê automático e fecha a leitura no fim do dia.';
+    renderCaptures();
+  });
   document.addEventListener('click', e => {
+    const qbtn = e.target.closest('button[data-action="del-queue"]');
+    if (qbtn) {
+      const li = qbtn.closest('[data-queue-id]'); if (!li) return;
+      if (!confirm('Remover este item da fila de conteúdo?')) return;
+      state.content.queue = (state.content.queue || []).filter(q => q.id !== li.dataset.queueId);
+      save(); renderCaptures(); return;
+    }
     const btn = e.target.closest('button[data-action="del-capture"]'); if (!btn) return;
     const li = btn.closest('[data-id]'); if (!li) return;
     if (!confirm('Remover esta captura?')) return;
@@ -1622,6 +1661,18 @@
         }
       }
       return changed;
+    }
+    if (p.type === 'content-queue') {
+      const items = (Array.isArray(p.items) ? p.items : [p]).map(normQueueItem).filter(Boolean);
+      if (!items.length) return false;
+      if (!Array.isArray(state.content.queue)) state.content.queue = [];
+      items.forEach(it => {
+        const i = state.content.queue.findIndex(q => q.id === it.id || (q.title === it.title && q.date === it.date));
+        if (i >= 0) state.content.queue[i] = { ...state.content.queue[i], ...it, url: it.url || state.content.queue[i].url };
+        else state.content.queue.push(it);
+      });
+      state.content.queueSeeded = true;
+      return true;
     }
     if (p.type === 'study-task' && text) {
       if (!state.study.tasks.some(t => t.text === text)) state.study.tasks.push({ id: uid(), text: text.slice(0, 140), done: false });

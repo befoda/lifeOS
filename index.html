@@ -9,16 +9,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="description" content="lifeOS do Bernardo: hoje, semana, conteúdo, estudos, leitura e ajustes." />
   <title>lifeOS</title>
-  <link rel="manifest" href="manifest.json?v=lifeos-v60" />
-  <link rel="icon" href="lifeos-icon.svg?v=lifeos-v60" type="image/svg+xml" />
-  <link rel="icon" href="lifeos-icon-192.png?v=lifeos-v60" type="image/png" sizes="192x192" />
-  <link rel="apple-touch-icon" href="lifeos-icon-180.png?v=lifeos-v60" sizes="180x180" />
+  <link rel="manifest" href="manifest.json?v=lifeos-v62" />
+  <link rel="icon" href="lifeos-eclipse-v62.svg?v=lifeos-v62" type="image/svg+xml" />
+  <link rel="icon" href="lifeos-eclipse-192-v62.png?v=lifeos-v62" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="lifeos-eclipse-180-v62.png?v=lifeos-v62" sizes="180x180" />
   <meta name="apple-mobile-web-app-title" content="lifeOS" />
-  <link rel="stylesheet" href="themes.css?v=lifeos-v60" />
-  <link rel="stylesheet" href="design.css?v=lifeos-v60" />
-<link rel="preconnect" href="https://qcdooflbskqfhtrdxrcl.supabase.co" crossorigin><link rel="stylesheet" href="dash.css?v=lifeos-v60"><link rel="stylesheet" href="leitura-plus.css?v=lifeos-v60"></head>
+  <link rel="stylesheet" href="themes.css?v=lifeos-v62" />
+  <link rel="stylesheet" href="design.css?v=lifeos-v62" />
+<link rel="preconnect" href="https://qcdooflbskqfhtrdxrcl.supabase.co" crossorigin><link rel="stylesheet" href="dash.css?v=lifeos-v62"><link rel="stylesheet" href="leitura-plus.css?v=lifeos-v62"></head>
 <body data-theme="inicial" data-glass="on">
-<script>/*lifeos-v60 tema/modo antes da pintura, sem flash*/try{var m=localStorage.getItem('lifeos-mode');if(m==='dark'||m==='light'){document.documentElement.dataset.mode=m;document.body.dataset.mode=m}var s=JSON.parse(localStorage.getItem('meu-cantinho-bernardo-settings-v1')||'{}');if(s.theme)document.body.dataset.theme=s.theme;if(s.glass===false)document.body.dataset.glass='off'}catch(e){}</script>
+<script>/*lifeos-v62 tema/modo antes da pintura, sem flash*/try{var m=localStorage.getItem('lifeos-mode');if(m==='dark'||m==='light'){document.documentElement.dataset.mode=m;document.body.dataset.mode=m}var s=JSON.parse(localStorage.getItem('meu-cantinho-bernardo-settings-v1')||'{}');if(s.theme)document.body.dataset.theme=s.theme;if(s.glass===false)document.body.dataset.glass='off'}catch(e){}</script>
   <div class="bg-blobs" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
   <div class="mobile-bar" id="mobileBar">
     <button class="mobile-menu" id="menuBtn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="sidebar">
@@ -276,8 +276,18 @@
         </div>
 
         <div class="card">
+          <div class="card-head"><h2 class="card-title">Caixa de ideias</h2><span class="shelf-badge">Jarvis lê no fim do dia</span></div>
+          <p class="muted small-note" style="margin-top:0">Joga de qualquer jeito: frase solta, título torto, metade da ideia. Sem formatar nada — o Jarvis lê automático, organiza e fecha a leitura no fim do dia.</p>
+          <form id="ideaBoxForm" autocomplete="off">
+            <textarea class="input" id="ideaBoxInput" rows="3" maxlength="2000" placeholder="Ex.: falar do cara que troca de treino toda semana…" aria-label="Ideia de conteúdo"></textarea>
+            <div class="data-actions"><button class="btn-primary-soft" type="submit">Jogar na caixa</button></div>
+          </form>
+          <p class="muted small-note" id="ideaBoxMsg" aria-live="polite"></p>
+        </div>
+
+        <div class="card">
           <div class="card-head"><h2 class="card-title">Fila de conteúdo</h2><span class="count-chip" id="contentQueueCount">0</span></div>
-          <p class="muted small-note" style="margin-top:0">Capturas roteadas para conteúdo e notas da rotação que você mandou virar conteúdo.</p>
+          <p class="muted small-note" style="margin-top:0">Carrosséis da lista com data e status verdadeiro, mais as ideias da caixa esperando o Jarvis organizar. Atualiza automático.</p>
           <ul class="capture-list" id="contentQueue"></ul>
         </div>
       </section>
@@ -491,10 +501,10 @@
     </main>
   </div>
 
-  <script src="config.js?v=lifeos-v60"></script>
-  <script src="cloud.js?v=lifeos-v60"></script>
-  <script src="app.js?v=lifeos-v60"></script>
-  <script src="dash.js?v=lifeos-v60"></script>
-  <script src="leitura-plus.js?v=lifeos-v60"></script>
+  <script src="config.js?v=lifeos-v62"></script>
+  <script src="cloud.js?v=lifeos-v62"></script>
+  <script src="app.js?v=lifeos-v62"></script>
+  <script src="dash.js?v=lifeos-v62"></script>
+  <script src="leitura-plus.js?v=lifeos-v62"></script>
 </body>
 </html>
